@@ -1,13 +1,15 @@
 (() => {
-  // release357/source/portal-core.js
+  // release358/source/portal-core.js
   function createPortalController(config = window.ASTARI_CONFIG) {
     const emptySave = () => ({ version: 1, selectedId: "", characters: [] });
     const emptyBoard = () => ({ revision: 0, missions: [], art: {} });
     let db, user = null, member = null, admin = false, workspace = null, board = emptyBoard(), accepted = [];
     let frame = null, timer = null, poll = null, booting = false, initialized = false;
+    let recoveryUser = null;
     let revision = {
       view: "access",
       mode: "signin",
+      recoveryReady: false,
       session: false,
       admin: false,
       userDisplay: "",
@@ -58,16 +60,43 @@
       setTimeout(() => URL.revokeObjectURL(url), 1e3);
     }
     const redirect = () => location.origin + location.pathname;
+    const recoveryRedirect = () => redirect() + "?recovery=1";
+    function clearRecoveryUrl() {
+      const url = new URL(location.href);
+      url.searchParams.delete("recovery");
+      url.searchParams.delete("code");
+      url.hash = "";
+      history.replaceState(null, "", url.pathname + url.search);
+    }
     function setMode(mode) {
+      if (revision.authBusy || revision.mode === "recovery") return;
       update({ mode, authNotice: "" });
     }
     async function resetPassword(email) {
-      if (!db) return;
+      if (!db || revision.authBusy) return;
+      update({ authBusy: true, authNotice: "" });
       try {
-        result(await db.auth.resetPasswordForEmail(email.trim(), { redirectTo: redirect() }));
-        update({ authNotice: "Check your email for the password reset link." });
+        result(await db.auth.resetPasswordForEmail(email.trim(), { redirectTo: recoveryRedirect() }));
+        update({ authNotice: "If your account exists, a recovery link has been requested. Check your inbox and spam folder. Open the newest link to choose a new password." });
+      } catch (error) {
+        update({ authNotice: error?.status === 429 ? "Too many requests. Please wait before requesting another link." : "Could not send the recovery email. " + errorText(error) });
+      } finally {
+        update({ authBusy: false });
+      }
+    }
+    async function leaveRecovery(mode = "signin") {
+      if (revision.authBusy) return;
+      update({ authBusy: true });
+      try {
+        if (recoveryUser) result(await db.auth.signOut({ scope: "local" }));
+        recoveryUser = null;
+        clearRecoveryUrl();
+        dropSession();
+        update({ mode, recoveryReady: false });
       } catch (error) {
         update({ authNotice: errorText(error) });
+      } finally {
+        update({ authBusy: false });
       }
     }
     async function authenticate({ email = "", password, displayName = "" }) {
@@ -75,16 +104,21 @@
       update({ authBusy: true, authNotice: "" });
       try {
         if (revision.mode === "recovery") {
+          if (!revision.recoveryReady || !recoveryUser) throw Error("Request a new password reset link first.");
+          const current = result(await db.auth.getUser()).user;
+          if (current?.id !== recoveryUser) throw Error("Your recovery session changed. Request a new link.");
+          if (password.length < 8) throw Error("Use at least 8 characters.");
           result(await db.auth.updateUser({ password }));
-          setMode("signin");
-          await bootstrap();
+          result(await db.auth.signOut({ scope: "local" }));
+          recoveryUser = null;
+          clearRecoveryUrl();
+          dropSession("Password updated. Sign in with your new password.");
           return true;
         }
         const response = revision.mode === "signup" ? await db.auth.signUp({ email: email.trim(), password, options: { data: { display_name: displayName.trim() }, emailRedirectTo: redirect() } }) : await db.auth.signInWithPassword({ email: email.trim(), password });
         const data = result(response);
         if (!data.session) {
-          setMode("signin");
-          update({ authNotice: "Confirm your email, then sign in. The campaign admin will approve your account." });
+          update({ mode: "signin", authNotice: "Confirm your email, then sign in. The campaign admin will approve your account." });
         } else await bootstrap();
         return true;
       } catch (error) {
@@ -118,6 +152,7 @@
         admin: false,
         userDisplay: "",
         mode: "signin",
+        recoveryReady: false,
         authNotice,
         notice: "",
         syncStatus: "",
@@ -136,12 +171,14 @@
       booting = true;
       try {
         const session = result(await db.auth.getSession()).session;
+        if (revision.mode === "recovery") return;
         if (!session) {
           if (user) dropSession();
           else update({ view: "access", session: false });
           return;
         }
         const actual = result(await db.auth.getUser()).user;
+        if (revision.mode === "recovery") return;
         if (!actual) throw Error("Your login expired. Sign in again.");
         if (user?.id === actual.id && workspace && member?.status === "active" && revision.view !== "waiting") return;
         if (user && user.id !== actual.id) dropSession();
@@ -376,15 +413,30 @@
         update({ authNotice: "The Supabase client or public configuration could not load." });
         return;
       }
+      const url = new URL(location.href), fragment = new URLSearchParams(url.hash.slice(1));
+      const recoveryLink = url.searchParams.get("recovery") === "1" || fragment.get("type") === "recovery";
+      const recoveryToken = fragment.get("type") === "recovery" ? fragment.get("access_token") : null;
+      if (recoveryLink) update({ mode: "recovery", authNotice: "Checking your recovery link...", recoveryReady: false });
       db = window.supabase.createClient(config.url, config.publishableKey);
       update({ connected: true });
-      db.auth.onAuthStateChange((event) => {
+      function enableRecovery(session) {
+        if (!session?.user?.id) return;
+        recoveryUser = session.user.id;
+        clearTimeout(timer);
+        stopPolling();
+        update({ mode: "recovery", view: "access", session: false, recoveryReady: true, authNotice: "" });
+      }
+      db.auth.onAuthStateChange((event, session) => {
+        if (event === "PASSWORD_RECOVERY") {
+          enableRecovery(session);
+          return;
+        }
         setTimeout(() => {
-          if (event === "PASSWORD_RECOVERY") {
-            setMode("recovery");
-            update({ view: "access" });
-          } else if (event === "SIGNED_IN" && !user && revision.mode !== "recovery") bootstrap();
-          else if (event === "SIGNED_OUT" && user) dropSession(workspace?.dirty ? "Session ended before changes could save. Sign in again." : "Session ended. Sign in again.");
+          if (event === "SIGNED_IN" && !user && revision.mode !== "recovery") bootstrap();
+          else if (event === "SIGNED_OUT" && revision.mode === "recovery" && recoveryUser && !revision.authBusy) {
+            recoveryUser = null;
+            update({ recoveryReady: false, authNotice: "Your recovery session ended. Request another link." });
+          } else if (event === "SIGNED_OUT" && user) dropSession(workspace?.dirty ? "Session ended before changes could save. Sign in again." : "Session ended. Sign in again.");
         }, 0);
       });
       window.addEventListener("beforeunload", (event) => {
@@ -393,7 +445,16 @@
           event.returnValue = "";
         }
       });
-      bootstrap();
+      if (recoveryLink) {
+        db.auth.getSession().then((response) => {
+          if (revision.mode !== "recovery" || revision.recoveryReady) return;
+          const session = response.data?.session;
+          if (!response.error && recoveryToken && session?.access_token === recoveryToken) enableRecovery(session);
+          else update({ authNotice: "This recovery link could not be verified. It may have expired or already been used. Request a new link." });
+        }).catch(() => {
+          if (revision.mode === "recovery" && !revision.recoveryReady) update({ authNotice: "Could not verify the recovery link. Request a new link." });
+        });
+      } else bootstrap();
     }
     function run2(action) {
       return Promise.resolve().then(action).catch((error) => notice(errorText(error)));
@@ -405,6 +466,7 @@
       setMode,
       authenticate,
       resetPassword,
+      leaveRecovery,
       bootstrap,
       flush,
       signOut,
@@ -427,7 +489,7 @@
     };
   }
 
-  // release357/source/portal.jsx
+  // release358/source/portal.jsx
   var controller = createPortalController();
   var { useEffect, useState, useSyncExternalStore } = React;
   var usePortal = () => useSyncExternalStore(controller.subscribe, controller.getSnapshot);
@@ -440,20 +502,34 @@
   }
   function Access({ state }) {
     const [email, setEmail] = useState(""), [password, setPassword] = useState(""), [displayName, setDisplayName] = useState("");
-    const [showPassword, setShowPassword] = useState(false);
-    const signup = state.mode === "signup", recovery = state.mode === "recovery";
+    const [showPassword, setShowPassword] = useState(false), [confirm2, setConfirm] = useState(""), [validation, setValidation] = useState("");
+    const signup = state.mode === "signup", recovery = state.mode === "recovery", reset = state.mode === "reset";
+    useEffect(() => {
+      setPassword("");
+      setConfirm("");
+      setValidation("");
+      setShowPassword(false);
+    }, [state.mode]);
     async function submit(event) {
       event.preventDefault();
+      if (reset) {
+        await controller.resetPassword(email);
+        return;
+      }
+      if (recovery && password !== confirm2) {
+        setValidation("The passwords do not match.");
+        return;
+      }
+      setValidation("");
       if (await controller.authenticate({ email, password, displayName })) {
         setPassword("");
         setDisplayName("");
       }
     }
-    function resetPassword(event) {
-      const input = document.getElementById("auth-email");
-      if (input?.reportValidity()) run(() => controller.resetPassword(email));
-    }
-    return /* @__PURE__ */ React.createElement("section", { className: "access", id: "access", hidden: state.view !== "access" }, /* @__PURE__ */ React.createElement("div", { className: "access-copy" }, /* @__PURE__ */ React.createElement("img", { className: "access-emblem", src: "logo.svg", alt: "Astari Gemini emblem" }), /* @__PURE__ */ React.createElement("p", { className: "eyebrow" }, "ASTARI GEMINI \xB7 OSIRIS"), /* @__PURE__ */ React.createElement("h1", null, "Enter the campaign."), /* @__PURE__ */ React.createElement("p", null, "Access your character sheets, inventory, wallet and mission contracts from your own account."), /* @__PURE__ */ React.createElement("div", { className: "access-features" }, /* @__PURE__ */ React.createElement("span", null, "Character workspace"), /* @__PURE__ */ React.createElement("span", null, "Mission board"), /* @__PURE__ */ React.createElement("span", null, "Cloud saves"))), /* @__PURE__ */ React.createElement("div", { className: "auth-panel" }, /* @__PURE__ */ React.createElement("h2", { id: "auth-heading" }, recovery ? "Choose a new password" : signup ? "Create player account" : "Player sign in"), /* @__PURE__ */ React.createElement("p", { className: "auth-copy" }, recovery ? "Set your new account password." : signup ? "Register to request access to the campaign." : "Sign in with your registered campaign account."), /* @__PURE__ */ React.createElement("form", { id: "auth-form", onSubmit: submit }, signup && /* @__PURE__ */ React.createElement("label", { id: "name-label" }, "Display name", /* @__PURE__ */ React.createElement("input", { name: "displayName", value: displayName, onChange: (e) => setDisplayName(e.target.value), maxLength: "80", required: true, autoComplete: "nickname" })), !recovery && /* @__PURE__ */ React.createElement("label", null, "Email", /* @__PURE__ */ React.createElement("input", { id: "auth-email", name: "email", type: "email", required: true, value: email, onChange: (e) => setEmail(e.target.value), autoComplete: "email" })), /* @__PURE__ */ React.createElement("label", null, "Password", /* @__PURE__ */ React.createElement("div", { className: "password-field" }, /* @__PURE__ */ React.createElement("input", { name: "password", type: showPassword ? "text" : "password", minLength: "8", required: true, autoComplete: signup || recovery ? "new-password" : "current-password", value: password, onChange: (e) => setPassword(e.target.value) }), /* @__PURE__ */ React.createElement("button", { type: "button", className: "password-toggle", "aria-label": showPassword ? "Hide password" : "Show password", onClick: () => setShowPassword((v) => !v) }, showPassword ? "Hide" : "Show"))), /* @__PURE__ */ React.createElement("button", { className: "primary", id: "auth-submit", type: "submit", disabled: state.authBusy || !state.connected }, state.authBusy ? "Please wait\u2026" : recovery ? "Update password" : signup ? "Create account" : "Sign in")), !recovery && /* @__PURE__ */ React.createElement("div", { className: "auth-links" }, /* @__PURE__ */ React.createElement("button", { className: "text-button", id: "auth-mode", type: "button", onClick: () => controller.setMode(signup ? "signin" : "signup") }, signup ? "Back to sign in" : "Create an account"), /* @__PURE__ */ React.createElement("button", { className: "text-button", id: "reset-password", type: "button", onClick: resetPassword }, "Reset password")), /* @__PURE__ */ React.createElement("p", { className: "notice", id: "auth-notice", role: "status" }, state.authNotice)));
+    return /* @__PURE__ */ React.createElement("section", { className: "access", id: "access", hidden: state.view !== "access" }, /* @__PURE__ */ React.createElement("div", { className: "access-copy" }, /* @__PURE__ */ React.createElement("img", { className: "access-emblem", src: "logo.svg", alt: "Astari Gemini emblem" }), /* @__PURE__ */ React.createElement("p", { className: "eyebrow" }, "ASTARI GEMINI \xB7 OSIRIS"), /* @__PURE__ */ React.createElement("h1", null, "Enter the campaign."), /* @__PURE__ */ React.createElement("p", null, "Access your character sheets, inventory, wallet and mission contracts from your own account."), /* @__PURE__ */ React.createElement("div", { className: "access-features" }, /* @__PURE__ */ React.createElement("span", null, "Character workspace"), /* @__PURE__ */ React.createElement("span", null, "Mission board"), /* @__PURE__ */ React.createElement("span", null, "Cloud saves"))), /* @__PURE__ */ React.createElement("div", { className: "auth-panel" }, /* @__PURE__ */ React.createElement("h2", { id: "auth-heading" }, recovery ? "Choose a new password" : reset ? "Reset your password" : signup ? "Create player account" : "Player sign in"), /* @__PURE__ */ React.createElement("p", { className: "auth-copy" }, recovery ? "Enter and confirm a new password of at least 8 characters." : reset ? "Enter your registered email. We will send a secure password reset link." : signup ? "Register to request access to the campaign." : "Sign in with your registered campaign account."), /* @__PURE__ */ React.createElement("form", { id: "auth-form", onSubmit: submit }, signup && /* @__PURE__ */ React.createElement("label", { id: "name-label" }, "Display name", /* @__PURE__ */ React.createElement("input", { name: "displayName", value: displayName, onChange: (e) => setDisplayName(e.target.value), maxLength: "80", required: true, autoComplete: "nickname" })), !recovery && /* @__PURE__ */ React.createElement("label", null, "Email", /* @__PURE__ */ React.createElement("input", { id: "auth-email", name: "email", type: "email", required: true, value: email, onChange: (e) => setEmail(e.target.value), autoComplete: "email" })), !reset && (!recovery || state.recoveryReady) && /* @__PURE__ */ React.createElement("label", null, recovery ? "New password" : "Password", /* @__PURE__ */ React.createElement("div", { className: "password-field" }, /* @__PURE__ */ React.createElement("input", { name: "password", type: showPassword ? "text" : "password", minLength: "8", required: true, autoComplete: signup || recovery ? "new-password" : "current-password", value: password, onChange: (e) => setPassword(e.target.value) }), /* @__PURE__ */ React.createElement("button", { type: "button", className: "password-toggle", "aria-label": showPassword ? "Hide password" : "Show password", onClick: () => setShowPassword((v) => !v) }, showPassword ? "Hide" : "Show"))), recovery && state.recoveryReady && /* @__PURE__ */ React.createElement("label", null, "Confirm new password", /* @__PURE__ */ React.createElement("input", { name: "confirmPassword", type: showPassword ? "text" : "password", minLength: "8", required: true, autoComplete: "new-password", value: confirm2, onChange: (e) => {
+      setConfirm(e.target.value);
+      setValidation("");
+    } })), validation && /* @__PURE__ */ React.createElement("p", { className: "notice", role: "alert" }, validation), (!recovery || state.recoveryReady) && /* @__PURE__ */ React.createElement("button", { className: "primary", id: "auth-submit", type: "submit", disabled: state.authBusy || !state.connected }, state.authBusy ? "Please wait..." : recovery ? "Update password" : reset ? "Send recovery email" : signup ? "Create account" : "Sign in")), recovery ? /* @__PURE__ */ React.createElement("div", { className: "auth-links" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "text-button", disabled: state.authBusy, onClick: () => run(() => controller.leaveRecovery("reset")) }, "Request another link"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "text-button", disabled: state.authBusy, onClick: () => run(() => controller.leaveRecovery()) }, "Back to sign in")) : /* @__PURE__ */ React.createElement("div", { className: "auth-links" }, /* @__PURE__ */ React.createElement("button", { className: "text-button", id: "auth-mode", type: "button", disabled: state.authBusy, onClick: () => controller.setMode(signup || reset ? "signin" : "signup") }, signup || reset ? "Back to sign in" : "Create an account"), !reset && /* @__PURE__ */ React.createElement("button", { className: "text-button", id: "reset-password", type: "button", disabled: state.authBusy, onClick: () => controller.setMode("reset") }, "Reset password")), /* @__PURE__ */ React.createElement("p", { className: "notice", id: "auth-notice", role: "status" }, state.authNotice)));
   }
   function Waiting({ state }) {
     return /* @__PURE__ */ React.createElement("section", { className: "waiting panel", id: "waiting", hidden: state.view !== "waiting" }, /* @__PURE__ */ React.createElement("p", { className: "eyebrow" }, "CAMPAIGN ACCESS"), /* @__PURE__ */ React.createElement("h2", { id: "waiting-title" }, state.waitingTitle), /* @__PURE__ */ React.createElement("p", { id: "waiting-text" }, state.waitingText), /* @__PURE__ */ React.createElement("button", { id: "check-access", onClick: () => run(controller.bootstrap) }, "Check status"), state.workspace && /* @__PURE__ */ React.createElement("button", { onClick: controller.exportDraft }, "Download save"));
