@@ -1,227 +1,486 @@
 (() => {
-  'use strict';
-  const $ = id => document.getElementById(id), frame=$('game'), config=window.ASTARI_CONFIG;
-  const emptySave=()=>({version:1,selectedId:'',characters:[]});
-  const emptyBoard=()=>({revision:0,missions:[],art:{}});
-  let db, user=null, member=null, admin=false, state=null, board=emptyBoard(), accepted=[], signup=false, recovery=false, timer=null, poll=null, booting=false;
-  const errorText=error=>error?.message||String(error);
-  function notice(message){$('global-notice').textContent=message;}
-  function authNotice(message){$('auth-notice').textContent=message;}
-  function syncStatus(message){$('sync-status').textContent=message;}
-  function show(id){for(const name of ['access','waiting','workspace','admin-panel'])$(name).hidden=name!==id;}
-  function result(response){if(response.error)throw response.error;return response.data;}
-  function stopPolling(){if(poll)clearInterval(poll);poll=null;}
-  function makeNode(tag,text,className){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(className)n.className=className;return n;}
-  function download(name,object){const url=URL.createObjectURL(new Blob([JSON.stringify(object,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-  function setMode(create,recover=false){signup=create;recovery=recover;$('name-label').hidden=!create;$('auth-form').elements.displayName.required=create;$('auth-form').elements.email.required=!recover;$('auth-form').elements.email.parentElement.hidden=recover;$('auth-form').elements.password.autocomplete=create||recover?'new-password':'current-password';$('auth-heading').textContent=recover?'Choose a new password':create?'Create player account':'Player sign in';$('auth-submit').textContent=recover?'Update password':create?'Create account':'Sign in';$('auth-mode').textContent=create?'Back to sign in':'Create an account';$('auth-mode').hidden=recover;$('reset-password').hidden=recover;authNotice('');}
-  const redirect=()=>location.origin+location.pathname;
-  $('auth-mode').onclick=()=>setMode(!signup);
-  $('reset-password').onclick=async()=>{
-    const email=$('auth-form').elements.email;
-    if(!email.reportValidity())return;
-    try{result(await db.auth.resetPasswordForEmail(email.value.trim(),{redirectTo:redirect()}));authNotice('Check your email for the password reset link.');}catch(error){authNotice(errorText(error));}
-  };
-  $('auth-form').onsubmit=async event=>{
-    event.preventDefault();$('auth-submit').disabled=true;authNotice('');
-    const fields=new FormData(event.currentTarget),email=String(fields.get('email')||'').trim(),password=String(fields.get('password')||'');
-    try{
-      if(recovery){result(await db.auth.updateUser({password}));setMode(false);await bootstrap();return;}
-      const response=signup?await db.auth.signUp({email,password,options:{data:{display_name:String(fields.get('displayName')).trim()},emailRedirectTo:redirect()}}):await db.auth.signInWithPassword({email,password});
-      const data=result(response);event.target.reset();
-      if(!data.session){setMode(false);authNotice('Confirm your email, then sign in. The campaign admin will approve your account.');}
-      else await bootstrap();
-    }catch(error){authNotice(errorText(error));}finally{$('auth-submit').disabled=false;}
-  };
-  async function register(){
-    let row=result(await db.from('astari_members').select('user_id,display_name,status').eq('user_id',user.id).maybeSingle());
-    if(!row){
-      const display=String(user.user_metadata?.display_name||user.email?.split('@')[0]||'Player').trim().slice(0,80)||'Player';
-      const response=await db.from('astari_members').insert({user_id:user.id,display_name:display}).select('user_id,display_name,status').single();
-      if(response.error?.code==='23505')row=result(await db.from('astari_members').select('user_id,display_name,status').eq('user_id',user.id).single());
-      else row=result(response);
+  // release357/source/portal-core.js
+  function createPortalController(config = window.ASTARI_CONFIG) {
+    const emptySave = () => ({ version: 1, selectedId: "", characters: [] });
+    const emptyBoard = () => ({ revision: 0, missions: [], art: {} });
+    let db, user = null, member = null, admin = false, workspace = null, board = emptyBoard(), accepted = [];
+    let frame = null, timer = null, poll = null, booting = false, initialized = false;
+    let revision = {
+      view: "access",
+      mode: "signin",
+      session: false,
+      admin: false,
+      userDisplay: "",
+      authNotice: "",
+      notice: "",
+      syncStatus: "",
+      authBusy: false,
+      connected: false,
+      waitingTitle: "Waiting for campaign access",
+      waitingText: "",
+      frameSrc: "about:blank",
+      frameReady: false,
+      workspace: null,
+      reloadAvailable: false,
+      adminLoading: false,
+      members: [],
+      saves: [],
+      acceptances: [],
+      board: emptyBoard()
+    };
+    const listeners = /* @__PURE__ */ new Set();
+    const getSnapshot = () => revision;
+    const subscribe = (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    };
+    function update(changes) {
+      revision = { ...revision, ...changes };
+      for (const listener of listeners) listener();
     }
-    return row;
-  }
-  async function bootstrap(){
-    if(booting||recovery)return;booting=true;
-    try{
-      const session=result(await db.auth.getSession()).session;
-      if(!session){show('access');$('signed-controls').hidden=true;return;}
-      const actual=result(await db.auth.getUser()).user;
-      if(!actual)throw Error('Your login expired. Sign in again.');
-      if(user?.id===actual.id&&state&&member?.status==='active')return;
-      user=actual;
-      $('signed-controls').hidden=false;$('current-user').textContent=user.email||'Signed in';
-      member=await register();admin=Boolean(result(await db.rpc('astari_is_admin')));
-      $('current-user').textContent=member.display_name+(admin?' · Admin':'');
-      $('open-admin').hidden=!admin;
-      if(member.status!=='active'&&!admin){
-        $('waiting-title').textContent=member.status==='suspended'?'Campaign access suspended':'Awaiting campaign approval';
-        $('waiting-text').textContent=member.status==='suspended'?'Ask the campaign admin to restore your access.':'The campaign admin must activate your account before you can open character sheets and missions.';
-        show('waiting');syncStatus('');stopPolling();return;
+    const errorText = (error) => error?.message || String(error);
+    const notice = (message) => update({ notice: message });
+    const syncStatus = (message) => update({ syncStatus: message });
+    function result(response) {
+      if (response.error) throw response.error;
+      return response.data;
+    }
+    function stopPolling() {
+      if (poll) clearInterval(poll);
+      poll = null;
+    }
+    function download(name, object) {
+      const url = URL.createObjectURL(new Blob([JSON.stringify(object, null, 2)], { type: "application/json" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = name;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1e3);
+    }
+    const redirect = () => location.origin + location.pathname;
+    function setMode(mode) {
+      update({ mode, authNotice: "" });
+    }
+    async function resetPassword(email) {
+      if (!db) return;
+      try {
+        result(await db.auth.resetPasswordForEmail(email.trim(), { redirectTo: redirect() }));
+        update({ authNotice: "Check your email for the password reset link." });
+      } catch (error) {
+        update({ authNotice: errorText(error) });
       }
-      await refreshBoard(false);
-      await loadWorkspace(user.id,member.display_name);
-      stopPolling();poll=setInterval(()=>refreshBoard(true).catch(error=>notice('Could not refresh missions: '+errorText(error))),30000);
-    }catch(error){
-      $('waiting-title').textContent='Campaign setup or connection required';$('waiting-text').textContent=errorText(error);show('waiting');syncStatus('Disconnected');
-    }finally{booting=false;}
-  }
-  $('check-access').onclick=bootstrap;
-
-  async function refreshBoard(updateFrame=true){
-    if(!user)return;
-    if(!result(await db.rpc('astari_is_active'))){
-      member=result(await db.from('astari_members').select('user_id,display_name,status').eq('user_id',user.id).single());
+    }
+    async function authenticate({ email = "", password, displayName = "" }) {
+      if (!db || revision.authBusy) return false;
+      update({ authBusy: true, authNotice: "" });
+      try {
+        if (revision.mode === "recovery") {
+          result(await db.auth.updateUser({ password }));
+          setMode("signin");
+          await bootstrap();
+          return true;
+        }
+        const response = revision.mode === "signup" ? await db.auth.signUp({ email: email.trim(), password, options: { data: { display_name: displayName.trim() }, emailRedirectTo: redirect() } }) : await db.auth.signInWithPassword({ email: email.trim(), password });
+        const data = result(response);
+        if (!data.session) {
+          setMode("signin");
+          update({ authNotice: "Confirm your email, then sign in. The campaign admin will approve your account." });
+        } else await bootstrap();
+        return true;
+      } catch (error) {
+        update({ authNotice: errorText(error) });
+        return false;
+      } finally {
+        update({ authBusy: false });
+      }
+    }
+    async function register() {
+      let row = result(await db.from("astari_members").select("user_id,display_name,status").eq("user_id", user.id).maybeSingle());
+      if (!row) {
+        const display = String(user.user_metadata?.display_name || user.email?.split("@")[0] || "Player").trim().slice(0, 80) || "Player";
+        const response = await db.from("astari_members").insert({ user_id: user.id, display_name: display }).select("user_id,display_name,status").single();
+        row = response.error?.code === "23505" ? result(await db.from("astari_members").select("user_id,display_name,status").eq("user_id", user.id).single()) : result(response);
+      }
+      return row;
+    }
+    function dropSession(authNotice = "") {
+      clearTimeout(timer);
       stopPolling();
-      $('waiting-title').textContent='Campaign access suspended';
-      $('waiting-text').textContent='Ask the campaign admin to restore your access.';
-      frame.hidden=true;frame.src='about:blank';show('waiting');syncStatus('Access suspended');return;
+      workspace = null;
+      user = null;
+      member = null;
+      admin = false;
+      accepted = [];
+      board = emptyBoard();
+      update({
+        view: "access",
+        session: false,
+        admin: false,
+        userDisplay: "",
+        mode: "signin",
+        authNotice,
+        notice: "",
+        syncStatus: "",
+        workspace: null,
+        frameSrc: "about:blank",
+        frameReady: false,
+        reloadAvailable: false,
+        members: [],
+        saves: [],
+        acceptances: [],
+        board: emptyBoard()
+      });
     }
-    const row=result(await db.from('astari_contract_board').select('revision,payload').eq('id',1).single());
-    const previous=board.revision;
-    board={...row.payload,revision:Number(row.revision)};
-    accepted=result(await db.from('astari_contract_acceptances').select('mission_id').eq('user_id',user.id)).map(v=>v.mission_id);
-    if(updateFrame&&frame.contentWindow&&state)frame.contentWindow.dispatchEvent(new Event('astari-cloud-refresh'));
-    if(updateFrame&&previous!==board.revision)notice('Mission board updated.');
-  }
-  window.AstariOnline={
-    get isAdmin(){return admin},
-    get canPublish(){return Boolean(admin&&state?.id===user?.id)},
-    get board(){return structuredClone(board)},
-    get accepted(){return [...accepted]},
-    get profileStorage(){
-      const target=state;
-      return {
-        getItem(){return state===target?target?.text??null:null;},
-        setItem(_key,value){
-          if(!target||state!==target)throw Error('This account workspace is closed.');
-          const next=String(value);
-          if(next===target.text)return;
-          target.text=next;target.dirty=true;syncStatus('Unsaved changes');queueFlush();
+    async function bootstrap() {
+      if (!db || booting || revision.mode === "recovery") return;
+      booting = true;
+      try {
+        const session = result(await db.auth.getSession()).session;
+        if (!session) {
+          if (user) dropSession();
+          else update({ view: "access", session: false });
+          return;
         }
-      };
-    },
-    async publishBoard(next,expected){
-      if(!this.canPublish)throw Error('Admin publishing is unavailable in this workspace.');
-      if(board.revision!==expected)throw Error('Mission board changed. Refresh and try again.');
-      const revision=expected+1,payload={...next,revision};
-      const data=result(await db.from('astari_contract_board').update({revision,payload,updated_at:new Date().toISOString()}).eq('id',1).eq('revision',expected).select('revision,payload'));
-      if(data.length!==1)throw Error('Mission board changed. Refresh before publishing.');
-      board={...data[0].payload,revision:Number(data[0].revision)};return structuredClone(board);
-    },
-    async setAcceptance(missionId,on){
-      if(!user||!state)throw Error('Sign in first.');
-      if(on){
-        const response=await db.from('astari_contract_acceptances').insert({user_id:user.id,mission_id:missionId});
-        if(response.error?.code!=='23505')result(response);
-      }else result(await db.from('astari_contract_acceptances').delete().eq('user_id',user.id).eq('mission_id',missionId));
-      accepted=on?[...new Set([...accepted,missionId])]:accepted.filter(id=>id!==missionId);
-    }
-  };
-  function queueFlush(){clearTimeout(timer);if(state?.blocked)return;timer=setTimeout(()=>flush(),500);}
-  async function flush(){
-    const target=state;if(!target)return true;
-    if(target.inFlight)return target.inFlight;
-    if(!target.dirty)return true;
-    if(target.blocked){syncStatus('Save conflict · download or reload');return false;}
-    target.inFlight=(async()=>{
-      try{
-        while(target.dirty){
-          const captured=target.text,payload=JSON.parse(captured),revision=target.revision+1;
-          if(payload.version!==1||!Array.isArray(payload.characters))throw Error('The character save is invalid.');
-          syncStatus('Saving…');
-          let response;
-          if(target.exists)response=await db.from('astari_player_saves').update({revision,payload,updated_at:new Date().toISOString()}).eq('user_id',target.id).eq('revision',target.revision).select('revision');
-          else response=await db.from('astari_player_saves').insert({user_id:target.id,revision,payload}).select('revision');
-          if(response.error?.code==='23505'){target.blocked=true;throw Error('Another session created a save. Download your local draft or reload the cloud copy.');}
-          const rows=result(response);
-          if(rows.length!==1){target.blocked=true;throw Error('The cloud save changed or access was revoked. Download your draft or reload.');}
-          target.exists=true;target.revision=Number(rows[0].revision);target.dirty=target.text!==captured;
+        const actual = result(await db.auth.getUser()).user;
+        if (!actual) throw Error("Your login expired. Sign in again.");
+        if (user?.id === actual.id && workspace && member?.status === "active" && revision.view !== "waiting") return;
+        if (user && user.id !== actual.id) dropSession();
+        user = actual;
+        update({ session: true, userDisplay: user.email || "Signed in" });
+        member = await register();
+        admin = Boolean(result(await db.rpc("astari_is_admin")));
+        update({ admin, userDisplay: member.display_name + (admin ? " \xB7 Admin" : "") });
+        if (member.status !== "active" && !admin) {
+          stopPolling();
+          update({
+            view: "waiting",
+            waitingTitle: member.status === "suspended" ? "Campaign access suspended" : "Awaiting campaign approval",
+            waitingText: member.status === "suspended" ? "Ask the campaign admin to restore your access." : "The campaign admin must activate your account before you can open character sheets and missions.",
+            syncStatus: ""
+          });
+          return;
         }
-        syncStatus('Saved to cloud');$('reload-save').hidden=true;return true;
-      }catch(error){syncStatus(target.blocked?'Save conflict':'Save failed · retry');$('reload-save').hidden=false;notice(errorText(error));return false;}
-    })();
-    try{return await target.inFlight;}finally{target.inFlight=null;}
-  }
-  async function loadWorkspace(id,display){
-    if(state&&state.id!==id&&!await flush())throw Error('Save or download your draft before switching players.');
-    const row=result(await db.from('astari_player_saves').select('revision,payload').eq('user_id',id).maybeSingle());
-    clearTimeout(timer);state={id,display,text:JSON.stringify(row?.payload||emptySave()),revision:Number(row?.revision||0),exists:!!row,dirty:false,blocked:false,inFlight:null};
-    $('workspace-owner').textContent=id===user.id?'Your character workspace':'Editing '+display+'’s character workspace';
-    $('workspace-info').textContent=id===user.id?'Changes are saved to your account.':'Admin edits are saved to this player’s account.';
-    $('my-workspace').hidden=id===user.id;$('reload-save').hidden=true;syncStatus('Cloud save loaded');
-    show('workspace');frame.hidden=true;
-    const route='game.html?workspace='+crypto.randomUUID()+'#rulebook',target=state;
-    frame.onload=()=>{if(state===target&&frame.contentWindow?.location.href===new URL(route,location.href).href){frame.hidden=false;frame.onload=null;}};
-    frame.src=route;
-  }
-  $('sync-now').onclick=()=>flush();
-  $('refresh-contracts').onclick=()=>refreshBoard(true).then(()=>notice('Contracts refreshed.')).catch(error=>notice(errorText(error)));
-  $('export-draft').onclick=()=>{if(state)download('Astari-Gemini-'+state.display+'-save.json',JSON.parse(state.text));};
-  $('reload-save').onclick=async()=>{if(!state)return;if(state.dirty&&!confirm('Discard your unsaved changes and reload the cloud copy? Download the draft first if needed.'))return;try{await loadWorkspace(state.id,state.display);}catch(error){notice(errorText(error));}};
-  $('my-workspace').onclick=()=>loadWorkspace(user.id,member.display_name).catch(error=>notice(errorText(error)));
-  $('import-save').onchange=async e=>{
-    const file=e.target.files[0];e.target.value='';if(!file||!state)return;
-    try{
-      const data=JSON.parse(await file.text());
-      if(data.version!==1||!Array.isArray(data.characters)||data.characters.some(c=>!c||typeof c!=='object'||typeof c.name!=='string'))throw Error('Choose a valid Astari Gemini character export.');
-      if(!confirm('Replace the characters in '+state.display+'’s workspace with this imported export?'))return;
-      if(!await flush())throw Error('Resolve the current save before importing.');
-      state.text=JSON.stringify({version:1,characters:data.characters,selectedId:data.selectedId||data.characters[0]?.id||''});state.dirty=true;
-      if(!await flush())return;
-      await loadWorkspace(state.id,state.display);notice('Offline characters imported into the account.');
-    }catch(error){notice(errorText(error));}
-  };
-  $('sign-out').onclick=async()=>{
-    if(state&&!await flush()){if(!confirm('The latest changes have not saved. Sign out and discard the unsaved draft? You can download it first.'))return;}
-    const response=await db.auth.signOut();if(response.error){notice(errorText(response.error));return;}
-    clearTimeout(timer);stopPolling();state=null;user=null;member=null;admin=false;accepted=[];board=emptyBoard();frame.src='about:blank';frame.hidden=true;$('signed-controls').hidden=true;setMode(false);show('access');notice('');
-  };
-  $('open-admin').onclick=async()=>{
-    if(!admin)return;if(!await flush()){notice('Resolve the unsaved character changes first.');return;}
-    show('admin-panel');await renderAdmin();
-  };
-  $('close-admin').onclick=()=>show('workspace');
-  $('refresh-admin').onclick=renderAdmin;
-  async function renderAdmin(){
-    if(!admin)return;
-    try{
-      const [members,saves,acceptances]=await Promise.all([
-        db.from('astari_members').select('user_id,display_name,status,created_at').order('created_at'),
-        db.from('astari_player_saves').select('user_id,revision,updated_at'),
-        db.from('astari_contract_acceptances').select('user_id,mission_id,accepted_at').order('accepted_at',{ascending:false})
-      ]).then(results=>results.map(result));
-      const summary=$('admin-summary');summary.replaceChildren();
-      for(const [label,count] of [['Registered accounts',members.length],['Active players',members.filter(m=>m.status==='active').length],['Pending approvals',members.filter(m=>m.status==='pending').length]]){const card=makeNode('div',null,'metric');card.append(makeNode('strong',String(count)),makeNode('small',label));summary.append(card);}
-      const list=$('admin-members');list.replaceChildren();
-      for(const m of members){
-        const line=makeNode('div',null,'member-row'),name=makeNode('div'),record=saves.find(s=>s.user_id===m.user_id);
-        name.append(makeNode('strong',m.display_name),makeNode('small',m.user_id===user.id?'Your admin account':m.status));
-        const saveInfo=makeNode('div',record?'Saved revision '+record.revision:'No character save');if(record)saveInfo.append(makeNode('small',new Date(record.updated_at).toLocaleString()));
-        const status=makeNode('select');status.setAttribute('aria-label','Access for '+m.display_name);for(const value of ['pending','active','suspended'])status.add(new Option(value[0].toUpperCase()+value.slice(1),value));status.value=m.status;
-        status.disabled=m.user_id===user.id;status.onchange=async()=>{try{const rows=result(await db.from('astari_members').update({status:status.value}).eq('user_id',m.user_id).select('user_id'));if(rows.length!==1)throw Error('Access update was denied.');await renderAdmin();noteFor(m.display_name);}catch(error){notice(errorText(error));status.value=m.status;}};
-        const edit=makeNode('button','Open characters');edit.type='button';edit.onclick=()=>loadWorkspace(m.user_id,m.display_name).catch(error=>notice(errorText(error)));
-        line.append(name,saveInfo,status,edit);list.append(line);
+        if (!await refreshBoard(false)) return;
+        await loadWorkspace(user.id, member.display_name);
+        stopPolling();
+        poll = setInterval(() => refreshBoard(true).catch((error) => notice("Could not refresh missions: " + errorText(error))), 3e4);
+      } catch (error) {
+        update({ view: "waiting", waitingTitle: "Campaign setup or connection required", waitingText: errorText(error), syncStatus: "Disconnected" });
+      } finally {
+        booting = false;
       }
-      $('admin-acceptances').replaceChildren();
-      for(const a of acceptances){const owner=members.find(m=>m.user_id===a.user_id)?.display_name||'Player',title=board.missions.find(m=>m.id===a.mission_id)?.title||a.mission_id;$('admin-acceptances').append(makeNode('p',owner+' · '+title+' · '+new Date(a.accepted_at).toLocaleString(),'acceptance'));}
-      if(!acceptances.length)$('admin-acceptances').append(makeNode('p','No mission acceptances yet.','acceptance'));
-    }catch(error){notice(errorText(error));}
+    }
+    async function refreshBoard(updateFrame = true) {
+      if (!user) return false;
+      if (!result(await db.rpc("astari_is_active"))) {
+        member = result(await db.from("astari_members").select("user_id,display_name,status").eq("user_id", user.id).single());
+        stopPolling();
+        update({ view: "waiting", waitingTitle: "Campaign access suspended", waitingText: "Ask the campaign admin to restore your access.", frameReady: false, frameSrc: "about:blank", syncStatus: "Access suspended" });
+        return false;
+      }
+      const row = result(await db.from("astari_contract_board").select("revision,payload").eq("id", 1).single()), previous = board.revision;
+      board = { ...row.payload, revision: Number(row.revision) };
+      accepted = result(await db.from("astari_contract_acceptances").select("mission_id").eq("user_id", user.id)).map((v) => v.mission_id);
+      update({ board: structuredClone(board) });
+      if (updateFrame && revision.frameReady && frame?.contentWindow) frame.contentWindow.dispatchEvent(new Event("astari-cloud-refresh"));
+      if (updateFrame && previous !== board.revision) notice("Mission board updated.");
+      return true;
+    }
+    window.AstariOnline = {
+      get isAdmin() {
+        return admin;
+      },
+      get canPublish() {
+        return Boolean(admin && workspace?.id === user?.id);
+      },
+      get board() {
+        return structuredClone(board);
+      },
+      get accepted() {
+        return [...accepted];
+      },
+      get profileStorage() {
+        const target = workspace;
+        return {
+          getItem() {
+            return workspace === target ? target?.text ?? null : null;
+          },
+          setItem(_key, value) {
+            if (!target || workspace !== target) throw Error("This account workspace is closed.");
+            const next = String(value);
+            if (next === target.text) return;
+            target.text = next;
+            target.dirty = true;
+            syncStatus("Unsaved changes");
+            queueFlush();
+          }
+        };
+      },
+      async publishBoard(next, expected) {
+        if (!this.canPublish) throw Error("Admin publishing is unavailable in this workspace.");
+        if (board.revision !== expected) throw Error("Mission board changed. Refresh and try again.");
+        const nextRevision = expected + 1, payload = { ...next, revision: nextRevision };
+        const data = result(await db.from("astari_contract_board").update({ revision: nextRevision, payload, updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", 1).eq("revision", expected).select("revision,payload"));
+        if (data.length !== 1) throw Error("Mission board changed. Refresh before publishing.");
+        board = { ...data[0].payload, revision: Number(data[0].revision) };
+        update({ board: structuredClone(board) });
+        return structuredClone(board);
+      },
+      async setAcceptance(missionId, on) {
+        if (!user || !workspace) throw Error("Sign in first.");
+        if (on) {
+          const response = await db.from("astari_contract_acceptances").insert({ user_id: user.id, mission_id: missionId });
+          if (response.error?.code !== "23505") result(response);
+        } else result(await db.from("astari_contract_acceptances").delete().eq("user_id", user.id).eq("mission_id", missionId));
+        accepted = on ? [.../* @__PURE__ */ new Set([...accepted, missionId])] : accepted.filter((id) => id !== missionId);
+      }
+    };
+    function queueFlush() {
+      clearTimeout(timer);
+      if (workspace?.blocked) return;
+      timer = setTimeout(() => flush(), 500);
+    }
+    async function flush() {
+      const target = workspace;
+      if (!target) return true;
+      if (target.inFlight) return target.inFlight;
+      if (!target.dirty) return true;
+      if (target.blocked) {
+        syncStatus("Save conflict \xB7 download or reload");
+        return false;
+      }
+      target.inFlight = (async () => {
+        try {
+          while (target.dirty) {
+            const captured = target.text, payload = JSON.parse(captured), nextRevision = target.revision + 1;
+            if (payload.version !== 1 || !Array.isArray(payload.characters)) throw Error("The character save is invalid.");
+            syncStatus("Saving\u2026");
+            let response;
+            if (target.exists) response = await db.from("astari_player_saves").update({ revision: nextRevision, payload, updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("user_id", target.id).eq("revision", target.revision).select("revision");
+            else response = await db.from("astari_player_saves").insert({ user_id: target.id, revision: nextRevision, payload }).select("revision");
+            if (response.error?.code === "23505") {
+              target.blocked = true;
+              throw Error("Another session created a save. Download your local draft or reload the cloud copy.");
+            }
+            const rows = result(response);
+            if (rows.length !== 1) {
+              target.blocked = true;
+              throw Error("The cloud save changed or access was revoked. Download your draft or reload.");
+            }
+            target.exists = true;
+            target.revision = Number(rows[0].revision);
+            target.dirty = target.text !== captured;
+          }
+          if (workspace === target) update({ syncStatus: "Saved to cloud", reloadAvailable: false });
+          return true;
+        } catch (error) {
+          if (workspace === target) update({ syncStatus: target.blocked ? "Save conflict" : "Save failed \xB7 retry", reloadAvailable: true, notice: errorText(error) });
+          return false;
+        }
+      })();
+      try {
+        return await target.inFlight;
+      } finally {
+        target.inFlight = null;
+      }
+    }
+    async function loadWorkspace(id, display) {
+      if (!user) throw Error("Sign in first.");
+      if (id !== user.id && !admin) throw Error("Administrator access required.");
+      if (workspace && workspace.id !== id && !await flush()) throw Error("Save or download your draft before switching players.");
+      const row = result(await db.from("astari_player_saves").select("revision,payload").eq("user_id", id).maybeSingle());
+      clearTimeout(timer);
+      workspace = { id, display, text: JSON.stringify(row?.payload || emptySave()), revision: Number(row?.revision || 0), exists: !!row, dirty: false, blocked: false, inFlight: null };
+      const route = "game.html?workspace=" + crypto.randomUUID() + "#rulebook";
+      update({ view: "workspace", workspace: { id, display, isOwn: id === user.id }, frameReady: false, frameSrc: route, reloadAvailable: false, syncStatus: "Cloud save loaded" });
+    }
+    function attachFrame(node) {
+      frame = node;
+    }
+    function frameLoaded() {
+      if (!frame || !workspace || revision.frameSrc === "about:blank") return;
+      try {
+        if (frame.contentWindow.location.href === new URL(revision.frameSrc, location.href).href) update({ frameReady: true });
+      } catch {
+      }
+    }
+    function openOwn() {
+      return loadWorkspace(user.id, member.display_name);
+    }
+    async function reloadSave() {
+      if (!workspace) return;
+      if (workspace.dirty && !confirm("Discard your unsaved changes and reload the cloud copy? Download the draft first if needed.")) return;
+      await loadWorkspace(workspace.id, workspace.display);
+    }
+    function exportDraft() {
+      if (workspace) download("Astari-Gemini-" + workspace.display + "-save.json", JSON.parse(workspace.text));
+    }
+    async function importSave(file) {
+      if (!file || !workspace) return;
+      const target = workspace;
+      const data = JSON.parse(await file.text());
+      if (data.version !== 1 || !Array.isArray(data.characters) || data.characters.some((c) => !c || typeof c !== "object" || typeof c.name !== "string")) throw Error("Choose a valid Astari Gemini character export.");
+      if (!confirm("Replace the characters in " + target.display + "\u2019s workspace with this imported export?")) return;
+      if (workspace !== target || !await flush()) throw Error("Resolve the current save before importing.");
+      target.text = JSON.stringify({ version: 1, characters: data.characters, selectedId: data.selectedId || data.characters[0]?.id || "" });
+      target.dirty = true;
+      if (!await flush()) return;
+      await loadWorkspace(target.id, target.display);
+      notice("Offline characters imported into the account.");
+    }
+    async function signOut() {
+      if (workspace && !await flush()) {
+        if (!confirm("The latest changes have not saved. Sign out and discard the unsaved draft? You can download it first.")) return;
+      }
+      const response = await db.auth.signOut();
+      if (response.error) throw response.error;
+      dropSession();
+    }
+    async function openAdmin() {
+      if (!admin) return;
+      if (!await flush()) {
+        notice("Resolve the unsaved character changes first.");
+        return;
+      }
+      update({ view: "admin" });
+      await renderAdmin();
+    }
+    async function renderAdmin() {
+      if (!admin) return;
+      update({ adminLoading: true });
+      try {
+        const [members, saves, acceptances] = await Promise.all([
+          db.from("astari_members").select("user_id,display_name,status,created_at").order("created_at"),
+          db.from("astari_player_saves").select("user_id,revision,updated_at"),
+          db.from("astari_contract_acceptances").select("user_id,mission_id,accepted_at").order("accepted_at", { ascending: false })
+        ]).then((responses) => responses.map(result));
+        update({ members, saves, acceptances, currentUserId: user.id });
+      } finally {
+        update({ adminLoading: false });
+      }
+    }
+    async function changeMemberStatus(item, status) {
+      if (!admin || item.user_id === user.id) throw Error("This account cannot be changed here.");
+      const rows = result(await db.from("astari_members").update({ status }).eq("user_id", item.user_id).select("user_id"));
+      if (rows.length !== 1) throw Error("Access update was denied.");
+      await renderAdmin();
+      notice("Updated access for " + item.display_name + ".");
+    }
+    function closeAdmin() {
+      update({ view: "workspace" });
+    }
+    function init() {
+      if (initialized) return;
+      initialized = true;
+      if (!config?.url || !config?.publishableKey || !window.supabase) {
+        update({ authNotice: "The Supabase client or public configuration could not load." });
+        return;
+      }
+      db = window.supabase.createClient(config.url, config.publishableKey);
+      update({ connected: true });
+      db.auth.onAuthStateChange((event) => {
+        setTimeout(() => {
+          if (event === "PASSWORD_RECOVERY") {
+            setMode("recovery");
+            update({ view: "access" });
+          } else if (event === "SIGNED_IN" && !user && revision.mode !== "recovery") bootstrap();
+          else if (event === "SIGNED_OUT" && user) dropSession(workspace?.dirty ? "Session ended before changes could save. Sign in again." : "Session ended. Sign in again.");
+        }, 0);
+      });
+      window.addEventListener("beforeunload", (event) => {
+        if (workspace?.dirty) {
+          event.preventDefault();
+          event.returnValue = "";
+        }
+      });
+      bootstrap();
+    }
+    function run2(action) {
+      return Promise.resolve().then(action).catch((error) => notice(errorText(error)));
+    }
+    return {
+      getSnapshot,
+      subscribe,
+      init,
+      setMode,
+      authenticate,
+      resetPassword,
+      bootstrap,
+      flush,
+      signOut,
+      openAdmin,
+      closeAdmin,
+      renderAdmin,
+      changeMemberStatus,
+      loadWorkspace,
+      openOwn,
+      reloadSave,
+      exportDraft,
+      importSave,
+      attachFrame,
+      frameLoaded,
+      refreshContracts: async () => {
+        if (await refreshBoard(true)) notice("Contracts refreshed.");
+      },
+      notice,
+      run: run2
+    };
   }
-  function noteFor(name){notice('Updated access for '+name+'.');}
-  window.addEventListener('beforeunload',event=>{if(state?.dirty){event.preventDefault();event.returnValue='';}});
-  async function init(){
-    if(!config?.url||!config?.publishableKey||!window.supabase){authNotice('The Supabase client or public configuration could not load.');$('auth-submit').disabled=true;return;}
-    db=window.supabase.createClient(config.url,config.publishableKey);
-    db.auth.onAuthStateChange((event,session)=>{
-      setTimeout(()=>{
-        if(event==='PASSWORD_RECOVERY'){setMode(false,true);show('access');}
-        else if(event==='SIGNED_IN'&&!user&&!recovery)bootstrap();
-        else if(event==='SIGNED_OUT'&&user){clearTimeout(timer);stopPolling();const unsaved=state?.dirty;state=null;user=null;member=null;admin=false;accepted=[];board=emptyBoard();frame.hidden=true;frame.src='about:blank';$('signed-controls').hidden=true;show('access');authNotice(unsaved?'Session ended before changes could save. Sign in again.':'Session ended. Sign in again.');}
-      },0);
-    });
-    await bootstrap();
+
+  // release357/source/portal.jsx
+  var controller = createPortalController();
+  var { useEffect, useState, useSyncExternalStore } = React;
+  var usePortal = () => useSyncExternalStore(controller.subscribe, controller.getSnapshot);
+  var run = (action) => controller.run(action);
+  function Brand() {
+    return /* @__PURE__ */ React.createElement("a", { className: "brand", href: "./", "aria-label": "Astari Gemini home" }, /* @__PURE__ */ React.createElement("img", { src: "logo.svg", alt: "" }), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("strong", null, "Astari Gemini"), /* @__PURE__ */ React.createElement("small", null, "Osiris campaign portal")));
   }
-  init();
+  function Header({ state }) {
+    return /* @__PURE__ */ React.createElement("header", { className: "portal-header" }, /* @__PURE__ */ React.createElement(Brand, null), /* @__PURE__ */ React.createElement("div", { className: "user-actions", id: "signed-controls", hidden: !state.session }, /* @__PURE__ */ React.createElement("span", { id: "current-user" }, state.userDisplay), /* @__PURE__ */ React.createElement("span", { id: "sync-status", role: "status" }, state.syncStatus), /* @__PURE__ */ React.createElement("button", { id: "sync-now", onClick: () => run(controller.flush) }, "Save now"), /* @__PURE__ */ React.createElement("button", { id: "open-admin", hidden: !state.admin, onClick: () => run(controller.openAdmin) }, "Admin console"), /* @__PURE__ */ React.createElement("button", { id: "sign-out", onClick: () => run(controller.signOut) }, "Sign out")));
+  }
+  function Access({ state }) {
+    const [email, setEmail] = useState(""), [password, setPassword] = useState(""), [displayName, setDisplayName] = useState("");
+    const [showPassword, setShowPassword] = useState(false);
+    const signup = state.mode === "signup", recovery = state.mode === "recovery";
+    async function submit(event) {
+      event.preventDefault();
+      if (await controller.authenticate({ email, password, displayName })) {
+        setPassword("");
+        setDisplayName("");
+      }
+    }
+    function resetPassword(event) {
+      const input = document.getElementById("auth-email");
+      if (input?.reportValidity()) run(() => controller.resetPassword(email));
+    }
+    return /* @__PURE__ */ React.createElement("section", { className: "access", id: "access", hidden: state.view !== "access" }, /* @__PURE__ */ React.createElement("div", { className: "access-copy" }, /* @__PURE__ */ React.createElement("img", { className: "access-emblem", src: "logo.svg", alt: "Astari Gemini emblem" }), /* @__PURE__ */ React.createElement("p", { className: "eyebrow" }, "ASTARI GEMINI \xB7 OSIRIS"), /* @__PURE__ */ React.createElement("h1", null, "Enter the campaign."), /* @__PURE__ */ React.createElement("p", null, "Access your character sheets, inventory, wallet and mission contracts from your own account."), /* @__PURE__ */ React.createElement("div", { className: "access-features" }, /* @__PURE__ */ React.createElement("span", null, "Character workspace"), /* @__PURE__ */ React.createElement("span", null, "Mission board"), /* @__PURE__ */ React.createElement("span", null, "Cloud saves"))), /* @__PURE__ */ React.createElement("div", { className: "auth-panel" }, /* @__PURE__ */ React.createElement("h2", { id: "auth-heading" }, recovery ? "Choose a new password" : signup ? "Create player account" : "Player sign in"), /* @__PURE__ */ React.createElement("p", { className: "auth-copy" }, recovery ? "Set your new account password." : signup ? "Register to request access to the campaign." : "Sign in with your registered campaign account."), /* @__PURE__ */ React.createElement("form", { id: "auth-form", onSubmit: submit }, signup && /* @__PURE__ */ React.createElement("label", { id: "name-label" }, "Display name", /* @__PURE__ */ React.createElement("input", { name: "displayName", value: displayName, onChange: (e) => setDisplayName(e.target.value), maxLength: "80", required: true, autoComplete: "nickname" })), !recovery && /* @__PURE__ */ React.createElement("label", null, "Email", /* @__PURE__ */ React.createElement("input", { id: "auth-email", name: "email", type: "email", required: true, value: email, onChange: (e) => setEmail(e.target.value), autoComplete: "email" })), /* @__PURE__ */ React.createElement("label", null, "Password", /* @__PURE__ */ React.createElement("div", { className: "password-field" }, /* @__PURE__ */ React.createElement("input", { name: "password", type: showPassword ? "text" : "password", minLength: "8", required: true, autoComplete: signup || recovery ? "new-password" : "current-password", value: password, onChange: (e) => setPassword(e.target.value) }), /* @__PURE__ */ React.createElement("button", { type: "button", className: "password-toggle", "aria-label": showPassword ? "Hide password" : "Show password", onClick: () => setShowPassword((v) => !v) }, showPassword ? "Hide" : "Show"))), /* @__PURE__ */ React.createElement("button", { className: "primary", id: "auth-submit", type: "submit", disabled: state.authBusy || !state.connected }, state.authBusy ? "Please wait\u2026" : recovery ? "Update password" : signup ? "Create account" : "Sign in")), !recovery && /* @__PURE__ */ React.createElement("div", { className: "auth-links" }, /* @__PURE__ */ React.createElement("button", { className: "text-button", id: "auth-mode", type: "button", onClick: () => controller.setMode(signup ? "signin" : "signup") }, signup ? "Back to sign in" : "Create an account"), /* @__PURE__ */ React.createElement("button", { className: "text-button", id: "reset-password", type: "button", onClick: resetPassword }, "Reset password")), /* @__PURE__ */ React.createElement("p", { className: "notice", id: "auth-notice", role: "status" }, state.authNotice)));
+  }
+  function Waiting({ state }) {
+    return /* @__PURE__ */ React.createElement("section", { className: "waiting panel", id: "waiting", hidden: state.view !== "waiting" }, /* @__PURE__ */ React.createElement("p", { className: "eyebrow" }, "CAMPAIGN ACCESS"), /* @__PURE__ */ React.createElement("h2", { id: "waiting-title" }, state.waitingTitle), /* @__PURE__ */ React.createElement("p", { id: "waiting-text" }, state.waitingText), /* @__PURE__ */ React.createElement("button", { id: "check-access", onClick: () => run(controller.bootstrap) }, "Check status"), state.workspace && /* @__PURE__ */ React.createElement("button", { onClick: controller.exportDraft }, "Download save"));
+  }
+  function Workspace({ state }) {
+    return /* @__PURE__ */ React.createElement("section", { className: "workspace", id: "workspace", hidden: state.view !== "workspace" }, /* @__PURE__ */ React.createElement("div", { className: "workspace-bar" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("strong", { id: "workspace-owner" }, state.workspace?.isOwn !== false ? "Your character workspace" : "Editing " + state.workspace.display + "\u2019s character workspace"), /* @__PURE__ */ React.createElement("small", { id: "workspace-info" }, state.workspace?.isOwn !== false ? "Changes are saved to your account." : "Admin edits are saved to this player\u2019s account.")), /* @__PURE__ */ React.createElement("div", { className: "workspace-actions" }, /* @__PURE__ */ React.createElement("button", { id: "my-workspace", hidden: state.workspace?.isOwn !== false, onClick: () => run(controller.openOwn) }, "My characters"), /* @__PURE__ */ React.createElement("button", { id: "refresh-contracts", onClick: () => run(controller.refreshContracts) }, "Refresh contracts"), /* @__PURE__ */ React.createElement("button", { id: "export-draft", onClick: controller.exportDraft }, "Download save"), /* @__PURE__ */ React.createElement("button", { id: "reload-save", hidden: !state.reloadAvailable, onClick: () => run(controller.reloadSave) }, "Reload cloud save"), /* @__PURE__ */ React.createElement("label", { className: "upload-control" }, "Import offline save", /* @__PURE__ */ React.createElement("input", { id: "import-save", type: "file", accept: ".json,application/json", onChange: (e) => {
+      const file = e.target.files[0];
+      e.target.value = "";
+      if (file) run(() => controller.importSave(file));
+    } })))), !state.frameReady && /* @__PURE__ */ React.createElement("div", { className: "workspace-loading", role: "status" }, /* @__PURE__ */ React.createElement("span", { className: "loading-ring" }), /* @__PURE__ */ React.createElement("p", null, "Loading character workspace\u2026")), /* @__PURE__ */ React.createElement("iframe", { id: "game", ref: controller.attachFrame, title: "Astari Gemini game interface", src: state.frameSrc, onLoad: controller.frameLoaded, hidden: !state.frameReady }));
+  }
+  function MemberRow({ member, save, currentUserId }) {
+    return /* @__PURE__ */ React.createElement("div", { className: "member-row" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("strong", null, member.display_name), /* @__PURE__ */ React.createElement("small", null, member.user_id === currentUserId ? "Your admin account" : member.status)), /* @__PURE__ */ React.createElement("div", null, save ? "Saved revision " + save.revision : "No character save", save && /* @__PURE__ */ React.createElement("small", null, new Date(save.updated_at).toLocaleString())), /* @__PURE__ */ React.createElement("select", { "aria-label": "Access for " + member.display_name, value: member.status, disabled: member.user_id === currentUserId, onChange: (e) => {
+      const status = e.target.value;
+      run(() => controller.changeMemberStatus(member, status));
+    } }, /* @__PURE__ */ React.createElement("option", { value: "pending" }, "Pending"), /* @__PURE__ */ React.createElement("option", { value: "active" }, "Active"), /* @__PURE__ */ React.createElement("option", { value: "suspended" }, "Suspended")), /* @__PURE__ */ React.createElement("button", { onClick: () => run(() => controller.loadWorkspace(member.user_id, member.display_name)) }, "Open characters"));
+  }
+  function AdminPanel({ state }) {
+    const [search, setSearch] = useState(""), [filter, setFilter] = useState("all");
+    const counts = [["Registered accounts", state.members.length], ["Active players", state.members.filter((m) => m.status === "active").length], ["Pending approvals", state.members.filter((m) => m.status === "pending").length]];
+    const visible = state.members.filter((m) => (filter === "all" || m.status === filter) && m.display_name.toLowerCase().includes(search.toLowerCase().trim()));
+    return /* @__PURE__ */ React.createElement("section", { id: "admin-panel", className: "admin-panel", hidden: state.view !== "admin" }, /* @__PURE__ */ React.createElement("div", { className: "admin-head" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { className: "eyebrow" }, "CAMPAIGN MANAGEMENT"), /* @__PURE__ */ React.createElement("h1", null, "Player oversight")), /* @__PURE__ */ React.createElement("button", { id: "close-admin", onClick: controller.closeAdmin }, "Return to game")), /* @__PURE__ */ React.createElement("div", { className: "admin-summary", id: "admin-summary" }, counts.map(([label, count]) => /* @__PURE__ */ React.createElement("div", { className: "metric", key: label }, /* @__PURE__ */ React.createElement("strong", null, count), /* @__PURE__ */ React.createElement("small", null, label)))), /* @__PURE__ */ React.createElement("div", { className: "panel" }, /* @__PURE__ */ React.createElement("div", { className: "panel-heading" }, /* @__PURE__ */ React.createElement("h2", null, "Player accounts"), /* @__PURE__ */ React.createElement("button", { id: "refresh-admin", disabled: state.adminLoading, onClick: () => run(controller.renderAdmin) }, state.adminLoading ? "Refreshing\u2026" : "Refresh")), /* @__PURE__ */ React.createElement("div", { className: "admin-filters" }, /* @__PURE__ */ React.createElement("label", null, "Find player", /* @__PURE__ */ React.createElement("input", { type: "search", value: search, onChange: (e) => setSearch(e.target.value), placeholder: "Display name" })), /* @__PURE__ */ React.createElement("label", null, "Status", /* @__PURE__ */ React.createElement("select", { value: filter, onChange: (e) => setFilter(e.target.value) }, /* @__PURE__ */ React.createElement("option", { value: "all" }, "All accounts"), /* @__PURE__ */ React.createElement("option", { value: "active" }, "Active"), /* @__PURE__ */ React.createElement("option", { value: "pending" }, "Pending"), /* @__PURE__ */ React.createElement("option", { value: "suspended" }, "Suspended")))), /* @__PURE__ */ React.createElement("div", { id: "admin-members" }, visible.map((m) => /* @__PURE__ */ React.createElement(MemberRow, { key: m.user_id, member: m, save: state.saves.find((s) => s.user_id === m.user_id), currentUserId: state.currentUserId })), !visible.length && /* @__PURE__ */ React.createElement("p", { className: "acceptance" }, state.adminLoading ? "Loading players\u2026" : "No matching player accounts."))), /* @__PURE__ */ React.createElement("div", { className: "panel" }, /* @__PURE__ */ React.createElement("h2", null, "Mission acceptances"), /* @__PURE__ */ React.createElement("div", { id: "admin-acceptances" }, state.acceptances.length ? state.acceptances.map((a) => /* @__PURE__ */ React.createElement("p", { className: "acceptance", key: a.user_id + "-" + a.mission_id }, state.members.find((m) => m.user_id === a.user_id)?.display_name || "Player", " \xB7 ", state.board.missions.find((m) => m.id === a.mission_id)?.title || a.mission_id, " \xB7 ", new Date(a.accepted_at).toLocaleString())) : /* @__PURE__ */ React.createElement("p", { className: "acceptance" }, "No mission acceptances yet."))));
+  }
+  function App() {
+    const state = usePortal();
+    useEffect(() => controller.init(), []);
+    return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Header, { state }), /* @__PURE__ */ React.createElement("main", null, /* @__PURE__ */ React.createElement(Access, { state }), /* @__PURE__ */ React.createElement(Waiting, { state }), /* @__PURE__ */ React.createElement(Workspace, { state }), /* @__PURE__ */ React.createElement(AdminPanel, { state }), /* @__PURE__ */ React.createElement("div", { id: "global-notice", role: "status", className: "global-notice", hidden: !state.notice }, /* @__PURE__ */ React.createElement("span", null, state.notice), /* @__PURE__ */ React.createElement("button", { "aria-label": "Dismiss notification", onClick: () => controller.notice("") }, "\xD7"))));
+  }
+  ReactDOM.createRoot(document.getElementById("root")).render(/* @__PURE__ */ React.createElement(App, null));
 })();

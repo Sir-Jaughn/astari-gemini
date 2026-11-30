@@ -1,42 +1,20 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Astari Gemini — Campaign portal</title>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1623">
+<title>Astari Gemini | Osiris Campaign Portal</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="stylesheet" href="portal.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
-<script defer src="config.js"></script><script defer src="portal.js"></script>
+<script defer src="react.production.min.js"></script>
+<script defer src="react-dom.production.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
+<script defer src="config.js"></script>
+<script defer src="portal.js"></script>
 </head>
 <body>
-<header class="portal-header">
-<a class="brand" href="./"><img src="logo.svg" alt=""><span><strong>Astari Gemini</strong><small>Osiris campaign portal</small></span></a>
-<div class="user-actions" id="signed-controls" hidden><span id="current-user"></span><span id="sync-status" role="status"></span>
-<button id="sync-now" type="button">Save now</button><button id="open-admin" type="button" hidden>Admin console</button><button id="sign-out" type="button">Sign out</button></div>
-</header>
-<main>
-<section class="access" id="access">
-<div class="access-copy"><p class="eyebrow">ASTARI GEMINI</p><h1>Enter the campaign.</h1><p>Access your character sheets, inventory, wallet and mission contracts from your own account.</p></div>
-<div class="auth-panel">
-<h2 id="auth-heading">Player sign in</h2>
-<form id="auth-form">
-<label id="name-label" hidden>Display name<input name="displayName" maxlength="80" autocomplete="nickname"></label>
-<label>Email<input name="email" type="email" required autocomplete="email"></label>
-<label>Password<input name="password" type="password" minlength="8" required autocomplete="current-password"></label>
-<button class="primary" id="auth-submit" type="submit">Sign in</button>
-</form>
-<button class="text-button" id="auth-mode" type="button">Create an account</button>
-<button class="text-button" id="reset-password" type="button">Reset password</button>
-<p class="notice" id="auth-notice" role="status"></p>
-</div></section>
-<section class="waiting panel" id="waiting" hidden><h2 id="waiting-title">Waiting for campaign access</h2><p id="waiting-text"></p><button id="check-access" type="button">Check status</button></section>
-<section class="workspace" id="workspace" hidden>
-<div class="workspace-bar"><div><strong id="workspace-owner">Your character workspace</strong><small id="workspace-info">Changes are saved to your account.</small></div><div class="workspace-actions"><button id="my-workspace" type="button" hidden>My characters</button><button id="refresh-contracts" type="button">Refresh contracts</button><button id="export-draft" type="button">Download save</button><button id="reload-save" type="button" hidden>Reload cloud save</button><label class="upload-control">Import offline save<input id="import-save" type="file" accept=".json,application/json"></label></div></div>
-<iframe id="game" title="Astari Gemini game interface" hidden></iframe>
-</section>
-<section id="admin-panel" class="admin-panel" hidden><div class="admin-head"><div><p class="eyebrow">CAMPAIGN MANAGEMENT</p><h1>Player oversight</h1></div><button id="close-admin" type="button">Return to game</button></div>
-<div class="admin-summary" id="admin-summary"></div><div class="panel"><div class="panel-heading"><h2>Player accounts</h2><button id="refresh-admin" type="button">Refresh</button></div><div id="admin-members"></div></div>
-<div class="panel"><h2>Mission acceptances</h2><div id="admin-acceptances"></div></div>
-</section>
-<p id="global-notice" role="status" class="global-notice"></p>
-</main>
+<div id="root"></div>
+<noscript>This campaign portal requires JavaScript. Enable it to continue.</noscript>
 </body>
 </html>
