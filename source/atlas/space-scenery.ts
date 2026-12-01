@@ -39,6 +39,7 @@ export function fracturedWorld(material: THREE.Material, parent: THREE.Mesh) {
 }
 
 export function voidScenery(parent: THREE.Group) {
+  const clock = { value: 0 };
   const hole = new THREE.Group();
   hole.name = "Central black hole";
   hole.rotation.z = 0.16;
@@ -46,21 +47,85 @@ export function voidScenery(parent: THREE.Group) {
   hole.add(new THREE.Mesh(new THREE.SphereGeometry(90, 64, 40), new THREE.MeshBasicMaterial({ color: "#010105" })));
   const material = new THREE.ShaderMaterial({
     transparent: true, side: THREE.DoubleSide, depthWrite: false,
-    uniforms: { time: { value: 0 } },
+    uniforms: { time: clock },
     vertexShader: `varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader: `varying vec2 vUv; uniform float time;
       void main(){vec2 p=vUv*2.-1.;float r=length(p);float a=atan(p.y,p.x);
       float inner=smoothstep(.30,.34,r),outer=1.-smoothstep(.45,1.,r);
-      float streak=.65+.35*sin(a*13.-time*1.7+r*38.+sin(a*5.+time)*2.);
-      vec3 col=mix(vec3(1.,.23,.48),vec3(1.,.80,.40),1.-smoothstep(.33,.75,r));
-      col=mix(col,vec3(1.,.96,.81),exp(-abs(r-.35)*70.));
+      float flow=log(max(r,.2))*19.+time*1.3;
+      float turbulence=sin(a*17.+flow*1.4)*sin(a*7.-flow*.8);
+      float streak=.6+.22*sin(a*9.+flow+turbulence)+.15*sin(a*31.+flow*2.);
+      vec3 col=mix(vec3(.43,.22,.88),vec3(1.,.41,.12),1.-smoothstep(.36,.95,r));
+      col=mix(col,vec3(1.,.91,.66),exp(-abs(r-.35)*30.));
       gl_FragColor=vec4(col,inner*outer*streak);}`,
   });
   const disk = new THREE.Mesh(new THREE.PlaneGeometry(620, 620), material);
   disk.rotation.x = -Math.PI / 2;
   hole.add(disk);
-  const photon = new THREE.Mesh(new THREE.TorusGeometry(94, 2, 12, 128), new THREE.MeshBasicMaterial({ color: "#ffe3ae" }));
-  hole.add(photon);
+  // A plunging, curved coordinate field makes the inward drag legible at any camera angle.
+  const fabricMaterial = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+    uniforms: { time: clock },
+    vertexShader: `varying vec2 vPlane;
+      void main(){vec3 p=position;vPlane=p.xy;float r=length(p.xy);
+        p.z=-160./(1.+pow(r/150.,2.));
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
+    fragmentShader: `uniform float time;varying vec2 vPlane;
+      void main(){float r=length(vPlane);float a=atan(vPlane.y,vPlane.x)+150./max(r,90.);
+        float rings=pow(.5+.5*cos(log(max(r,1.))*31.+time*.9),32.);
+        float spokes=pow(.5+.5*cos(a*24.+time*.08),96.);
+        float fade=smoothstep(125.,260.,r)*(1.-smoothstep(550.,820.,r));
+        gl_FragColor=vec4(mix(vec3(.25,.48,.95),vec3(.63,.32,.94),rings),max(rings,spokes)*fade*.065);}`,
+  });
+  const fabric = new THREE.Mesh(new THREE.PlaneGeometry(1700, 1700, 80, 80), fabricMaterial);
+  fabric.name = "Inward spacetime ripples";
+  fabric.rotation.x = -Math.PI / 2;
+  hole.add(fabric);
+
+  const infallVertex = `
+    uniform float time;attribute vec3 orbit;attribute float tail;
+    varying float vLife;
+    void main(){float life=fract(orbit.y+time*orbit.z);
+      float phase=max(0.,life-tail);
+      float r=100.+650.*pow(1.-phase,1.65);
+      float a=orbit.x+time*.14+phase*phase*8.;
+      vec3 p=vec3(cos(a)*r,sin(orbit.x*3.+phase*5.)*65.*(1.-phase),sin(a)*r);
+      vec4 view=modelViewMatrix*vec4(p,1.);
+      gl_Position=projectionMatrix*view;
+      gl_PointSize=clamp((2.+orbit.z*22.)*1600./max(1.,-view.z),1.,5.);
+      vLife=life;
+    }`;
+  let seed = 19891;
+  const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+  for (const trails of [false, true]) {
+    const count = trails ? 650 : 1500, vertices = trails ? count * 2 : count;
+    const geometry = new THREE.BufferGeometry(), orbits = new Float32Array(vertices * 3), tails = new Float32Array(vertices);
+    for (let i = 0; i < count; i++) {
+      const angle = random() * Math.PI * 2, phase = random(), speed = .025 + random() * .035;
+      for (let end = 0; end < (trails ? 2 : 1); end++) {
+        const index = trails ? i * 2 + end : i;
+        orbits.set([angle, phase, speed], index * 3);
+        tails[index] = end * .018;
+      }
+    }
+    geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(vertices * 3), 3));
+    geometry.setAttribute("orbit", new THREE.BufferAttribute(orbits, 3));
+    geometry.setAttribute("tail", new THREE.BufferAttribute(tails, 1));
+    const infall = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { time: clock }, vertexShader: infallVertex,
+      fragmentShader: `varying float vLife;
+        void main(){float alpha=smoothstep(0.,.12,vLife)*(1.-smoothstep(.92,1.,vLife));
+          ${trails ? "" : "alpha*=pow(max(0.,1.-length(gl_PointCoord-.5)*2.),1.5);"}
+          vec3 color=mix(vec3(.37,.53,1.),vec3(1.,.65,.29),smoothstep(.35,.9,vLife));
+          gl_FragColor=vec4(color,alpha*${trails ? ".38" : ".85"});}`,
+    });
+    const stream = trails ? new THREE.LineSegments(geometry, infall) : new THREE.Points(geometry, infall);
+    stream.name = trails ? "Tidal light trails" : "Matter falling into the horizon";
+    stream.frustumCulled = false;
+    hole.add(stream);
+  }
+  const worlds: { rock: THREE.Mesh; angle: number; radius: number; height: number; size: number }[] = [];
   for (let i = 0; i < 11; i++) {
     const a = i * 2.399, r = 390 + (i % 3) * 125;
     const rock = new THREE.Mesh(new THREE.SphereGeometry(1), new THREE.MeshStandardMaterial({ color: i % 2 ? "#68526f" : "#a17468", roughness: 0.94 }));
@@ -70,12 +135,20 @@ export function voidScenery(parent: THREE.Group) {
     rock.scale.setScalar(22 + (i % 4) * 9);
     rock.rotation.set(i, i * 0.8, i * 0.3);
     parent.add(rock);
+    rock.name = "Tidal remnant " + (i + 1);
+    worlds.push({ rock, angle: a, radius: r, height: rock.position.y, size: 22 + (i % 4) * 9 });
   }
   const debris = asteroidBelt(340, 950);
   parent.add(debris);
   return (elapsed: number) => {
-    material.uniforms.time.value = elapsed;
-    debris.rotation.y = elapsed * 0.018;
-    photon.rotation.z = elapsed * 0.03;
+    clock.value = elapsed;
+    debris.rotation.y = elapsed * 0.035;
+    for (const [index, world] of worlds.entries()) {
+      const angle = world.angle + elapsed * .018 / (1 + index * .13);
+      const radius = world.radius - Math.sin(elapsed * .17 + index) * 12;
+      world.rock.position.set(Math.cos(angle) * radius, world.height + Math.sin(elapsed * .2 + index) * 7, Math.sin(angle) * radius);
+      world.rock.rotation.y = index * .8 + elapsed * .035;
+      world.rock.scale.set(world.size, world.size * (1 + Math.sin(elapsed * .23 + index) * .09), world.size);
+    }
   };
 }

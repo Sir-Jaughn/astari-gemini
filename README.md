@@ -58,6 +58,8 @@ The atlas includes an optional **3D view**. Select it in the navigation console,
 
 The spatial atlas now gives systems stable elevations above and below the galactic plane, brighter cyan/violet nebulae, catalogue-specific planetary surfaces, fractured crusts, gas-giant bands, named moons, orbital ports and recorded asteroid belts. After the existing Vodyani gate is unlocked, the Void offers both a 2D animated singularity chart and a 3D black hole with a flowing accretion disc, debris and eleven broken worlds. Decorative black-hole animation respects reduced motion and stops when the atlas is hidden.
 
+In the 3D Void, the singularity bends the rendered starfield and nebulae, draws glowing particles and tidal trails inward, and ripples a curved spacetime grid. Broken worlds drift and stretch slowly around it. The lens follows camera orbit, pan, zoom and panel offsets; it is created only for the Void and released when returning to the galaxy. Reduced motion freezes these effects while preserving camera controls.
+
 Open **Customize character** beside a character portrait to choose an accent and hexagonal, circular or square frame. Portrait uploads, removal and styles use the existing character save flow. Artwork is included in JSON backups only when **Include artwork in JSON** is checked. **Account menu → Customize profile** adds a cropped profile picture and signature color; account appearance is stored per user in this browser and does not sync across devices. Other campaign pages use colored destination headings, orbital decoration and richer panel backgrounds.
 
 ```powershell

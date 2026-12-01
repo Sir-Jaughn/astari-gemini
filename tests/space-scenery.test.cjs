@@ -20,8 +20,16 @@ for (let i=0; i<belt.count; i++) {
 const root = new THREE.Group(), animate = voidScenery(root);
 assert.equal(root.children.length,13, 'black hole, eleven fractured worlds and debris');
 const disk = root.getObjectByName('Central black hole').children.find(object=>object.material?.isShaderMaterial);
+const remnant = root.getObjectByName('Tidal remnant 1');
+const before = remnant.position.clone();
 animate(12);
 assert.equal(disk.material.uniforms.time.value,12);
+assert.ok(remnant.position.distanceTo(before)>1,'broken worlds drift under the tidal pull');
+for(const name of ['Inward spacetime ripples','Tidal light trails','Matter falling into the horizon']) {
+  const effect=root.getObjectByName(name);
+  assert.ok(effect, name+' is present');
+  assert.equal(effect.material.uniforms.time.value,12,'all inward effects share the animation clock');
+}
 for(const world of root.children.filter(object=>object.isMesh && !object.isInstancedMesh))
   assert.equal(world.children.length,3, 'each broken world has two detached crust sections and an exposed core');
 console.log('PASS — stable vertical depth, bounded asteroid belt, fractured worlds and animated black hole.');

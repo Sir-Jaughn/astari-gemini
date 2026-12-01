@@ -559,7 +559,7 @@ function initializeAtlasChrome() {
 // source/atlas/load-space-view.ts
 async function loadSpaceView() {
   try {
-    return await import("../assets/chunks/space-view-ZX3DSOUX.js");
+    return await import("../assets/chunks/space-view-2GAZAXTO.js");
   } catch {
     const manifestUrl = new URL("../assets/atlas-3d.json", import.meta.url);
     manifestUrl.searchParams.set("refresh", String(Date.now()));
