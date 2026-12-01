@@ -288,11 +288,10 @@ function RulebookView() {
             "\n          ",
             /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("section", { className: "hero", "aria-labelledby": "home-title", children: [
               "\n            ",
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("img", { src: "assets/images/ab84a9070c6e6ab032a4.gif", alt: "" }),
               "\n            ",
               /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "hero-inner", children: [
                 "\n              ",
-                /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "eyebrow", children: "SCIENCE FANTASY TABLETOP RPG" }),
+                /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "eyebrow", children: "THE OSIRIS CAMPAIGN / FIELD GUIDE" }),
                 "\n              ",
                 /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h1", { id: "home-title", children: "Astari Gemini" }),
                 "\n              ",
