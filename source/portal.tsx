@@ -1,4 +1,5 @@
 import Icon from "./shared/Icon";
+import ProfileEditor from "./shared/ProfileEditor";
 import * as React from "react";
 import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
@@ -174,6 +175,7 @@ function Header({ state }: { state: PortalState }) {
           </summary>
           <div className="account-menu-content">
             <span id="current-user">{state.userDisplay}</span>
+            <ProfileEditor key={state.currentUserId || name} userId={state.currentUserId || name} initials={initials} />
             <button
               id="open-admin"
               hidden={!state.admin}

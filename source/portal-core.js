@@ -189,7 +189,7 @@ export function createPortalController(config = window.ASTARI_CONFIG) {
       if (user?.id === actual.id && workspace && member?.status === "active" && revision.view !== "waiting") return;
       if (user && user.id !== actual.id) dropSession();
       user = actual;
-      update({ session: true, userDisplay: user.email || "Signed in" });
+      update({ session: true, currentUserId: user.id, userDisplay: user.email || "Signed in" });
       member = await register();
       admin = Boolean(result(await db.rpc("astari_is_admin")));
       update({ admin, userDisplay: member.display_name + (admin ? " \xB7 Admin" : " \xB7 User") });

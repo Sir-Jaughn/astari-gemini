@@ -10302,6 +10302,7 @@ function initializeGame() {
         const character = {
           id: validId(raw.id) ? raw.id : newId(),
           name: shortText(raw.name, 90),
+          appearance: { accent: ["cyan", "violet", "rose", "amber", "mint"].includes(raw.appearance?.accent) ? raw.appearance.accent : "cyan", frame: ["hex", "round", "square"].includes(raw.appearance?.frame) ? raw.appearance.frame : "hex" },
           ...typeof raw.portrait === "string" && embeddedArtwork(raw.portrait) ? { portrait: raw.portrait } : {},
           role,
           classId: klass.id,
@@ -11571,8 +11572,35 @@ function initializeGame() {
     });
     function identityFrame(c) {
       const initials = displayName(c).trim().split(/\s+/).slice(0, 2).map((v) => v[0]).join("");
-      return '<label class="portrait-input"><span class="hex-rim"><span>' + (c.portrait ? '<img alt="" src="' + escape(c.portrait) + '">' : escape(initials)) + "</span></span><span>" + (c.portrait ? "Change portrait" : "Add portrait") + '</span><input type="file" accept="image/png,image/jpeg,image/webp" data-profile-portrait aria-label="Upload character portrait"></label>';
+      return '<div class="character-customization"><label class="portrait-input"><span class="hex-rim"><span>' + (c.portrait ? '<img alt="" src="' + escape(c.portrait) + '">' : escape(initials)) + "</span></span><span>" + (c.portrait ? "Change portrait" : "Add portrait") + '</span><input type="file" accept="image/png,image/jpeg,image/webp" data-profile-portrait aria-label="Upload character portrait"></label><details class="appearance-controls"><summary>Customize character</summary><label>Signature color<select data-character-accent>' + options(["cyan", "violet", "rose", "amber", "mint"].map((v) => [v, v[0].toUpperCase() + v.slice(1)]), c.appearance?.accent || "cyan") + "</select></label><label>Portrait frame<select data-character-frame>" + options([["hex", "Hexagonal"], ["round", "Circular"], ["square", "Rounded square"]], c.appearance?.frame || "hex") + '</select></label><button type="button" data-remove-portrait ' + (!c.portrait ? "disabled" : "") + ">Remove portrait</button><small>Portraits and styles save with this character.</small></details></div>";
     }
+    byId("sheet-content").addEventListener("change", (event) => {
+      const field2 = event.target, c = chosen();
+      if (!c) return;
+      const prop = field2.hasAttribute?.("data-character-accent") ? "accent" : field2.hasAttribute?.("data-character-frame") ? "frame" : null;
+      if (!prop) return;
+      try {
+        financeCommit(c, { appearance: { ...c.appearance, [prop]: field2.value } });
+        renderSheet();
+        showStatus("Character style saved.");
+      } catch (e) {
+        showStatus(e.message, true);
+      }
+    });
+    byId("sheet-content").addEventListener("click", (event) => {
+      if (!event.target.closest?.("[data-remove-portrait]")) return;
+      const c = chosen();
+      if (!c) return;
+      try {
+        ++portraitRequest;
+        financeCommit(c, { portrait: "" });
+        renderSheet();
+        renderProfiles();
+        showStatus("Portrait removed.");
+      } catch (e) {
+        showStatus(e.message, true);
+      }
+    });
     let portraitRequest = 0;
     byId("sheet-content").addEventListener("change", async (event) => {
       if (!event.target.hasAttribute?.("data-profile-portrait")) return;
@@ -11584,6 +11612,7 @@ function initializeGame() {
         const portrait = await embeddedWeaponFile(file);
         if (request !== portraitRequest || chosen() !== c) return;
         financeCommit(c, { portrait });
+        renderSheet();
         renderProfiles();
         showStatus("Portrait saved. Choose Include artwork in JSON to export it.");
       } catch (e) {
@@ -11599,6 +11628,8 @@ function initializeGame() {
         container.innerHTML = emptyStateHtml("characters");
         return;
       }
+      container.dataset.accent = c.appearance?.accent || "cyan";
+      container.dataset.portraitFrame = c.appearance?.frame || "hex";
       const klass = classes.get(c.classId);
       const ai = c.role === "ai";
       container.dataset.role = ai ? "ai" : "operator";

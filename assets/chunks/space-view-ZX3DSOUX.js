@@ -13323,6 +13323,246 @@ var DataTexture = class extends Texture {
     this.unpackAlignment = 1;
   }
 };
+var InstancedBufferAttribute = class extends BufferAttribute {
+  /**
+   * Constructs a new instanced buffer attribute.
+   *
+   * @param {TypedArray} array - The array holding the attribute data.
+   * @param {number} itemSize - The item size.
+   * @param {boolean} [normalized=false] - Whether the data are normalized or not.
+   * @param {number} [meshPerAttribute=1] - How often a value of this buffer attribute should be repeated.
+   */
+  constructor(array, itemSize, normalized, meshPerAttribute = 1) {
+    super(array, itemSize, normalized);
+    this.isInstancedBufferAttribute = true;
+    this.meshPerAttribute = meshPerAttribute;
+  }
+  copy(source) {
+    super.copy(source);
+    this.meshPerAttribute = source.meshPerAttribute;
+    return this;
+  }
+  toJSON() {
+    const data = super.toJSON();
+    data.meshPerAttribute = this.meshPerAttribute;
+    data.isInstancedBufferAttribute = true;
+    return data;
+  }
+};
+var _instanceLocalMatrix = /* @__PURE__ */ new Matrix4();
+var _instanceWorldMatrix = /* @__PURE__ */ new Matrix4();
+var _instanceIntersects = [];
+var _box3 = /* @__PURE__ */ new Box3();
+var _identity = /* @__PURE__ */ new Matrix4();
+var _mesh$1 = /* @__PURE__ */ new Mesh();
+var _sphere$4 = /* @__PURE__ */ new Sphere();
+var InstancedMesh = class extends Mesh {
+  /**
+   * Constructs a new instanced mesh.
+   *
+   * @param {BufferGeometry} [geometry] - The mesh geometry.
+   * @param {Material|Array<Material>} [material] - The mesh material.
+   * @param {number} count - The number of instances.
+   */
+  constructor(geometry, material, count) {
+    super(geometry, material);
+    this.isInstancedMesh = true;
+    this.instanceMatrix = new InstancedBufferAttribute(new Float32Array(count * 16), 16);
+    this.instanceColor = null;
+    this.morphTexture = null;
+    this.count = count;
+    this.boundingBox = null;
+    this.boundingSphere = null;
+    for (let i = 0; i < count; i++) {
+      this.setMatrixAt(i, _identity);
+    }
+  }
+  /**
+   * Computes the bounding box of the instanced mesh, and updates {@link InstancedMesh#boundingBox}.
+   * The bounding box is not automatically computed by the engine; this method must be called by your app.
+   * You may need to recompute the bounding box if an instance is transformed via {@link InstancedMesh#setMatrixAt}.
+   */
+  computeBoundingBox() {
+    const geometry = this.geometry;
+    const count = this.count;
+    if (this.boundingBox === null) {
+      this.boundingBox = new Box3();
+    }
+    if (geometry.boundingBox === null) {
+      geometry.computeBoundingBox();
+    }
+    this.boundingBox.makeEmpty();
+    for (let i = 0; i < count; i++) {
+      this.getMatrixAt(i, _instanceLocalMatrix);
+      _box3.copy(geometry.boundingBox).applyMatrix4(_instanceLocalMatrix);
+      this.boundingBox.union(_box3);
+    }
+  }
+  /**
+   * Computes the bounding sphere of the instanced mesh, and updates {@link InstancedMesh#boundingSphere}
+   * The engine automatically computes the bounding sphere when it is needed, e.g., for ray casting or view frustum culling.
+   * You may need to recompute the bounding sphere if an instance is transformed via {@link InstancedMesh#setMatrixAt}.
+   */
+  computeBoundingSphere() {
+    const geometry = this.geometry;
+    const count = this.count;
+    if (this.boundingSphere === null) {
+      this.boundingSphere = new Sphere();
+    }
+    if (geometry.boundingSphere === null) {
+      geometry.computeBoundingSphere();
+    }
+    this.boundingSphere.makeEmpty();
+    for (let i = 0; i < count; i++) {
+      this.getMatrixAt(i, _instanceLocalMatrix);
+      _sphere$4.copy(geometry.boundingSphere).applyMatrix4(_instanceLocalMatrix);
+      this.boundingSphere.union(_sphere$4);
+    }
+  }
+  copy(source, recursive) {
+    super.copy(source, recursive);
+    this.instanceMatrix.copy(source.instanceMatrix);
+    this.morphTexture = source.morphTexture !== null ? source.morphTexture.clone() : null;
+    this.instanceColor = source.instanceColor !== null ? source.instanceColor.clone() : null;
+    this.count = source.count;
+    this.boundingBox = source.boundingBox !== null ? source.boundingBox.clone() : null;
+    this.boundingSphere = source.boundingSphere !== null ? source.boundingSphere.clone() : null;
+    return this;
+  }
+  /**
+   * Gets the color of the defined instance.
+   *
+   * @param {number} index - The instance index.
+   * @param {Color} color - The target object that is used to store the method's result.
+   * @return {Color} A reference to the target color.
+   */
+  getColorAt(index, color) {
+    if (this.instanceColor === null) {
+      return color.setRGB(1, 1, 1);
+    } else {
+      return color.fromArray(this.instanceColor.array, index * 3);
+    }
+  }
+  /**
+   * Gets the local transformation matrix of the defined instance.
+   *
+   * @param {number} index - The instance index.
+   * @param {Matrix4} matrix - The target object that is used to store the method's result.
+   * @return {Matrix4} A reference to the target matrix.
+   */
+  getMatrixAt(index, matrix) {
+    return matrix.fromArray(this.instanceMatrix.array, index * 16);
+  }
+  /**
+   * Gets the morph target weights of the defined instance.
+   *
+   * @param {number} index - The instance index.
+   * @param {Mesh} object - The target object that is used to store the method's result.
+   */
+  getMorphAt(index, object) {
+    const objectInfluences = object.morphTargetInfluences;
+    const array = this.morphTexture.source.data.data;
+    const len = objectInfluences.length + 1;
+    const dataIndex = index * len + 1;
+    for (let i = 0; i < objectInfluences.length; i++) {
+      objectInfluences[i] = array[dataIndex + i];
+    }
+  }
+  raycast(raycaster, intersects) {
+    const matrixWorld = this.matrixWorld;
+    const raycastTimes = this.count;
+    _mesh$1.geometry = this.geometry;
+    _mesh$1.material = this.material;
+    if (_mesh$1.material === void 0) return;
+    if (this.boundingSphere === null) this.computeBoundingSphere();
+    _sphere$4.copy(this.boundingSphere);
+    _sphere$4.applyMatrix4(matrixWorld);
+    if (raycaster.ray.intersectsSphere(_sphere$4) === false) return;
+    for (let instanceId = 0; instanceId < raycastTimes; instanceId++) {
+      this.getMatrixAt(instanceId, _instanceLocalMatrix);
+      _instanceWorldMatrix.multiplyMatrices(matrixWorld, _instanceLocalMatrix);
+      _mesh$1.matrixWorld = _instanceWorldMatrix;
+      _mesh$1.raycast(raycaster, _instanceIntersects);
+      for (let i = 0, l = _instanceIntersects.length; i < l; i++) {
+        const intersect2 = _instanceIntersects[i];
+        intersect2.instanceId = instanceId;
+        intersect2.object = this;
+        intersects.push(intersect2);
+      }
+      _instanceIntersects.length = 0;
+    }
+  }
+  /**
+   * Sets the given color to the defined instance. Make sure you set the `needsUpdate` flag of
+   * {@link InstancedMesh#instanceColor} to `true` after updating all the colors.
+   *
+   * @param {number} index - The instance index.
+   * @param {Color} color - The instance color.
+   * @return {InstancedMesh} A reference to this instanced mesh.
+   */
+  setColorAt(index, color) {
+    if (this.instanceColor === null) {
+      this.instanceColor = new InstancedBufferAttribute(new Float32Array(this.instanceMatrix.count * 3).fill(1), 3);
+    }
+    color.toArray(this.instanceColor.array, index * 3);
+    return this;
+  }
+  /**
+   * Sets the given local transformation matrix to the defined instance. Make sure you set the `needsUpdate` flag of
+   * {@link InstancedMesh#instanceMatrix} to `true` after updating all the matrices.
+   *
+   * @param {number} index - The instance index.
+   * @param {Matrix4} matrix - The local transformation.
+   * @return {InstancedMesh} A reference to this instanced mesh.
+   */
+  setMatrixAt(index, matrix) {
+    matrix.toArray(this.instanceMatrix.array, index * 16);
+    return this;
+  }
+  /**
+   * Sets the morph target weights to the defined instance. Make sure you set the `needsUpdate` flag of
+   * {@link InstancedMesh#morphTexture} to `true` after updating all the influences.
+   *
+   * @param {number} index - The instance index.
+   * @param {Mesh} object -  A mesh which `morphTargetInfluences` property containing the morph target weights
+   * of a single instance.
+   * @return {InstancedMesh} A reference to this instanced mesh.
+   */
+  setMorphAt(index, object) {
+    const objectInfluences = object.morphTargetInfluences;
+    const len = objectInfluences.length + 1;
+    if (this.morphTexture === null) {
+      this.morphTexture = new DataTexture(new Float32Array(len * this.count), len, this.count, RedFormat, FloatType);
+    }
+    const array = this.morphTexture.source.data.data;
+    let morphInfluencesSum = 0;
+    for (let i = 0; i < objectInfluences.length; i++) {
+      morphInfluencesSum += objectInfluences[i];
+    }
+    const morphBaseInfluence = this.geometry.morphTargetsRelative ? 1 : 1 - morphInfluencesSum;
+    const dataIndex = len * index;
+    array[dataIndex] = morphBaseInfluence;
+    array.set(objectInfluences, dataIndex + 1);
+    return this;
+  }
+  updateMorphTargets() {
+  }
+  /**
+   * Frees the GPU-related resources allocated by this instance. Call this
+   * method whenever this instance is no longer used in your app.
+   */
+  dispose() {
+    super.dispose();
+    this.instanceMatrix.dispose();
+    if (this.instanceColor !== null) {
+      this.instanceColor.dispose();
+    }
+    if (this.morphTexture !== null) {
+      this.morphTexture.dispose();
+      this.morphTexture = null;
+    }
+  }
+};
 var _sphere$3 = /* @__PURE__ */ new Sphere();
 var _defaultSpriteCenter = /* @__PURE__ */ new Vector2(0.5, 0.5);
 var _vector$6 = /* @__PURE__ */ new Vector3();
@@ -14263,6 +14503,307 @@ var BoxGeometry = class _BoxGeometry extends BufferGeometry {
     return new _BoxGeometry(data.width, data.height, data.depth, data.widthSegments, data.heightSegments, data.depthSegments);
   }
 };
+var PolyhedronGeometry = class _PolyhedronGeometry extends BufferGeometry {
+  /**
+   * Constructs a new polyhedron geometry.
+   *
+   * @param {Array<number>} [vertices] - A flat array of vertices describing the base shape.
+   * @param {Array<number>} [indices] - A flat array of indices describing the base shape.
+   * @param {number} [radius=1] - The radius of the shape.
+   * @param {number} [detail=0] - How many levels to subdivide the geometry. The more detail, the smoother the shape.
+   */
+  constructor(vertices = [], indices = [], radius = 1, detail = 0) {
+    super();
+    this.type = "PolyhedronGeometry";
+    this.parameters = {
+      vertices,
+      indices,
+      radius,
+      detail
+    };
+    const vertexBuffer = [];
+    const uvBuffer = [];
+    subdivide(detail);
+    applyRadius(radius);
+    generateUVs();
+    this.setAttribute("position", new Float32BufferAttribute(vertexBuffer, 3));
+    this.setAttribute("normal", new Float32BufferAttribute(vertexBuffer.slice(), 3));
+    this.setAttribute("uv", new Float32BufferAttribute(uvBuffer, 2));
+    if (detail === 0) {
+      this.computeVertexNormals();
+    } else {
+      this.normalizeNormals();
+    }
+    function subdivide(detail2) {
+      const a = new Vector3();
+      const b = new Vector3();
+      const c = new Vector3();
+      for (let i = 0; i < indices.length; i += 3) {
+        getVertexByIndex(indices[i + 0], a);
+        getVertexByIndex(indices[i + 1], b);
+        getVertexByIndex(indices[i + 2], c);
+        subdivideFace(a, b, c, detail2);
+      }
+    }
+    function subdivideFace(a, b, c, detail2) {
+      const cols = detail2 + 1;
+      const v = [];
+      for (let i = 0; i <= cols; i++) {
+        v[i] = [];
+        const aj = a.clone().lerp(c, i / cols);
+        const bj = b.clone().lerp(c, i / cols);
+        const rows = cols - i;
+        for (let j = 0; j <= rows; j++) {
+          if (j === 0 && i === cols) {
+            v[i][j] = aj;
+          } else {
+            v[i][j] = aj.clone().lerp(bj, j / rows);
+          }
+        }
+      }
+      for (let i = 0; i < cols; i++) {
+        for (let j = 0; j < 2 * (cols - i) - 1; j++) {
+          const k = Math.floor(j / 2);
+          if (j % 2 === 0) {
+            pushVertex(v[i][k + 1]);
+            pushVertex(v[i + 1][k]);
+            pushVertex(v[i][k]);
+          } else {
+            pushVertex(v[i][k + 1]);
+            pushVertex(v[i + 1][k + 1]);
+            pushVertex(v[i + 1][k]);
+          }
+        }
+      }
+    }
+    function applyRadius(radius2) {
+      const vertex2 = new Vector3();
+      for (let i = 0; i < vertexBuffer.length; i += 3) {
+        vertex2.x = vertexBuffer[i + 0];
+        vertex2.y = vertexBuffer[i + 1];
+        vertex2.z = vertexBuffer[i + 2];
+        vertex2.normalize().multiplyScalar(radius2);
+        vertexBuffer[i + 0] = vertex2.x;
+        vertexBuffer[i + 1] = vertex2.y;
+        vertexBuffer[i + 2] = vertex2.z;
+      }
+    }
+    function generateUVs() {
+      const vertex2 = new Vector3();
+      for (let i = 0; i < vertexBuffer.length; i += 3) {
+        vertex2.x = vertexBuffer[i + 0];
+        vertex2.y = vertexBuffer[i + 1];
+        vertex2.z = vertexBuffer[i + 2];
+        const u = azimuth(vertex2) / 2 / Math.PI + 0.5;
+        const v = inclination(vertex2) / Math.PI + 0.5;
+        uvBuffer.push(u, 1 - v);
+      }
+      correctUVs();
+      correctSeam();
+    }
+    function correctSeam() {
+      for (let i = 0; i < uvBuffer.length; i += 6) {
+        const x0 = uvBuffer[i + 0];
+        const x1 = uvBuffer[i + 2];
+        const x2 = uvBuffer[i + 4];
+        const max = Math.max(x0, x1, x2);
+        const min = Math.min(x0, x1, x2);
+        if (max > 0.9 && min < 0.1) {
+          if (x0 < 0.2) uvBuffer[i + 0] += 1;
+          if (x1 < 0.2) uvBuffer[i + 2] += 1;
+          if (x2 < 0.2) uvBuffer[i + 4] += 1;
+        }
+      }
+    }
+    function pushVertex(vertex2) {
+      vertexBuffer.push(vertex2.x, vertex2.y, vertex2.z);
+    }
+    function getVertexByIndex(index, vertex2) {
+      const stride = index * 3;
+      vertex2.x = vertices[stride + 0];
+      vertex2.y = vertices[stride + 1];
+      vertex2.z = vertices[stride + 2];
+    }
+    function correctUVs() {
+      const a = new Vector3();
+      const b = new Vector3();
+      const c = new Vector3();
+      const centroid = new Vector3();
+      const uvA = new Vector2();
+      const uvB = new Vector2();
+      const uvC = new Vector2();
+      for (let i = 0, j = 0; i < vertexBuffer.length; i += 9, j += 6) {
+        a.set(vertexBuffer[i + 0], vertexBuffer[i + 1], vertexBuffer[i + 2]);
+        b.set(vertexBuffer[i + 3], vertexBuffer[i + 4], vertexBuffer[i + 5]);
+        c.set(vertexBuffer[i + 6], vertexBuffer[i + 7], vertexBuffer[i + 8]);
+        uvA.set(uvBuffer[j + 0], uvBuffer[j + 1]);
+        uvB.set(uvBuffer[j + 2], uvBuffer[j + 3]);
+        uvC.set(uvBuffer[j + 4], uvBuffer[j + 5]);
+        centroid.copy(a).add(b).add(c).divideScalar(3);
+        const azi = azimuth(centroid);
+        correctUV(uvA, j + 0, a, azi);
+        correctUV(uvB, j + 2, b, azi);
+        correctUV(uvC, j + 4, c, azi);
+      }
+    }
+    function correctUV(uv, stride, vector, azimuth2) {
+      if (azimuth2 < 0 && uv.x === 1) {
+        uvBuffer[stride] = uv.x - 1;
+      }
+      if (vector.x === 0 && vector.z === 0) {
+        uvBuffer[stride] = azimuth2 / 2 / Math.PI + 0.5;
+      }
+    }
+    function azimuth(vector) {
+      return Math.atan2(vector.z, -vector.x);
+    }
+    function inclination(vector) {
+      return Math.atan2(-vector.y, Math.sqrt(vector.x * vector.x + vector.z * vector.z));
+    }
+  }
+  copy(source) {
+    super.copy(source);
+    this.parameters = Object.assign({}, source.parameters);
+    return this;
+  }
+  /**
+   * Factory method for creating an instance of this class from the given
+   * JSON object.
+   *
+   * @param {Object} data - A JSON object representing the serialized geometry.
+   * @return {PolyhedronGeometry} A new instance.
+   */
+  static fromJSON(data) {
+    return new _PolyhedronGeometry(data.vertices, data.indices, data.radius, data.detail);
+  }
+};
+var IcosahedronGeometry = class _IcosahedronGeometry extends PolyhedronGeometry {
+  /**
+   * Constructs a new icosahedron geometry.
+   *
+   * @param {number} [radius=1] - Radius of the icosahedron.
+   * @param {number} [detail=0] - Setting this to a value greater than `0` adds vertices making it no longer a icosahedron.
+   */
+  constructor(radius = 1, detail = 0) {
+    const t = (1 + Math.sqrt(5)) / 2;
+    const vertices = [
+      -1,
+      t,
+      0,
+      1,
+      t,
+      0,
+      -1,
+      -t,
+      0,
+      1,
+      -t,
+      0,
+      0,
+      -1,
+      t,
+      0,
+      1,
+      t,
+      0,
+      -1,
+      -t,
+      0,
+      1,
+      -t,
+      t,
+      0,
+      -1,
+      t,
+      0,
+      1,
+      -t,
+      0,
+      -1,
+      -t,
+      0,
+      1
+    ];
+    const indices = [
+      0,
+      11,
+      5,
+      0,
+      5,
+      1,
+      0,
+      1,
+      7,
+      0,
+      7,
+      10,
+      0,
+      10,
+      11,
+      1,
+      5,
+      9,
+      5,
+      11,
+      4,
+      11,
+      10,
+      2,
+      10,
+      7,
+      6,
+      7,
+      1,
+      8,
+      3,
+      9,
+      4,
+      3,
+      4,
+      2,
+      3,
+      2,
+      6,
+      3,
+      6,
+      8,
+      3,
+      8,
+      9,
+      4,
+      9,
+      5,
+      2,
+      4,
+      11,
+      6,
+      2,
+      10,
+      8,
+      6,
+      7,
+      9,
+      8,
+      1
+    ];
+    super(vertices, indices, radius, detail);
+    this.type = "IcosahedronGeometry";
+    this.parameters = {
+      radius,
+      detail
+    };
+  }
+  /**
+   * Factory method for creating an instance of this class from the given
+   * JSON object.
+   *
+   * @param {Object} data - A JSON object representing the serialized geometry.
+   * @return {IcosahedronGeometry} A new instance.
+   */
+  static fromJSON(data) {
+    return new _IcosahedronGeometry(data.radius, data.detail);
+  }
+};
 var PlaneGeometry = class _PlaneGeometry extends BufferGeometry {
   /**
    * Constructs a new plane geometry.
@@ -14502,6 +15043,86 @@ var SphereGeometry = class _SphereGeometry extends BufferGeometry {
    */
   static fromJSON(data) {
     return new _SphereGeometry(data.radius, data.widthSegments, data.heightSegments, data.phiStart, data.phiLength, data.thetaStart, data.thetaLength);
+  }
+};
+var TorusGeometry = class _TorusGeometry extends BufferGeometry {
+  /**
+   * Constructs a new torus geometry.
+   *
+   * @param {number} [radius=1] - Radius of the torus, from the center of the torus to the center of the tube.
+   * @param {number} [tube=0.4] - Radius of the tube. Must be smaller than `radius`.
+   * @param {number} [radialSegments=12] - The number of radial segments.
+   * @param {number} [tubularSegments=48] - The number of tubular segments.
+   * @param {number} [arc=Math.PI*2] - Central angle in radians.
+   * @param {number} [thetaStart=0] - Start of the tubular sweep in radians.
+   * @param {number} [thetaLength=Math.PI*2] - Length of the tubular sweep in radians.
+   */
+  constructor(radius = 1, tube = 0.4, radialSegments = 12, tubularSegments = 48, arc = Math.PI * 2, thetaStart = 0, thetaLength = Math.PI * 2) {
+    super();
+    this.type = "TorusGeometry";
+    this.parameters = {
+      radius,
+      tube,
+      radialSegments,
+      tubularSegments,
+      arc,
+      thetaStart,
+      thetaLength
+    };
+    radialSegments = Math.floor(radialSegments);
+    tubularSegments = Math.floor(tubularSegments);
+    const indices = [];
+    const vertices = [];
+    const normals = [];
+    const uvs = [];
+    const center = new Vector3();
+    const vertex2 = new Vector3();
+    const normal = new Vector3();
+    for (let j = 0; j <= radialSegments; j++) {
+      const v = thetaStart + j / radialSegments * thetaLength;
+      for (let i = 0; i <= tubularSegments; i++) {
+        const u = i / tubularSegments * arc;
+        vertex2.x = (radius + tube * Math.cos(v)) * Math.cos(u);
+        vertex2.y = (radius + tube * Math.cos(v)) * Math.sin(u);
+        vertex2.z = tube * Math.sin(v);
+        vertices.push(vertex2.x, vertex2.y, vertex2.z);
+        center.x = radius * Math.cos(u);
+        center.y = radius * Math.sin(u);
+        normal.subVectors(vertex2, center).normalize();
+        normals.push(normal.x, normal.y, normal.z);
+        uvs.push(i / tubularSegments);
+        uvs.push(j / radialSegments);
+      }
+    }
+    for (let j = 1; j <= radialSegments; j++) {
+      for (let i = 1; i <= tubularSegments; i++) {
+        const a = (tubularSegments + 1) * j + i - 1;
+        const b = (tubularSegments + 1) * (j - 1) + i - 1;
+        const c = (tubularSegments + 1) * (j - 1) + i;
+        const d = (tubularSegments + 1) * j + i;
+        indices.push(a, b, d);
+        indices.push(b, c, d);
+      }
+    }
+    this.setIndex(indices);
+    this.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+    this.setAttribute("normal", new Float32BufferAttribute(normals, 3));
+    this.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
+  }
+  copy(source) {
+    super.copy(source);
+    this.parameters = Object.assign({}, source.parameters);
+    return this;
+  }
+  /**
+   * Factory method for creating an instance of this class from the given
+   * JSON object.
+   *
+   * @param {Object} data - A JSON object representing the serialized geometry.
+   * @return {TorusGeometry} A new instance.
+   */
+  static fromJSON(data) {
+    return new _TorusGeometry(data.radius, data.tube, data.radialSegments, data.tubularSegments, data.arc, data.thetaStart, data.thetaLength);
   }
 };
 function cloneUniforms(src) {
@@ -29156,6 +29777,85 @@ var WebGLRenderer = class {
   }
 };
 
+// source/atlas/space-scenery.ts
+function stellarHeight(id) {
+  let hash = 2166136261;
+  for (const char of id) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
+  return ((hash >>> 0) / 4294967295 - 0.5) * 380;
+}
+function asteroidBelt(radius, count = 650) {
+  const geometry = new IcosahedronGeometry(1, 0);
+  const material = new MeshStandardMaterial({ color: "#958b9f", roughness: 1 });
+  const rocks = new InstancedMesh(geometry, material, count);
+  const dummy = new Object3D();
+  let seed = 4127;
+  const random = () => (seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296;
+  for (let i = 0; i < count; i++) {
+    const a = random() * Math.PI * 2, r = radius + (random() - 0.5) * 38;
+    dummy.position.set(Math.cos(a) * r, (random() - 0.5) * 15, Math.sin(a) * r);
+    dummy.rotation.set(random() * 6, random() * 6, random() * 6);
+    const size = 0.7 + random() * 2.5;
+    dummy.scale.set(size, size * (0.4 + random()), size * 0.8);
+    dummy.updateMatrix();
+    rocks.setMatrixAt(i, dummy.matrix);
+  }
+  rocks.name = "Asteroid belt";
+  return rocks;
+}
+function fracturedWorld(material, parent) {
+  parent.geometry = new SphereGeometry(1, 24, 20, 0, 1.9);
+  parent.position.x += 0.08;
+  for (let i = 1; i < 3; i++) {
+    const shard = new Mesh(new SphereGeometry(1, 24, 20, i * 2.094, 1.9), material);
+    shard.position.set(Math.cos(i * 2.094) * 0.22, i === 1 ? 0.12 : -0.12, Math.sin(i * 2.094) * 0.22);
+    parent.add(shard);
+  }
+  parent.add(new Mesh(new SphereGeometry(0.55, 20, 12), new MeshBasicMaterial({ color: "#ff9866" })));
+}
+function voidScenery(parent) {
+  const hole = new Group();
+  hole.name = "Central black hole";
+  hole.rotation.z = 0.16;
+  parent.add(hole);
+  hole.add(new Mesh(new SphereGeometry(90, 64, 40), new MeshBasicMaterial({ color: "#010105" })));
+  const material = new ShaderMaterial({
+    transparent: true,
+    side: DoubleSide,
+    depthWrite: false,
+    uniforms: { time: { value: 0 } },
+    vertexShader: `varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader: `varying vec2 vUv; uniform float time;
+      void main(){vec2 p=vUv*2.-1.;float r=length(p);float a=atan(p.y,p.x);
+      float inner=smoothstep(.30,.34,r),outer=1.-smoothstep(.45,1.,r);
+      float streak=.65+.35*sin(a*13.-time*1.7+r*38.+sin(a*5.+time)*2.);
+      vec3 col=mix(vec3(1.,.23,.48),vec3(1.,.80,.40),1.-smoothstep(.33,.75,r));
+      col=mix(col,vec3(1.,.96,.81),exp(-abs(r-.35)*70.));
+      gl_FragColor=vec4(col,inner*outer*streak);}`
+  });
+  const disk = new Mesh(new PlaneGeometry(620, 620), material);
+  disk.rotation.x = -Math.PI / 2;
+  hole.add(disk);
+  const photon = new Mesh(new TorusGeometry(94, 2, 12, 128), new MeshBasicMaterial({ color: "#ffe3ae" }));
+  hole.add(photon);
+  for (let i = 0; i < 11; i++) {
+    const a = i * 2.399, r = 390 + i % 3 * 125;
+    const rock = new Mesh(new SphereGeometry(1), new MeshStandardMaterial({ color: i % 2 ? "#68526f" : "#a17468", roughness: 0.94 }));
+    rock.geometry.dispose();
+    fracturedWorld(rock.material, rock);
+    rock.position.set(Math.cos(a) * r, Math.sin(i * 4.1) * 130, Math.sin(a) * r);
+    rock.scale.setScalar(22 + i % 4 * 9);
+    rock.rotation.set(i, i * 0.8, i * 0.3);
+    parent.add(rock);
+  }
+  const debris = asteroidBelt(340, 950);
+  parent.add(debris);
+  return (elapsed) => {
+    material.uniforms.time.value = elapsed;
+    debris.rotation.y = elapsed * 0.018;
+    photon.rotation.z = elapsed * 0.03;
+  };
+}
+
 // node_modules/three/examples/jsm/controls/OrbitControls.js
 var _changeEvent = { type: "change" };
 var _startEvent = { type: "start" };
@@ -30135,7 +30835,7 @@ function createGalaxyEnvironment() {
       if (galactic) {
         const arm = i % 4, angle = arm * Math.PI / 2 + r * 4.2 + (random() + random() - 1) * (0.28 + r * 0.26);
         positions[i * 3] = Math.cos(angle) * r;
-        positions[i * 3 + 1] = (random() + random() + random() - 1.5) * (0.028 + 0.045 * r);
+        positions[i * 3 + 1] = (random() + random() + random() - 1.5) * (0.1 + 0.16 * r) + Math.sin(angle * 2) * r * 0.055;
         positions[i * 3 + 2] = Math.sin(angle) * r * 0.76;
       } else {
         const a = random() * Math.PI * 2, z = random() * 2 - 1;
@@ -30256,11 +30956,11 @@ function createGalaxyEnvironment() {
       cloud(
         mist,
         Math.cos(a) * r,
-        -0.07,
+        Math.sin(a * 2) * 0.1,
         Math.sin(a) * r * 0.76,
         0.34,
-        i % 3 === 0 ? "#b36a94" : i % 3 === 1 ? "#467eaa" : "#526db1",
-        0.25 + i * 0.018,
+        i % 3 === 0 ? "#f05bc4" : i % 3 === 1 ? "#24bfe0" : "#8361f0",
+        0.38 + i * 0.025,
         i
       );
     }
@@ -30371,6 +31071,8 @@ function createSpaceView(host, hooks) {
   let labels = [], targets = [];
   let orbiters = [];
   let visible = false, motion = false, local = false, frame = null;
+  let animateScenery = null;
+  let sceneryTime = 0;
   let lastTime = 0, radius = 800, sceneKey = "", fitted = false;
   let start = null;
   const disposedMaterials = /* @__PURE__ */ new Set();
@@ -30405,19 +31107,22 @@ function createSpaceView(host, hooks) {
       (value, char) => value + char.charCodeAt(0) * 0.127,
       0
     );
-    const dry = /arid|desert|volcanic|ash/i.test(planet.climate), ice = /ice|cold|frost/i.test(planet.climate);
-    const water = dry ? [110, 68, 48] : ice ? [53, 95, 123] : [26, 66, 99];
-    const land = dry ? [187, 139, 90] : ice ? [182, 204, 209] : [104, 138, 101];
+    const kind = planet.kind || planet.climate;
+    const dry = /rock|quarry|desert|arid|magma|fractured/i.test(kind), ice = /ice|cold|frost/i.test(kind), gas = /gas/i.test(kind), machine = /factory|industrial|machine/i.test(kind), magma = /magma|volcanic/i.test(kind);
+    const water = magma ? [44, 22, 30] : machine ? [40, 53, 69] : gas ? [143, 94, 70] : dry ? [75, 48, 37] : ice ? [75, 141, 174] : [17, 65, 119];
+    const land = magma ? [255, 111, 29] : machine ? [140, 159, 170] : gas ? [233, 191, 143] : dry ? [172, 126, 88] : ice ? [208, 237, 245] : [62, 137, 84];
     for (let y = 0; y < 128; y++)
       for (let x = 0; x < 256; x++) {
         const lon = x / 256 * Math.PI * 2, lat = (y / 127 - 0.5) * Math.PI;
         const noise = Math.sin(lon * 3 + salt + Math.cos(lat * 4)) * Math.cos(lat * 3) + 0.42 * Math.sin(lon * 9 + Math.sin(lat * 7) + salt) + 0.17 * Math.cos(lon * 19 + lat * 13);
-        const coast = noise > 0.25 ? land : water;
-        const polar = Math.max(0, (Math.abs(lat) - 1.19) * 3.2);
+        const field = gas ? Math.sin(lat * 32 + Math.sin(lon * 4 + salt) * 0.8) : machine ? Math.sin(lon * 42) * Math.cos(lat * 32) : noise;
+        const threshold = /ocean/i.test(kind) ? 1.2 : magma ? 0.95 : 0.25;
+        const coast = field > threshold ? land : water;
+        const polar = dry || gas || machine ? 0 : Math.max(0, (Math.abs(lat) - 1.19) * 3.2);
         const cloud = Math.max(
           0,
           Math.sin(lon * 12 + Math.sin(lat * 8) * 3 + salt) * Math.cos(lat * 11) - 0.67
-        ) * 0.5;
+        ) * (dry || gas || machine ? 0 : 0.5);
         const light = Math.max(polar, cloud), shade = 0.9 + 0.1 * Math.sin(lon * 23 + lat * 29);
         const offset = (y * 256 + x) * 4;
         for (let c = 0; c < 3; c++)
@@ -30435,15 +31140,16 @@ function createSpaceView(host, hooks) {
       frame = requestAnimationFrame(draw);
   }
   function label(object, name, onClick, priority = 0, selected = false) {
-    const button = document.createElement("button");
+    const button = document.createElement(onClick ? "button" : "span");
     button.className = "space-label" + (selected ? " is-selected" : "");
     button.textContent = name;
-    button.type = "button";
+    if (button instanceof HTMLButtonElement) button.type = "button";
     button.setAttribute(
       "aria-label",
-      (local ? "Select " : "Open ") + name + (local ? "" : " orbital chart")
+      onClick ? (local ? "Select " : "Open ") + name + (local ? "" : " orbital chart") : name
     );
     button.onclick = onClick;
+    if (!onClick) button.style.pointerEvents = "none";
     button.addEventListener("pointerdown", (event) => event.stopPropagation());
     labelsHost.append(button);
     labels.push({ element: button, object, priority });
@@ -30483,8 +31189,10 @@ function createSpaceView(host, hooks) {
     labels = [];
     targets = [];
     orbiters = [];
+    animateScenery = null;
     content.traverse((object) => {
       const mesh = object;
+      if (object instanceof InstancedMesh) object.dispose();
       if (mesh.geometry && !(object instanceof Sprite) && mesh.geometry !== sphere)
         mesh.geometry.dispose();
       const materials = Array.isArray(mesh.material) ? mesh.material : mesh.material ? [mesh.material] : [];
@@ -30505,6 +31213,10 @@ function createSpaceView(host, hooks) {
     if (!visible || document.hidden) return;
     const dt = lastTime ? Math.min((time - lastTime) / 1e3, 0.08) : 0;
     lastTime = time;
+    if (animateScenery && !reducedMotion.matches) {
+      sceneryTime += dt;
+      animateScenery(sceneryTime);
+    }
     if (motion && local)
       for (const body of orbiters) {
         body.angle += dt * body.speed;
@@ -30538,7 +31250,7 @@ function createSpaceView(host, hooks) {
       item.element.style.transform = `translate(${x}px,${y}px) translateX(-50%)`;
       if (!behind && !overlap) occupied.push({ x, y, w });
     }
-    if (motion && local || flight) schedule();
+    if (motion && local || animateScenery && !reducedMotion.matches || flight) schedule();
   }
   function resize() {
     const width = Math.max(1, host.clientWidth), height = Math.max(1, host.clientHeight);
@@ -30569,7 +31281,7 @@ function createSpaceView(host, hooks) {
   }
   function setScene(snapshot) {
     motion = snapshot.motion;
-    const key = snapshot.local ? "system:" + snapshot.local.id : "sector:" + snapshot.systems.map((system) => system.id).join("|");
+    const key = snapshot.void ? "void" : snapshot.local ? "system:" + snapshot.local.id : "sector:" + snapshot.systems.map((system) => system.id).join("|");
     const changed = key !== sceneKey;
     const orbitalState = new Map(
       !changed && local ? orbiters.map((body) => [
@@ -30581,7 +31293,11 @@ function createSpaceView(host, hooks) {
     local = !!snapshot.local;
     clear();
     let midX = 0, midY = 0;
-    if (snapshot.local) {
+    if (snapshot.void) {
+      radius = 850;
+      animateScenery = voidScenery(content);
+      animateScenery(sceneryTime);
+    } else if (snapshot.local) {
       const system = snapshot.local;
       const primaries = system.stars?.length ? system.stars : [{ name: system.star, color: system.color }];
       primaries.forEach((body, index) => {
@@ -30607,7 +31323,6 @@ function createSpaceView(host, hooks) {
           planet.selected ? "#8ee9e6" : "#3d617c",
           planet.selected ? 0.65 : 0.3
         );
-        const color = /arid|desert|volcanic|ash/i.test(planet.climate) ? "#c18b67" : /ice|cold|frost/i.test(planet.climate) ? "#c4e7ef" : "#6c9fa5";
         const mesh = new Mesh(
           sphere,
           new MeshStandardMaterial({
@@ -30616,7 +31331,8 @@ function createSpaceView(host, hooks) {
             metalness: 0.04
           })
         );
-        mesh.scale.setScalar(14 + index % 3 * 3);
+        if (planet.kind === "fractured") fracturedWorld(mesh.material, mesh);
+        mesh.scale.setScalar(planet.kind === "gas" ? 26 : 14 + index % 3 * 3);
         const priorOrbit = orbitalState.get(index);
         const angle = priorOrbit?.angle ?? 0.65 + index * 2.4;
         mesh.rotation.y = priorOrbit?.rotation ?? 0;
@@ -30626,6 +31342,8 @@ function createSpaceView(host, hooks) {
           Math.sin(angle) * distance
         );
         mesh.userData.planet = index;
+        mesh.userData.kind = planet.kind;
+        mesh.name = planet.name;
         content.add(mesh);
         targets.push(mesh);
         orbiters.push({
@@ -30640,7 +31358,7 @@ function createSpaceView(host, hooks) {
             color: "#80bfea",
             side: BackSide,
             transparent: true,
-            opacity: 0.12,
+            opacity: /rock|desert|magma|fractured|factory|industrial/.test(planet.kind) ? 0 : 0.12,
             depthWrite: false
           })
         );
@@ -30659,6 +31377,13 @@ function createSpaceView(host, hooks) {
           ring.rotation.x = -Math.PI * 0.43;
           mesh.add(ring);
         }
+        (planet.moons || []).forEach((name, moonIndex) => {
+          const moon = new Mesh(sphere, new MeshStandardMaterial({ color: "#a9b4c7", roughness: 1 }));
+          moon.scale.setScalar(0.17);
+          moon.position.set(1.5 + moonIndex * 0.55, 0.45, -0.3);
+          moon.name = name;
+          mesh.add(moon);
+        });
         label(
           mesh,
           planet.name,
@@ -30668,13 +31393,27 @@ function createSpaceView(host, hooks) {
         );
       });
       radius = 220 + Math.max(0, system.planets.length - 1) * 115;
+      if (system.belt) {
+        const belt = asteroidBelt(system.planets.length > 2 ? 327 : radius + 40);
+        content.add(belt);
+        const anchor = new Object3D();
+        anchor.position.set(0, 18, system.planets.length > 2 ? 327 : radius + 40);
+        content.add(anchor);
+        label(anchor, system.belt, null, 0);
+      }
+      if (system.port) {
+        const station = new Mesh(new TorusGeometry(9, 2, 8, 24), new MeshStandardMaterial({ color: "#b9deeb", metalness: 0.65, roughness: 0.3 }));
+        station.position.set(100, 45, -75);
+        content.add(station);
+        label(station, system.port, null, 1);
+      }
     } else {
       const systems = snapshot.systems;
       midX = systems.length ? (Math.min(...systems.map((s) => s.x)) + Math.max(...systems.map((s) => s.x))) / 2 : 0;
       midY = systems.length ? (Math.min(...systems.map((s) => s.y)) + Math.max(...systems.map((s) => s.y))) / 2 : 0;
       const positions = /* @__PURE__ */ new Map();
       for (const system of systems) {
-        const position = new Vector3(system.x - midX, 0, system.y - midY);
+        const position = new Vector3(system.x - midX, stellarHeight(system.id), system.y - midY);
         positions.set(system.id, position);
         const mesh = star(
           position,
@@ -30754,6 +31493,7 @@ function createSpaceView(host, hooks) {
     } else schedule();
   };
   document.addEventListener("visibilitychange", visibility);
+  reducedMotion.addEventListener("change", schedule);
   renderer.domElement.addEventListener("pointerdown", (event) => {
     flight = null;
     start = { x: event.clientX, y: event.clientY };
@@ -30768,7 +31508,9 @@ function createSpaceView(host, hooks) {
       -(event.clientY - box.top) / box.height * 2 + 1
     );
     raycaster.setFromCamera(pointer, camera);
-    const hit = raycaster.intersectObjects(targets)[0]?.object;
+    let hit = raycaster.intersectObjects(targets)[0]?.object;
+    while (hit && hit.userData.system === void 0 && hit.userData.planet === void 0)
+      hit = hit.parent;
     if (hit?.userData.system) hooks.onSystem(hit.userData.system);
     else if (hit?.userData.planet !== void 0)
       hooks.onPlanet(hit.userData.planet);
@@ -30802,6 +31544,7 @@ function createSpaceView(host, hooks) {
       environment.dispose();
       renderer.dispose();
       document.removeEventListener("visibilitychange", visibility);
+      reducedMotion.removeEventListener("change", schedule);
       document.removeEventListener("astari-atlas-panels", panelsChanged);
       host.replaceChildren();
     }

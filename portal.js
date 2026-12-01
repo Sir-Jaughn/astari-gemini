@@ -14,6 +14,97 @@ import {
   __toESM
 } from "./assets/chunks/chunk-NWFXF4UX.js";
 
+// source/shared/ProfileEditor.tsx
+var import_react = __toESM(require_react(), 1);
+var import_jsx_runtime = __toESM(require_jsx_runtime(), 1);
+var defaults = { portrait: "", accent: "#69e0df" };
+var accents = ["#69e0df", "#b397ff", "#ff94bd", "#ffc777", "#8ee3a7"];
+async function readPortrait(file) {
+  if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 16 * 1024 * 1024)
+    throw new Error("Choose a PNG, JPEG or WebP under 16 MB.");
+  const bitmap = await createImageBitmap(file);
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 320;
+    const side = Math.min(bitmap.width, bitmap.height);
+    canvas.getContext("2d").drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, 320, 320);
+    return canvas.toDataURL("image/webp", 0.88);
+  } finally {
+    bitmap.close();
+  }
+}
+function ProfileEditor({ userId, initials }) {
+  const [profile, setProfile] = (0, import_react.useState)(defaults);
+  const [message, setMessage] = (0, import_react.useState)("");
+  const [busy, setBusy] = (0, import_react.useState)(false);
+  const dialog = (0, import_react.useRef)(null);
+  const request = (0, import_react.useRef)(0);
+  const key = "astari-account-style:" + userId;
+  (0, import_react.useEffect)(() => {
+    ++request.current;
+    setBusy(false);
+    setProfile(defaults);
+    setMessage("");
+    try {
+      const saved = JSON.parse(localStorage.getItem(key) || "null");
+      if (saved) setProfile({ portrait: /^data:image\/(png|jpeg|webp);base64,/.test(saved.portrait) ? saved.portrait : "", accent: accents.includes(saved.accent) ? saved.accent : defaults.accent });
+    } catch {
+    }
+    return () => {
+      ++request.current;
+    };
+  }, [key]);
+  function save(next) {
+    try {
+      localStorage.setItem(key, JSON.stringify(next));
+      setProfile(next);
+      setMessage("Profile saved in this browser.");
+    } catch {
+      setMessage("Could not save. Free some browser storage and try again.");
+    }
+  }
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", { className: "profile-editor-launch", onClick: () => dialog.current?.showModal(), children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "account-avatar", style: { borderColor: profile.accent }, children: profile.portrait ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", { src: profile.portrait, alt: "Your profile" }) : initials }),
+      "Customize profile"
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("dialog", { className: "profile-editor-dialog", ref: dialog, "aria-labelledby": "profile-editor-title", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("form", { method: "dialog", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { className: "profile-editor-close", "aria-label": "Close profile editor", children: "\u2715" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "eyebrow", children: "YOUR CAMPAIGN IDENTITY" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { id: "profile-editor-title", children: "Make it yours." }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Your profile picture and signature color. Saved on this device for your account." }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "profile-editor-preview", style: { borderColor: profile.accent, color: profile.accent }, children: profile.portrait ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", { src: profile.portrait, alt: "Profile picture preview" }) : initials }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { className: "profile-upload", children: [
+        busy ? "Processing picture\u2026" : "Upload profile picture",
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", { disabled: busy, type: "file", accept: "image/png,image/jpeg,image/webp", onChange: async (event) => {
+          const file = event.target.files?.[0];
+          event.target.value = "";
+          if (!file) return;
+          const token = ++request.current;
+          setBusy(true);
+          try {
+            const portrait = await readPortrait(file);
+            if (token === request.current) save({ ...profile, portrait });
+          } catch (error) {
+            if (token === request.current) setMessage(error instanceof Error ? error.message : "Could not read this image.");
+          } finally {
+            if (token === request.current) setBusy(false);
+          }
+        } })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "hint", children: "Square crop \xB7 PNG, JPEG or WebP \xB7 Up to 16 MB" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("fieldset", { disabled: busy, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("legend", { children: "Signature color" }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "profile-swatches", children: accents.map((accent, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", "aria-label": ["Cyan", "Violet", "Rose", "Amber", "Mint"][i], "aria-pressed": profile.accent === accent, style: { background: accent }, onClick: () => save({ ...profile, accent }) }, accent)) })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", disabled: !profile.portrait || busy, onClick: () => save({ ...profile, portrait: "" }), children: "Remove picture" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { role: "status", children: message })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("style", { children: `.account-menu>summary .account-avatar{border-color:${profile.accent}}` }),
+    profile.portrait && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("style", { children: `.account-menu>summary .account-avatar{font-size:0;background-image:url("${profile.portrait}");background-size:cover;background-position:center}` })
+  ] });
+}
+
 // source/portal.tsx
 var React = __toESM(require_react(), 1);
 var import_client = __toESM(require_client(), 1);
@@ -211,7 +302,7 @@ function createPortalController(config = window.ASTARI_CONFIG) {
       if (user?.id === actual.id && workspace && member?.status === "active" && revision.view !== "waiting") return;
       if (user && user.id !== actual.id) dropSession();
       user = actual;
-      update({ session: true, userDisplay: user.email || "Signed in" });
+      update({ session: true, currentUserId: user.id, userDisplay: user.email || "Signed in" });
       member = await register();
       admin = Boolean(result(await db.rpc("astari_is_admin")));
       update({ admin, userDisplay: member.display_name + (admin ? " \xB7 Admin" : " \xB7 User") });
@@ -548,9 +639,9 @@ function createPortalController(config = window.ASTARI_CONFIG) {
 }
 
 // source/portal.tsx
-var import_jsx_runtime = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime2 = __toESM(require_jsx_runtime(), 1);
 var controller = createPortalController();
-var { useEffect, useState, useSyncExternalStore } = React;
+var { useEffect: useEffect2, useState: useState2, useSyncExternalStore } = React;
 function subscribeWithMotion(listener) {
   let key = controller.getSnapshot().view + ":" + controller.getSnapshot().mode, queued = false;
   return controller.subscribe(() => {
@@ -575,20 +666,20 @@ var usePortal = () => useSyncExternalStore(
 );
 var run = (action) => controller.run(action);
 function Brand() {
-  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", { className: "brand", href: "./", "aria-label": "Astari Gemini home", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", { src: "logo.svg", alt: "" }),
-    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Astari Gemini" }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Osiris campaign portal" })
+  return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("a", { className: "brand", href: "./", "aria-label": "Astari Gemini home", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("img", { src: "logo.svg", alt: "" }),
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("strong", { children: "Astari Gemini" }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("small", { children: "Osiris campaign portal" })
     ] })
   ] });
 }
 function WorkspaceActions({ state }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "workspace-menu-content", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { id: "workspace-owner", children: state.workspace?.isOwn !== false ? "Your character workspace" : "Editing " + state.workspace.display + "\u2019s character workspace" }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { id: "workspace-info", children: state.workspace?.isOwn !== false ? "Changes are saved to your account." : "Admin edits are saved to this user\u2019s account." }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "workspace-menu-content", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("strong", { id: "workspace-owner", children: state.workspace?.isOwn !== false ? "Your character workspace" : "Editing " + state.workspace.display + "\u2019s character workspace" }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("small", { id: "workspace-info", children: state.workspace?.isOwn !== false ? "Changes are saved to your account." : "Admin edits are saved to this user\u2019s account." }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
         "small",
         {
           id: "mission-status",
@@ -598,8 +689,8 @@ function WorkspaceActions({ state }) {
         }
       )
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "workspace-actions", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "workspace-actions", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
         "button",
         {
           id: "my-workspace",
@@ -608,7 +699,7 @@ function WorkspaceActions({ state }) {
           children: "My characters"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
         "button",
         {
           id: "refresh-contracts",
@@ -616,8 +707,8 @@ function WorkspaceActions({ state }) {
           children: "Refresh contracts"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { id: "export-draft", onClick: controller.exportDraft, children: "Download save" }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { id: "export-draft", onClick: controller.exportDraft, children: "Download save" }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
         "button",
         {
           id: "reload-save",
@@ -626,9 +717,9 @@ function WorkspaceActions({ state }) {
           children: "Reload cloud save"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { className: "upload-control", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("label", { className: "upload-control", children: [
         "Import offline save",
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
           "input",
           {
             id: "import-save",
@@ -648,22 +739,22 @@ function WorkspaceActions({ state }) {
 function Header({ state }) {
   const name = state.userDisplay.split(" \xB7 ")[0] || "Account";
   const initials = name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
-  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", { className: "portal-header", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "portal-identity", hidden: state.view === "workspace", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Brand, {}) }),
-    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "session-context", hidden: state.view !== "workspace", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "session-orbit", "aria-hidden": "true" }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "OSIRIS" }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "context-divider" }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Campaign workspace" })
+  return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("header", { className: "portal-header", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "portal-identity", hidden: state.view === "workspace", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Brand, {}) }),
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "session-context", hidden: state.view !== "workspace", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "session-orbit", "aria-hidden": "true" }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("strong", { children: "OSIRIS" }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "context-divider" }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { children: "Campaign workspace" })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
       "div",
       {
         className: "user-actions",
         id: "signed-controls",
         hidden: !state.session,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
             "span",
             {
               id: "sync-status",
@@ -672,7 +763,7 @@ function Header({ state }) {
               children: state.syncStatus
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
             "span",
             {
               className: "connection-warning",
@@ -681,55 +772,56 @@ function Header({ state }) {
               children: "Missions offline"
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
             "button",
             {
               id: "sync-now",
               className: "quiet-action",
               onClick: () => run(controller.flush),
               children: [
-                /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "save", size: 15 }),
-                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Save now" })
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Icon, { name: "save", size: 15 }),
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { children: "Save now" })
               ]
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
             "details",
             {
               className: "header-menu workspace-tools",
               hidden: state.view !== "workspace",
               children: [
-                /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("summary", { "aria-label": "Workspace tools", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "settings", size: 16 }),
-                  /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Workspace" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "chevron", size: 13 })
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("summary", { "aria-label": "Workspace tools", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Icon, { name: "settings", size: 16 }),
+                  /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { children: "Workspace" }),
+                  /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Icon, { name: "chevron", size: 13 })
                 ] }),
-                /* @__PURE__ */ (0, import_jsx_runtime.jsx)(WorkspaceActions, { state })
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(WorkspaceActions, { state })
               ]
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("details", { className: "header-menu account-menu", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("summary", { "aria-label": "Account menu", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "account-avatar", children: initials }),
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "account-label", children: name }),
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "chevron", size: 13 })
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("details", { className: "header-menu account-menu", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("summary", { "aria-label": "Account menu", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "account-avatar", children: initials }),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "account-label", children: name }),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Icon, { name: "chevron", size: 13 })
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "account-menu-content", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { id: "current-user", children: state.userDisplay }),
-              /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "account-menu-content", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { id: "current-user", children: state.userDisplay }),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(ProfileEditor, { userId: state.currentUserId || name, initials }, state.currentUserId || name),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
                 "button",
                 {
                   id: "open-admin",
                   hidden: !state.admin,
                   onClick: () => run(controller.openAdmin),
                   children: [
-                    /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "settings" }),
+                    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Icon, { name: "settings" }),
                     "Admin"
                   ]
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", { id: "sign-out", onClick: () => run(controller.signOut), children: [
-                /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "logout" }),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("button", { id: "sign-out", onClick: () => run(controller.signOut), children: [
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Icon, { name: "logout" }),
                 "Sign out"
               ] })
             ] })
@@ -740,10 +832,10 @@ function Header({ state }) {
   ] });
 }
 function Access({ state }) {
-  const [email, setEmail] = useState(""), [password, setPassword] = useState(""), [displayName, setDisplayName] = useState("");
-  const [showPassword, setShowPassword] = useState(false), [confirm2, setConfirm] = useState(""), [validation, setValidation] = useState("");
+  const [email, setEmail] = useState2(""), [password, setPassword] = useState2(""), [displayName, setDisplayName] = useState2("");
+  const [showPassword, setShowPassword] = useState2(false), [confirm2, setConfirm] = useState2(""), [validation, setValidation] = useState2("");
   const signup = state.mode === "signup", recovery = state.mode === "recovery", reset = state.mode === "reset";
-  useEffect(() => {
+  useEffect2(() => {
     setPassword("");
     setConfirm("");
     setValidation("");
@@ -765,9 +857,9 @@ function Access({ state }) {
       setDisplayName("");
     }
   }
-  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { className: "access", id: "access", hidden: state.view !== "access", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "access-copy", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("section", { className: "access", id: "access", hidden: state.view !== "access", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "access-copy", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
         "img",
         {
           className: "access-emblem",
@@ -775,22 +867,22 @@ function Access({ state }) {
           alt: "Astari Gemini emblem"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "eyebrow", children: "ASTARI GEMINI \xB7 OSIRIS" }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", { children: "Enter the campaign." }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Access your character sheets, inventory, wallet and mission contracts from your own account." }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "access-features", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Character workspace" }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Mission board" }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Cloud saves" })
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "eyebrow", children: "ASTARI GEMINI \xB7 OSIRIS" }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h1", { children: "Enter the campaign." }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { children: "Access your character sheets, inventory, wallet and mission contracts from your own account." }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "access-features", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { children: "Character workspace" }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { children: "Mission board" }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { children: "Cloud saves" })
       ] })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "auth-panel", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { id: "auth-heading", children: recovery ? "Choose a new password" : reset ? "Reset your password" : signup ? "Create account" : "Sign in" }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "auth-copy", children: recovery ? "Enter and confirm a new password of at least 8 characters." : reset ? "Enter your registered email. We will send a secure password reset link." : signup ? "Create an account to request access." : "Sign in with your registered account." }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", { id: "auth-form", onSubmit: submit, "aria-busy": state.authBusy, children: [
-        signup && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { id: "name-label", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "auth-panel", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h2", { id: "auth-heading", children: recovery ? "Choose a new password" : reset ? "Reset your password" : signup ? "Create account" : "Sign in" }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "auth-copy", children: recovery ? "Enter and confirm a new password of at least 8 characters." : reset ? "Enter your registered email. We will send a secure password reset link." : signup ? "Create an account to request access." : "Sign in with your registered account." }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("form", { id: "auth-form", onSubmit: submit, "aria-busy": state.authBusy, children: [
+        signup && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("label", { id: "name-label", children: [
           "Display name",
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
             "input",
             {
               name: "displayName",
@@ -802,9 +894,9 @@ function Access({ state }) {
             }
           )
         ] }),
-        !recovery && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [
+        !recovery && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("label", { children: [
           "Email",
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
             "input",
             {
               id: "auth-email",
@@ -817,10 +909,10 @@ function Access({ state }) {
             }
           )
         ] }),
-        !reset && (!recovery || state.recoveryReady) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [
+        !reset && (!recovery || state.recoveryReady) && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("label", { children: [
           recovery ? "New password" : "Password",
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "password-field", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "password-field", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
               "input",
               {
                 name: "password",
@@ -832,7 +924,7 @@ function Access({ state }) {
                 onChange: (e) => setPassword(e.target.value)
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
               "button",
               {
                 type: "button",
@@ -844,9 +936,9 @@ function Access({ state }) {
             )
           ] })
         ] }),
-        recovery && state.recoveryReady && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [
+        recovery && state.recoveryReady && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("label", { children: [
           "Confirm new password",
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
             "input",
             {
               name: "confirmPassword",
@@ -862,8 +954,8 @@ function Access({ state }) {
             }
           )
         ] }),
-        validation && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "notice", role: "alert", children: validation }),
-        (!recovery || state.recoveryReady) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+        validation && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "notice", role: "alert", children: validation }),
+        (!recovery || state.recoveryReady) && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
           "button",
           {
             className: "primary",
@@ -871,14 +963,14 @@ function Access({ state }) {
             type: "submit",
             disabled: state.authBusy || !state.connected,
             children: [
-              state.authBusy && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "busy-spinner", "aria-hidden": "true" }),
+              state.authBusy && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "busy-spinner", "aria-hidden": "true" }),
               state.authBusy ? "Please wait..." : recovery ? "Update password" : reset ? "Send recovery email" : signup ? "Create account" : "Sign in"
             ]
           }
         )
       ] }),
-      recovery ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "auth-links", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+      recovery ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "auth-links", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
           "button",
           {
             type: "button",
@@ -888,7 +980,7 @@ function Access({ state }) {
             children: "Request another link"
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
           "button",
           {
             type: "button",
@@ -898,8 +990,8 @@ function Access({ state }) {
             children: "Back to sign in"
           }
         )
-      ] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "auth-links", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+      ] }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "auth-links", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
           "button",
           {
             className: "text-button",
@@ -910,7 +1002,7 @@ function Access({ state }) {
             children: signup || reset ? "Back to sign in" : "Create an account"
           }
         ),
-        !reset && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+        !reset && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
           "button",
           {
             className: "text-button",
@@ -922,30 +1014,30 @@ function Access({ state }) {
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "notice", id: "auth-notice", role: "status", children: state.authNotice })
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "notice", id: "auth-notice", role: "status", children: state.authNotice })
     ] })
   ] });
 }
 function Waiting({ state }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
     "section",
     {
       className: "waiting panel",
       id: "waiting",
       hidden: state.view !== "waiting",
       children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "eyebrow", children: "ACCOUNT ACCESS" }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { id: "waiting-title", children: state.waitingTitle }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { id: "waiting-text", children: state.waitingText }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { id: "check-access", onClick: () => run(controller.bootstrap), children: "Check status" }),
-        state.workspace && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { onClick: controller.exportDraft, children: "Download save" })
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "eyebrow", children: "ACCOUNT ACCESS" }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h2", { id: "waiting-title", children: state.waitingTitle }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { id: "waiting-text", children: state.waitingText }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { id: "check-access", onClick: () => run(controller.bootstrap), children: "Check status" }),
+        state.workspace && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { onClick: controller.exportDraft, children: "Download save" })
       ]
     }
   );
 }
 function Workspace({ state }) {
-  const [immersive, setImmersive] = useState(false);
-  useEffect(() => {
+  const [immersive, setImmersive] = useState2(false);
+  useEffect2(() => {
     const listener = (event) => {
       const frame = document.getElementById("game");
       if (event.origin !== location.origin || event.source !== frame?.contentWindow || event.data?.kind !== "astari-view-change")
@@ -957,20 +1049,20 @@ function Workspace({ state }) {
     window.addEventListener("message", listener);
     return () => window.removeEventListener("message", listener);
   }, []);
-  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
     "section",
     {
       className: "workspace" + (immersive ? " is-atlas" : ""),
       id: "workspace",
       hidden: state.view !== "workspace",
       children: [
-        !state.frameReady && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "workspace-loading", role: "status", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "uplink-orbit", "aria-hidden": "true", children: "\u2726" }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "uplink-track", "aria-hidden": "true" }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "CONNECTING TO YOUR CAMPAIGN" }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Loading character workspace\u2026" })
+        !state.frameReady && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "workspace-loading", role: "status", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "uplink-orbit", "aria-hidden": "true", children: "\u2726" }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "uplink-track", "aria-hidden": "true" }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("small", { children: "CONNECTING TO YOUR CAMPAIGN" }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { children: "Loading character workspace\u2026" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
           "iframe",
           {
             id: "game",
@@ -991,40 +1083,40 @@ function MemberRow({
   currentUserId
 }) {
   const dateLabel = (value) => value ? new Date(value).toLocaleString() : "Not yet";
-  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "member-row", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: member.display_name }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: member.user_id === currentUserId ? "Your admin account" : member.status }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { className: "member-email", children: member.email || "Email unavailable" }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("details", { className: "member-details", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("summary", { children: "Account details" }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("dl", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { children: "Account ID" }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", { children: member.user_id }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { children: "Created" }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", { children: dateLabel(member.created_at) }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { children: "Last sign-in" }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", { children: dateLabel(member.last_sign_in_at) }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { children: "Email confirmed" }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", { children: dateLabel(member.email_confirmed_at) }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { children: "Role" }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", { children: member.is_admin ? "Administrator" : "User" }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { children: "Sign-in method" }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", { children: member.sign_in_provider || "Email" }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { children: "Characters" }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", { children: member.character_count ?? 0 }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { children: "Accepted missions" }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", { children: member.accepted_missions ?? 0 })
+  return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "member-row", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("strong", { children: member.display_name }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("small", { children: member.user_id === currentUserId ? "Your admin account" : member.status }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("small", { className: "member-email", children: member.email || "Email unavailable" }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("details", { className: "member-details", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("summary", { children: "Account details" }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("dl", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("dt", { children: "Account ID" }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("dd", { children: member.user_id }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("dt", { children: "Created" }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("dd", { children: dateLabel(member.created_at) }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("dt", { children: "Last sign-in" }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("dd", { children: dateLabel(member.last_sign_in_at) }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("dt", { children: "Email confirmed" }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("dd", { children: dateLabel(member.email_confirmed_at) }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("dt", { children: "Role" }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("dd", { children: member.is_admin ? "Administrator" : "User" }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("dt", { children: "Sign-in method" }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("dd", { children: member.sign_in_provider || "Email" }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("dt", { children: "Characters" }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("dd", { children: member.character_count ?? 0 }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("dt", { children: "Accepted missions" }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("dd", { children: member.accepted_missions ?? 0 })
         ] }),
-        member.has_membership === false && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Campaign membership is created on the first sign-in." }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Passwords are private. Use Authentication \u2192 Users in Supabase to manage account recovery." })
+        member.has_membership === false && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { children: "Campaign membership is created on the first sign-in." }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { children: "Passwords are private. Use Authentication \u2192 Users in Supabase to manage account recovery." })
       ] })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { children: [
       save ? "Saved revision " + save.revision : "No character save",
-      save && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: new Date(save.updated_at).toLocaleString() })
+      save && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("small", { children: new Date(save.updated_at).toLocaleString() })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
       "select",
       {
         "aria-label": "Access for " + member.display_name,
@@ -1035,13 +1127,13 @@ function MemberRow({
           run(() => controller.changeMemberStatus(member, status));
         },
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { value: "pending", children: "Pending" }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { value: "active", children: "Active" }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { value: "suspended", children: "Suspended" })
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("option", { value: "pending", children: "Pending" }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("option", { value: "active", children: "Active" }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("option", { value: "suspended", children: "Suspended" })
         ]
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
       "button",
       {
         disabled: member.has_membership === false,
@@ -1054,7 +1146,7 @@ function MemberRow({
   ] });
 }
 function AdminPanel({ state }) {
-  const [search, setSearch] = useState(""), [filter, setFilter] = useState("all");
+  const [search, setSearch] = useState2(""), [filter, setFilter] = useState2("all");
   const counts = [
     ["Registered accounts", state.members.length],
     ["Active users", state.members.filter((m) => m.status === "active").length],
@@ -1066,28 +1158,28 @@ function AdminPanel({ state }) {
   const visible = state.members.filter(
     (m) => (filter === "all" || m.status === filter) && `${m.display_name} ${m.email || ""}`.toLowerCase().includes(search.toLowerCase().trim())
   );
-  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
     "section",
     {
       id: "admin-panel",
       className: "admin-panel",
       hidden: state.view !== "admin",
       children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "admin-head", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "eyebrow", children: "ADMINISTRATION" }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", { children: "User management" })
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "admin-head", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "eyebrow", children: "ADMINISTRATION" }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h1", { children: "User management" })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { id: "close-admin", onClick: controller.closeAdmin, children: "Return to game" })
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { id: "close-admin", onClick: controller.closeAdmin, children: "Return to game" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "admin-summary", id: "admin-summary", children: counts.map(([label, count]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "metric", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: count }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: label })
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "admin-summary", id: "admin-summary", children: counts.map(([label, count]) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "metric", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("strong", { children: count }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("small", { children: label })
         ] }, label)) }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "panel", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "panel-heading", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "User accounts" }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "panel", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "panel-heading", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h2", { children: "User accounts" }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
               "button",
               {
                 id: "refresh-admin",
@@ -1097,10 +1189,10 @@ function AdminPanel({ state }) {
               }
             )
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "admin-filters", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "admin-filters", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("label", { children: [
               "Find user",
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
                 "input",
                 {
                   type: "search",
@@ -1110,31 +1202,31 @@ function AdminPanel({ state }) {
                 }
               )
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("label", { children: [
               "Status",
-              /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", { value: filter, onChange: (e) => setFilter(e.target.value), children: [
-                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { value: "all", children: "All accounts" }),
-                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { value: "active", children: "Active" }),
-                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { value: "pending", children: "Pending" }),
-                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { value: "suspended", children: "Suspended" })
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("select", { value: filter, onChange: (e) => setFilter(e.target.value), children: [
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("option", { value: "all", children: "All accounts" }),
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("option", { value: "active", children: "Active" }),
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("option", { value: "pending", children: "Pending" }),
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("option", { value: "suspended", children: "Suspended" })
               ] })
             ] })
           ] }),
-          state.adminLoading && !state.members.length && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+          state.adminLoading && !state.members.length && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
             "div",
             {
               className: "skeleton-list",
               role: "status",
               "aria-label": "Loading accounts",
               children: [
-                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {}),
-                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {}),
-                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {})
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", {}),
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", {}),
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", {})
               ]
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { id: "admin-members", children: [
-            visible.map((m) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { id: "admin-members", children: [
+            visible.map((m) => /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
               MemberRow,
               {
                 member: m,
@@ -1143,12 +1235,12 @@ function AdminPanel({ state }) {
               },
               m.user_id
             )),
-            !visible.length && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "acceptance", children: state.adminLoading ? "Loading users\u2026" : "No matching user accounts." })
+            !visible.length && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "acceptance", children: state.adminLoading ? "Loading users\u2026" : "No matching user accounts." })
           ] })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "panel", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Mission acceptances" }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "admin-acceptances", children: state.acceptances.length ? state.acceptances.map((a) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { className: "acceptance", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "panel", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h2", { children: "Mission acceptances" }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { id: "admin-acceptances", children: state.acceptances.length ? state.acceptances.map((a) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("p", { className: "acceptance", children: [
             state.members.find((m) => m.user_id === a.user_id)?.display_name || "User",
             " ",
             "\xB7",
@@ -1157,7 +1249,7 @@ function AdminPanel({ state }) {
             " ",
             "\xB7 ",
             new Date(a.accepted_at).toLocaleString()
-          ] }, a.user_id + "-" + a.mission_id)) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "acceptance", children: "No mission acceptances yet." }) })
+          ] }, a.user_id + "-" + a.mission_id)) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "acceptance", children: "No mission acceptances yet." }) })
         ] })
       ]
     }
@@ -1166,7 +1258,7 @@ function AdminPanel({ state }) {
 function App() {
   usePageMotion();
   const state = usePortal();
-  useEffect(() => {
+  useEffect2(() => {
     finishBoot();
     controller.init();
     const closeMenus = (event) => {
@@ -1187,14 +1279,14 @@ function App() {
       document.removeEventListener("keydown", closeMenus);
     };
   }, []);
-  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Header, { state }),
-    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Access, { state }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Waiting, { state }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Workspace, { state }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminPanel, { state }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(import_jsx_runtime2.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Header, { state }),
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("main", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Access, { state }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Waiting, { state }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Workspace, { state }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(AdminPanel, { state }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
         "div",
         {
           id: "global-notice",
@@ -1202,8 +1294,8 @@ function App() {
           className: "global-notice",
           hidden: !state.notice,
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: state.notice }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { children: state.notice }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
               "button",
               {
                 "aria-label": "Dismiss notification",
@@ -1218,4 +1310,4 @@ function App() {
   ] });
 }
 document.body.classList.add("portal-shell");
-(0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(App, {}));
+(0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime2.jsx)(App, {}));
