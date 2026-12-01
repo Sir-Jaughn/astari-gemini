@@ -1,13 +1,35 @@
 import * as React from "react";
 import { createRoot } from "react-dom/client";
+import { flushSync } from "react-dom";
+import { finishBoot, transitionView } from "./shared/transitions";
 import { createPortalController } from "./portal-core.js";
 import type { PortalState, Member, Save } from "./types";
 import { usePageMotion } from "./shared/motion";
 const controller = createPortalController();
 const { useEffect, useState, useSyncExternalStore } = React;
+function subscribeWithMotion(listener: () => void) {
+  let key = controller.getSnapshot().view + ":" + controller.getSnapshot().mode,
+    queued = false;
+  return controller.subscribe(() => {
+    if (queued) return;
+    const state = controller.getSnapshot(),
+      next = state.view + ":" + state.mode;
+    if (next === key) {
+      listener();
+      return;
+    }
+    queued = true;
+    transitionView(() => {
+      queued = false;
+      const latest = controller.getSnapshot();
+      key = latest.view + ":" + latest.mode;
+      flushSync(listener);
+    });
+  });
+}
 const usePortal = () =>
   useSyncExternalStore(
-    controller.subscribe,
+    subscribeWithMotion,
     controller.getSnapshot,
   ) as PortalState;
 const run = (action: () => unknown) => controller.run(action);
@@ -33,7 +55,11 @@ function Header({ state }: { state: PortalState }) {
         hidden={!state.session}
       >
         <span id="current-user">{state.userDisplay}</span>
-        <span id="sync-status" role="status">
+        <span
+          id="sync-status"
+          role="status"
+          aria-busy={/saving|loading|syncing/i.test(state.syncStatus)}
+        >
           {state.syncStatus}
         </span>
         <button id="sync-now" onClick={() => run(controller.flush)}>
@@ -124,7 +150,7 @@ function Access({ state }: { state: PortalState }) {
                 ? "Create an account to request access."
                 : "Sign in with your registered account."}
         </p>
-        <form id="auth-form" onSubmit={submit}>
+        <form id="auth-form" onSubmit={submit} aria-busy={state.authBusy}>
           {signup && (
             <label id="name-label">
               Display name
@@ -207,6 +233,9 @@ function Access({ state }: { state: PortalState }) {
               type="submit"
               disabled={state.authBusy || !state.connected}
             >
+              {state.authBusy && (
+                <span className="busy-spinner" aria-hidden="true" />
+              )}
               {state.authBusy
                 ? "Please wait..."
                 : recovery
@@ -291,9 +320,29 @@ function Waiting({ state }: { state: PortalState }) {
   );
 }
 function Workspace({ state }: { state: PortalState }) {
+  const [immersive, setImmersive] = useState(false);
+  useEffect(() => {
+    const listener = (event: MessageEvent) => {
+      const frame = document.getElementById("game") as HTMLIFrameElement | null;
+      if (
+        event.origin !== location.origin ||
+        event.source !== frame?.contentWindow ||
+        event.data?.kind !== "astari-view-change"
+      )
+        return;
+      const next = event.data.view === "atlas";
+      if (
+        document.getElementById("workspace")?.classList.contains("is-atlas") !==
+        next
+      )
+        transitionView(() => flushSync(() => setImmersive(next)));
+    };
+    window.addEventListener("message", listener);
+    return () => window.removeEventListener("message", listener);
+  }, []);
   return (
     <section
-      className="workspace"
+      className={"workspace" + (immersive ? " is-atlas" : "")}
       id="workspace"
       hidden={state.view !== "workspace"}
     >
@@ -351,7 +400,11 @@ function Workspace({ state }: { state: PortalState }) {
       </div>
       {!state.frameReady && (
         <div className="workspace-loading" role="status">
-          <span className="loading-ring"></span>
+          <span className="uplink-orbit" aria-hidden="true">
+            ✦
+          </span>
+          <div className="uplink-track" aria-hidden="true" />
+          <small>CONNECTING TO YOUR CAMPAIGN</small>
           <p>Loading character workspace…</p>
         </div>
       )}
@@ -484,6 +537,17 @@ function AdminPanel({ state }: { state: PortalState }) {
             </select>
           </label>
         </div>
+        {state.adminLoading && !state.members.length && (
+          <div
+            className="skeleton-list"
+            role="status"
+            aria-label="Loading accounts"
+          >
+            <span />
+            <span />
+            <span />
+          </div>
+        )}
         <div id="admin-members">
           {visible.map((m) => (
             <MemberRow
@@ -527,7 +591,10 @@ function AdminPanel({ state }: { state: PortalState }) {
 function App() {
   usePageMotion();
   const state = usePortal();
-  useEffect(() => controller.init(), []);
+  useEffect(() => {
+    finishBoot();
+    controller.init();
+  }, []);
   return (
     <>
       <Header state={state} />
@@ -554,4 +621,5 @@ function App() {
     </>
   );
 }
+document.body.classList.add("portal-shell");
 createRoot(document.getElementById("root")!).render(<App />);

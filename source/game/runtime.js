@@ -1,4 +1,5 @@
 import catalogue from './catalogue.js';
+import {transitionView} from '../shared/transitions';
 // Preserved game engine. Initialize once after the React layout commits.
 export function initializeGame(){
 window.AstariGemini = catalogue;
@@ -1011,6 +1012,8 @@ const game = GeminiGame;
   }
 
   const chartFrame=byId('galaxy-chart');
+  chartFrame.addEventListener('load',()=>{byId('atlas-loading').hidden=true;});
+  if(chartFrame.contentDocument?.documentElement.dataset.appReady==='true')byId('atlas-loading').hidden=true;
   function leaveAtlas() {
     if(location.hash!=='#atlas') return;
     const entry=window.history.state?.astariAtlasFrom;
@@ -1056,10 +1059,11 @@ const game = GeminiGame;
     if (view === 'characters' && changed) renderProfiles();
     if (view === 'compendium' && changed) renderCompendium();
     renderPlayerHud();
+    if(changed&&window.parent!==window)window.parent.postMessage({kind:'astari-view-change',view},location.origin);
     if (scroll && changed) window.scrollTo(0,0);
   }
   byId('mobile-tool').addEventListener('change',event=>{location.hash=event.target.value;});
-  window.addEventListener('hashchange', () => setRoute());
+  window.addEventListener('hashchange', () => transitionView(()=>setRoute()));
   byId('index-toggle').addEventListener('click', (event) => {
     const open = event.currentTarget.closest('.book-index').classList.toggle('index-open');
     event.currentTarget.setAttribute('aria-expanded',String(open));

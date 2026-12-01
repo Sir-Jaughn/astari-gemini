@@ -17,6 +17,14 @@ export default function AtlasView() {
         title={"Interactive Astari Gemini Galaxy Atlas"}
         src={"atlas/index.html?v=0.35.9"}
       ></iframe>
+      <div id="atlas-loading" className="frame-loading" role="status">
+        <span className="uplink-orbit" aria-hidden="true">
+          ✦
+        </span>
+        <span>CHARTING KNOWN SPACE</span>
+        <div className="uplink-track" aria-hidden="true" />
+        <small>Loading the navigation archive</small>
+      </div>
     </section>
   );
 }

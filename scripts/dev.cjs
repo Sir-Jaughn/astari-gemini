@@ -9,7 +9,7 @@ process.chdir(path.join(__dirname, '..'));
   await context.rebuild();
   copyStyles();
   await context.watch();
-  for (const file of ['source/game/game.css', 'source/shared/motion.css']) fs.watch(file, copyStyles);
+  for (const file of ['source/game/game.css', 'source/shared/motion.css', 'source/shared/theme.css', 'source/atlas/immersive.css']) fs.watch(file, copyStyles);
   require('../dev-server.cjs');
   console.log('Watching React/TypeScript and styles. Refresh the browser after editing.');
 })().catch(error => {console.error(error); process.exitCode = 1;});

@@ -7,8 +7,8 @@ class Node{
  getContext(){return {fillStyle:'',strokeStyle:'',fillRect(){},createRadialGradient(){return {addColorStop(){}}},beginPath(){},moveTo(){},lineTo(){},stroke(){}}}
 }
 const elements=new Map();
-const document={getElementById(id){if(!elements.has(id))elements.set(id,new Node(id));return elements.get(id)},addEventListener(){},createElement(id){return new Node(id)},hidden:false};
-const messages=[];const parent={postMessage(d){messages.push(d)}};const ctx=vm.createContext({console,document,parent,window:{addEventListener(){}},performance:{now:()=>100},matchMedia:()=>({matches:true,addEventListener(){}}),addEventListener(){}});
+const document={getElementById(id){if(!elements.has(id))elements.set(id,new Node(id));return elements.get(id)},addEventListener(){},dispatchEvent(){},createElement(id){return new Node(id)},hidden:false};
+const messages=[];const parent={postMessage(d){messages.push(d)}};const ctx=vm.createContext({console,document,parent,Event:class {constructor(type){this.type=type}},transitionView:action=>action(),window:{addEventListener(){}},performance:{now:()=>100},matchMedia:()=>({matches:true,addEventListener(){}}),addEventListener(){}});
 function run(code){return vm.runInContext(code,ctx)}
 run(fs.readFileSync(dir+'/catalogue.js','utf8').replace('export function','function')+'\nconst {fronts,systems: initialSystems,lanes: initialLanes,factions,syndicates,secret,voidSeal}=createCatalogue(); let systems=initialSystems, lanes=initialLanes;');
 const renderer=fs.readFileSync(dir+'/runtime.js','utf8');

@@ -16,7 +16,7 @@ export function installPageMotion(): () => void {
         { opacity: 0, transform: "translateY(7px)" },
         { opacity: 1, transform: "translateY(0)" },
       ],
-      { duration: 180, easing: "ease-out" },
+      { duration: 280, easing: "cubic-bezier(.2,.8,.2,1)" },
     );
     running.add(animation);
     void animation.finished
@@ -24,19 +24,27 @@ export function installPageMotion(): () => void {
       .finally(() => running.delete(animation));
   }
   const observer = new MutationObserver((records) => {
+    const incoming = new Set<HTMLElement>();
     for (const record of records) {
       const element = record.target;
       if (
         element instanceof HTMLElement &&
-        element.matches('section[id$="-view"], .access, .waiting, .admin-panel')
+        ((record.type === "attributes" &&
+          element.matches(
+            'section[id$="-view"], .access, .waiting, .admin-panel',
+          ) &&
+          !("startViewTransition" in document)) ||
+          (record.type === "childList" && element.id === "panel"))
       )
-        reveal(element);
+        incoming.add(element);
     }
+    for (const element of incoming) reveal(element);
   });
   observer.observe(document.getElementById("root")!, {
     subtree: true,
     attributes: true,
     attributeFilter: ["hidden"],
+    childList: true,
   });
   const cancel = () => {
     for (const animation of running) animation.cancel();

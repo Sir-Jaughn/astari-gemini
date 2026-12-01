@@ -1,6 +1,8 @@
 import {createCatalogue} from './catalogue.js';
 import {initializeDock} from './dock.js';
 import {completeAntariSector} from './antari.js';
+import {initializeAtlasChrome} from './chrome.js';
+import {transitionView} from '../shared/transitions';
 // Imperative renderer: owns only dynamic chart and dossier descendants.
 export function initializeAtlas(){
 let {fronts,systems,lanes,factions,syndicates,secret,voidSeal}=createCatalogue();
@@ -19,6 +21,47 @@ function diffuseClouds(){
 let gang=-1;
 let filter=-1, sub=-1, selected=0, planet=0, page='system', scale=1, dx=0, dy=0;
 let detailedSymbols=false;
+let depthView=null,depthMode=false,depthLoading=false;
+function syncSpaceView(){
+ const active=depthMode&&page!=='void';
+ $('space-view').hidden=!active;$('space-hud').hidden=!active;$('space-tools').hidden=!active;
+ $('depth-view').hidden=page==='void';
+ $('depth-view').setAttribute('aria-pressed',String(depthMode));$('depth-view').textContent=depthMode?'2D chart':'3D view';
+ $('atlas-help').textContent=active?'Select a star or planet to explore. Drag to orbit · Right-drag to pan · Scroll to zoom · Reset camera restores the view.':'Select a system to explore its worlds. Drag to pan · Scroll or use + / − to zoom · Fit resets the chart.';
+ $('map-style').hidden=active||(page==='system'&&orbitOpen)||page==='void';
+ $('zoom-level').hidden=active||(page==='system'&&orbitOpen)||page==='void';
+ for(const id of ['map','field']){$(id).toggleAttribute('inert',active);$(id).setAttribute('aria-hidden',String(active));}
+ if(!depthView)return;
+ depthView.setVisible(active);
+ if(!active)return;
+ const local=page==='system'&&orbitOpen,s=systems[selected];
+ depthView.setScene({
+  systems:sector().map(v=>({id:v.id,x:v.x,y:v.y,color:factions[v.f].color,starColor:star(v).color,capital:!!v.cap,selected:page==='system'&&v===s,dim:!matches(v)})),
+  lanes,
+  local:local?{id:s.id,star:star(s).name,color:star(s).color,stars:s.stars?.map(([name,,color])=>({name,color})),planets:s.worlds.map((p,i)=>({name:p[0],climate:p[1],selected:i===planet,ring:!!p[8]?.ring}))}:null,
+  motion:playOrbits&&atlasShown&&!document.hidden,
+ });
+ $('space-caption').textContent=local?'Select a planet · Drag to orbit · Scroll to zoom':'Select a star · Drag to orbit · Scroll to zoom';
+ stopOrbit();
+}
+function depthFallback(){
+ depthMode=false;depthView?.dispose();depthView=null;
+ $('space-status').textContent='3D rendering is unavailable on this device. The 2D atlas remains available.';$('space-status').hidden=false;
+ syncSpaceView();refreshMotion();
+}
+$('depth-view').onclick=async()=>{
+ if(depthLoading)return;
+ if(depthMode){depthMode=false;syncSpaceView();refreshMotion();return;}
+ const btn=$('depth-view');depthLoading=true;btn.disabled=true;btn.textContent='Loading 3D…';$('space-status').hidden=true;$('space-loading').hidden=false;
+ try{
+  if(!depthView){const {createSpaceView}=await import('./space-view');depthView=createSpaceView($('space-view'),{onSystem:id=>choose(number(id)),onPlanet:i=>action('planet',i),onError:depthFallback});}
+  depthMode=true;syncSpaceView();
+ }catch(error){console.warn('3D atlas could not start',error);depthFallback();}
+ finally{depthLoading=false;btn.disabled=false;requestAnimationFrame(()=>$('space-loading').hidden=true);}
+};
+$('space-plus').onclick=()=>depthView?.zoom(1.25);
+$('space-minus').onclick=()=>depthView?.zoom(1/1.25);
+$('space-fit').onclick=()=>depthView?.fit();
 function clearHeading(pair,label,here){const [cx,cy]=pair,half=label.length*8+12;let best=pair,margin=-Infinity;for(const y of [0,-100,100,-170,170])for(const x of [0,-120,120,-210,210]){const ax=cx+x,ay=cy+y;const clearance=Math.min(...here.map(s=>Math.hypot(Math.max(0,Math.abs(s.x-ax)-half),Math.max(0,Math.abs(s.y-ay)-17))));if(clearance>90)return [ax,ay];if(clearance>margin){margin=clearance;best=[ax,ay]}}return best}
 const coords=[[-120,-390],[-130,930],[880,-526],[785,1070],[420,40],[1510,-195]];
 const isHidden=s=>s.f===4, sector=()=>systems.filter(s=>isHidden(s)===hiddenDeck && (s.gal||0)===galaxy);
@@ -144,7 +187,7 @@ window.addEventListener('message',event=>{
 });
 
 function chartBounds(){
- if(hiddenDeck)return [0,0,1020,620];
+ if(hiddenDeck){const here=sector(),xs=here.map(s=>s.x),ys=here.map(s=>s.y);return [Math.min(...xs)-140,Math.min(...ys)-110,Math.max(...xs)-Math.min(...xs)+280,Math.max(...ys)-Math.min(...ys)+220]}
  if(galaxy)return [0,-100,1330,820];
  const points=sector().map(s=>[s.x,s.y]).concat(skySites.map(v=>[v[2],v[3]]));
  const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
@@ -226,15 +269,16 @@ function side(){
    btn.onclick=()=>openContracts(s.id);$('panel').prepend(btn);
  }
 }
-function update(){$('galaxy-select').value=String(galaxy);renderMap();localChart();side();$('panel').scrollTop=0;sendContractLocations()}
-function choose(i,p=0){
+function update(){$('galaxy-select').value=String(galaxy);renderMap();localChart();side();$('panel').scrollTop=0;sendContractLocations();syncSpaceView()}
+function choose(i,p=0){transitionView(()=>chooseImmediate(i,p))}
+function chooseImmediate(i,p=0){
  const s=systems[i];if(!s)return;
  if((s.gal||0)!==galaxy){galaxy=s.gal||0;resetView()}
  if(isHidden(s)!==hiddenDeck){hiddenDeck=isHidden(s);resetView()}
  if(!matches(s)){filter=-1;sub=-1}gang=-1;
  selected=i;planet=p;page='system';orbitOpen=true;
  if(scale!==1||dx||dy){const [cx,cy]=chartCenter();dx=cx-scale*s.x;dy=cy-scale*s.y}
- update();
+ update();document.dispatchEvent(new Event('astari-atlas-select'));
 }
 function focusFaction(i,k=-1){if(i===4)galaxy=0;
  gang=-1;filter=i;sub=k;hiddenDeck=i===4&&unlocked;page=i<0?'index':k<0?'faction':'sub';resetView();
@@ -253,18 +297,18 @@ function action(a,v){
  if(a==='voidkey'){const box=$('voidbox');box.open=true;$('vphrase').focus();return}
  if(a==='echo'&&voidRecord){echo=i;side();return}
  if(a==='orbit'){orbitOpen=true;update();return}
- if(a==='sys')choose(i,k||0);else if(a==='planet'){planet=i;orbitOpen=true;localChart();side()}
+ if(a==='sys')choose(i,k||0);else if(a==='planet'){planet=i;orbitOpen=true;localChart();side();syncSpaceView()}
  else if(a==='faction')focusFaction(i);else if(a==='sub')focusFaction(i,k);
 }
 document.addEventListener('click',e=>{
- const el=e.target.closest('[data-act],[data-f]');if(el){if(el.hasAttribute('data-f'))focusFaction(Number(el.dataset.f));else action(el.dataset.act,el.dataset.v)}
+ const el=e.target.closest('[data-act],[data-f]');if(el)transitionView(()=>{if(el.hasAttribute('data-f'))focusFaction(Number(el.dataset.f));else action(el.dataset.act,el.dataset.v)});
  if(el||!e.target.closest('.search'))$('results').replaceChildren();
 });
-$('index').onclick=()=>{page='index';filter=-1;sub=-1;gang=-1;update()};
+$('index').onclick=()=>transitionView(()=>{page='index';filter=-1;sub=-1;gang=-1;update()});
 $('map-style').onclick=()=>{detailedSymbols=!detailedSymbols;$('map-style').setAttribute('aria-pressed',String(detailedSymbols));$('map-style').textContent=detailedSymbols?'Star symbols':'System icons';renderMap()};
- $('plus').onclick=()=>zoom(1.35);$('minus').onclick=()=>zoom(1/1.35);$('fit').onclick=resetView;
-$('layer').onclick=()=>{if(hiddenDeck){filter=-1;sub=-1;choose(0)}else focusFaction(4)};
-$('backchart').onclick=()=>{if(page==='void'){orbitOpen=false;focusFaction(-1)}else{orbitOpen=false;update()}};
+ $('plus').onclick=()=>{zoom(1.35);if(depthMode)depthView?.zoom(1.35)};$('minus').onclick=()=>{zoom(1/1.35);if(depthMode)depthView?.zoom(1/1.35)};$('fit').onclick=()=>{resetView();if(depthMode)depthView?.fit()};
+$('layer').onclick=()=>transitionView(()=>{if(hiddenDeck){filter=-1;sub=-1;choose(0)}else focusFaction(4)});
+$('backchart').onclick=()=>transitionView(()=>{if(page==='void'){orbitOpen=false;focusFaction(-1)}else{orbitOpen=false;update()}});
  $('field').onkeydown=e=>{const b=e.target.closest('[data-act]');if(b&&['Enter',' '].includes(e.key)){e.preventDefault();action(b.dataset.act,b.dataset.v);$('field').querySelector('[aria-pressed="true"]')?.focus()}};
  const map=$('map');let drag=null,suppress=false;
 function point(e){const p=map.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(map.getScreenCTM().inverse())}
@@ -319,7 +363,7 @@ function outerMarks(){
  for(const [i,a] of outerAnomalies.entries())if(a[2]===galaxy)h+='<g role="button" tabindex="0" class="chart-anomaly" transform="translate('+a[3]+' '+a[4]+')" data-chart-act="outer-anomaly" data-v="'+i+'" aria-label="'+esc(a[0])+'"><circle r="29" fill="#553e5a" opacity=".6"/><ellipse rx="26" ry="10" transform="rotate(-35)" fill="none" stroke="#e8a9bd"/><circle r="7" fill="#e4c3dd"/><text class="front-name anomaly-caption" y="53" text-anchor="middle">'+esc(a[0])+'</text></g>';
  return h;
 }
-$('galaxy-select').onchange=e=>openOuter('galaxy',Number(e.target.value));
+$('galaxy-select').onchange=e=>transitionView(()=>openOuter('galaxy',Number(e.target.value)));
 const mediaMotion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
 let playOrbits=!mediaMotion?.matches, frameRequest=null, orbitAge=0, priorFrame=0, lastSystem='',atlasShown=true;
 function stopOrbit(){if(frameRequest!==null)globalThis.cancelAnimationFrame?.(frameRequest);frameRequest=null;priorFrame=0}
@@ -346,7 +390,7 @@ function startOrbit(){
  };
  draw(globalThis.performance?.now?.()||0);
 }
-function refreshMotion(){stopOrbit();if(page==='system'&&orbitOpen)startOrbit()}
+function refreshMotion(){stopOrbit();if(depthMode){depthView?.setVisible(atlasShown&&page!=='void');depthView?.setMotion(playOrbits&&atlasShown&&!document.hidden);$('orbit-motion').textContent=playOrbits?'Pause orbits':'Play orbits';$('orbit-motion').setAttribute('aria-pressed',String(playOrbits))}else if(page==='system'&&orbitOpen)startOrbit()}
 $('orbit-motion').onclick=()=>{playOrbits=!playOrbits;refreshMotion()};
 mediaMotion?.addEventListener?.('change',event=>{playOrbits=!event.matches;refreshMotion()});
 document.addEventListener('visibilitychange',refreshMotion);
@@ -396,9 +440,10 @@ function globe(cv,p){
  for(let k=0;k<3;k++)im.data[i+k]=((1-cloud)*rgb[k]+cloud*223)*light+rim*[108,181,254][k];im.data[i+3]=Math.min(255,(1-r)*80*255)
  }c.putImageData(im,0,0);
 }
-$('exit-atlas').onclick=()=>parent.postMessage('astari-atlas-close','*');
+$('exit-atlas').onclick=()=>{if(parent===window)location.href='../game.html#rulebook';else parent.postMessage('astari-atlas-close',location.origin)};
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.target.matches('input'))parent.postMessage('astari-atlas-close','*')});
  sky();resetView();update();
 
 initializeDock();
+initializeAtlasChrome();
 }

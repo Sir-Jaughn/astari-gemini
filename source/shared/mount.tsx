@@ -2,6 +2,7 @@ import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
 import type { ReactNode } from "react";
 import { installPageMotion } from "./motion";
+import { finishBoot } from "./transitions";
 /** Commit the stable React shell before the existing controller reads its IDs. */
 export function mountControllerPage(layout: ReactNode, initialize: () => void) {
   const host = document.getElementById("root");
@@ -12,8 +13,9 @@ export function mountControllerPage(layout: ReactNode, initialize: () => void) {
     initialize();
     installPageMotion();
     window.dispatchEvent(new Event("astari-ready"));
-    document.documentElement.dataset.appReady = "true";
+    finishBoot();
   } catch (error) {
+    document.getElementById("app-boot")?.remove();
     console.error("Astari Gemini failed to start", error);
     const alert = document.createElement("div");
     alert.setAttribute("role", "alert");

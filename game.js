@@ -1,10 +1,13 @@
 import {
   mountControllerPage
-} from "./assets/chunks/chunk-GDXDOCVI.js";
+} from "./assets/chunks/chunk-UAZHIPGF.js";
 import {
-  __toESM,
-  require_jsx_runtime
-} from "./assets/chunks/chunk-2VKH2P3W.js";
+  require_jsx_runtime,
+  transitionView
+} from "./assets/chunks/chunk-RY356K2X.js";
+import {
+  __toESM
+} from "./assets/chunks/chunk-NWFXF4UX.js";
 
 // source/game/components/GeminiBackdrop.tsx
 var import_jsx_runtime = __toESM(require_jsx_runtime(), 1);
@@ -8831,7 +8834,13 @@ function AtlasView() {
         title: "Interactive Astari Gemini Galaxy Atlas",
         src: "atlas/index.html?v=0.35.9"
       }
-    )
+    ),
+    /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { id: "atlas-loading", className: "frame-loading", role: "status", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { className: "uplink-orbit", "aria-hidden": "true", children: "\u2726" }),
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { children: "CHARTING KNOWN SPACE" }),
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { className: "uplink-track", "aria-hidden": "true" }),
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("small", { children: "Loading the navigation archive" })
+    ] })
   ] });
 }
 
@@ -10844,6 +10853,10 @@ function initializeGame() {
       node.classList.toggle("error", error);
     }
     const chartFrame = byId("galaxy-chart");
+    chartFrame.addEventListener("load", () => {
+      byId("atlas-loading").hidden = true;
+    });
+    if (chartFrame.contentDocument?.documentElement.dataset.appReady === "true") byId("atlas-loading").hidden = true;
     function leaveAtlas() {
       if (location.hash !== "#atlas") return;
       const entry = window.history.state?.astariAtlasFrom;
@@ -10898,12 +10911,13 @@ function initializeGame() {
       if (view === "characters" && changed) renderProfiles();
       if (view === "compendium" && changed) renderCompendium();
       renderPlayerHud();
+      if (changed && window.parent !== window) window.parent.postMessage({ kind: "astari-view-change", view }, location.origin);
       if (scroll && changed) window.scrollTo(0, 0);
     }
     byId("mobile-tool").addEventListener("change", (event) => {
       location.hash = event.target.value;
     });
-    window.addEventListener("hashchange", () => setRoute());
+    window.addEventListener("hashchange", () => transitionView(() => setRoute()));
     byId("index-toggle").addEventListener("click", (event) => {
       const open = event.currentTarget.closest(".book-index").classList.toggle("index-open");
       event.currentTarget.setAttribute("aria-expanded", String(open));
@@ -13812,4 +13826,5 @@ function initializeGame() {
 
 // source/game/main.tsx
 var import_jsx_runtime26 = __toESM(require_jsx_runtime(), 1);
+document.body.classList.add("game-shell");
 mountControllerPage(/* @__PURE__ */ (0, import_jsx_runtime26.jsx)(Layout, {}), initializeGame);
