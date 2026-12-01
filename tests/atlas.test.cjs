@@ -1,5 +1,5 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
-const dir=require('node:path').join(__dirname,'../atlas');
+const dir=require('node:path').join(__dirname,'../source/atlas');
 class Node{
  constructor(id){this.id=id;this.attrs={};this.style={};this.innerHTML='';this.value='';this.hidden=false;this.textContent='';}
  setAttribute(k,v){this.attrs[k]=String(v)}getAttribute(k){return this.attrs[k]}toggleAttribute(k,on){if(on)this.setAttribute(k,'');else delete this.attrs[k];if(k==='hidden')this.hidden=on}
@@ -10,7 +10,10 @@ const elements=new Map();
 const document={getElementById(id){if(!elements.has(id))elements.set(id,new Node(id));return elements.get(id)},addEventListener(){},createElement(id){return new Node(id)},hidden:false};
 const messages=[];const parent={postMessage(d){messages.push(d)}};const ctx=vm.createContext({console,document,parent,window:{addEventListener(){}},performance:{now:()=>100},matchMedia:()=>({matches:true,addEventListener(){}}),addEventListener(){}});
 function run(code){return vm.runInContext(code,ctx)}
-run(fs.readFileSync(dir+'/data.js','utf8'));run(fs.readFileSync(dir+'/atlas.js','utf8'));
+run(fs.readFileSync(dir+'/catalogue.js','utf8').replace('export function','function')+'\nconst {fronts,systems: initialSystems,lanes: initialLanes,factions,syndicates,secret,voidSeal}=createCatalogue(); let systems=initialSystems, lanes=initialLanes;');
+const renderer=fs.readFileSync(dir+'/runtime.js','utf8');
+run(fs.readFileSync(dir+'/antari.js','utf8').replace('export function','function'));
+run(renderer.slice(renderer.indexOf("'use strict';"),renderer.lastIndexOf('initializeDock();')));
 const get=id=>document.getElementById(id);
 assert.equal(get('count').textContent,'80 / 80 systems');
 assert.equal(get('zoom-level').textContent,'100%');assert.equal((get('plot').innerHTML.match(/data-node="/g)||[]).length,80);
@@ -26,4 +29,22 @@ run('focusFaction(1)');assert.match(get('panel').innerHTML,/Solmar/);run('focusF
 get('galaxy-select').onchange({target:{value:'1'}});assert.match(get('chartTitle').textContent,/Ilyon/);get('galaxy-select').onchange({target:{value:'0'}});
 run("action('skyindex',0)");assert.match(get('panel').innerHTML,/Survey catalogue/);
 assert.ok(messages.some(d=>d.kind==='astari-contract-locations'&&d.locations.length===88));
+// Exercise the unlock callback using a sector fixture, without a real access code.
+const fixture = {systems:[{id:'Sovael',f:4,sub:0,x:400,y:300,cap:true,worlds:[['Prior world','Temperate','','','','temperate','test-home.webp','Home']]},{id:'Thesuun',f:4,sub:0,x:200,y:100,worlds:[['Other world','Temperate','','','','temperate','test-other.webp','Colony']]}],lanes:[['Sovael','Thesuun',false]],approach:null};
+ctx.antariFixture=fixture;
+run('const updatedAntari=completeAntariSector(antariFixture); systems.push(...updatedAntari.systems); lanes.push(...updatedAntari.lanes); unlocked=true; focusFaction(4);');
+assert.match(get('plot').innerHTML,/Open Atos orbital chart/);
+run("choose(number('Atos'))");
+assert.match(get('panel').innerHTML,/Antari home system/);
+assert.match(get('panel').innerHTML,/<h3>Atos<\/h3>/);
+assert.match(get('panel').innerHTML,/Aratos/);
+assert.match(get('panel').innerHTML,/Antari homeworld/);
+assert.match(get('field').innerHTML,/Aivanar/);
+run("action('planet',1)");
+assert.match(get('panel').innerHTML,/Antari military planet/);
+get('search').value='Aratos';get('search').oninput();assert.match(get('results').innerHTML,/Aratos/);
+assert.ok(messages.some(message=>message.locations?.some(location=>location.system==='Atos'&&location.planets.join(',')==='Aratos,Aivanar')));
+ctx.updated=run('updatedAntari');
+assert.equal(run('completeAntariSector(updated).systems.filter(system=>system.sun==="Atos").length'),1);
+assert.equal(run('completeAntariSector(updated).lanes.length'),2+fixture.lanes.length);
 console.log('PASS — original 80 public systems, all native chart bounds, zoom/fit, visual mode switching, search, orbital view, faction filtering, alternate galaxy, deep sky, contract location publication.');

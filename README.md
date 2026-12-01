@@ -1,78 +1,65 @@
-# Astari Gemini — Portal v0.35.9
+﻿# Astari Gemini — React and TypeScript
 
-An editable, GitHub Pages-ready React portal with the existing D100 game interface and redesigned Galaxy Atlas. This is a website/interface update; the existing game rules, galaxy data, user roles, missions, password recovery, and Supabase database schema are retained.
+The portal, game and Galaxy Atlas now render from React components. The three HTML files are small entry documents; edit the source in `source/` and rebuild instead of editing generated browser bundles.
 
-## Open in Visual Studio Code (Windows)
+## Develop
 
-1. Extract this ZIP. Open the **Astari-Gemini-v0.35.9-VSCode** folder in VS Code using **File > Open Folder**.
-2. Install Node.js LTS if it is not already installed. Open **Terminal > New Terminal**.
-3. Run:
+Requires Node.js 20 or newer.
 
-   ```powershell
-   npm run dev
-   ```
+```powershell
+npm ci
+npm run dev
+```
 
-   No dependency installation is necessary to preview the included built website. Open http://127.0.0.1:5500/ in your browser.
-   Open http://127.0.0.1:5500/atlas/ for a direct atlas-only preview, without signing in.
-   Press **Ctrl+C** in the terminal to stop the server.
+Open http://127.0.0.1:5500/ for the portal, http://127.0.0.1:5500/game.html for the game, or http://127.0.0.1:5500/atlas/ for the atlas. The dev command rebuilds React/TypeScript and extracted styles as you edit. Refresh the browser to see changes. Press Ctrl+C to stop.
 
-4. To edit the React source and rebuild the portal, run the following in the project folder:
+To preview the committed browser bundles without installing dependencies, run `node dev-server.cjs`.
 
-   ```powershell
-   npm install
-   npm run build
-   npm test
-   ```
+## Source map
 
-   The build writes the deployment-ready `portal.js`. Rebuild after changing React source. Refresh the local preview to see changes. The dev server listens on your own machine only.
+| Location | Purpose |
+| --- | --- |
+| `source/portal.tsx` | Account forms, workspace and admin React UI |
+| `source/types.ts` | Portal state and data interfaces |
+| `source/portal-core.js` | Existing account, recovery, approval and cloud-save controller |
+| `source/game/components/` | Rulebook, dice, characters, shop, wallet, contracts and other game views |
+| `source/game/catalogue.js` | Original rulebook and equipment catalogue |
+| `source/game/runtime.js` | Existing game rules, character logic and dynamic renderers |
+| `source/game/game.css` | Extracted game styles |
+| `source/atlas/components/` | Atlas layout, controls, chart host and dossier host |
+| `source/atlas/catalogue.js` | Galaxy catalogue and original sealed sector data |
+| `source/atlas/runtime.js` | Existing interactive SVG/canvas map renderer |
+| `source/atlas/dock.js` | Dossier docking and drag behavior |
+| `source/shared/` | React/controller mount bridge and accessible view animations |
+| `assets/images/` | 378 extracted, content-addressed image assets |
+| `portal.css`, `atlas/atlas.css` | Portal and atlas themes |
+| `config.js` | Existing public backend configuration |
 
-### Where to edit
+React owns each page's initial component layout. The game and atlas controllers initialize after React commits that layout and continue to own their dynamically generated descendants. Those controllers remain JavaScript, with the existing rules, saves, iframe integration and map algorithms retained. They have not all been rewritten as state-driven React components or fully typed TypeScript. Avoid rerendering controller-owned sections with React until their event/state logic is migrated together.
 
-| File or folder | Purpose |
-|---|---|
-| `source/portal.jsx` | React sign-in, registration, user and admin UI |
-| `source/portal-core.js` | Supabase connection, account approval, recovery, save and mission logic |
-| `portal.css` | Account, portal and Admin styling |
-| `atlas/index.html` | Atlas layout, search, controls and dossier structure |
-| `atlas/atlas.css` | Atlas visual theme and responsive layout |
-| `atlas/atlas.js` | Map display and interaction |
-| `atlas/data.js` | Original galaxy catalogue, images and sealed sectors; avoid manual edits to large embedded asset data |
-| `atlas/dock.js` | Dossier position and drag-to-dock |
-| `game.html` | Existing game rules, character sheets, shop, compendium and contracts |
-| `config.js` | Supabase URL and public publishable key only |
+Short view transitions use the Web Animations API and CSS, with reduced-motion support. React is bundled locally and shared between the three entry points. Embedded images are separate files so browsers can cache and reuse them. No rendering-speed benchmark has been performed.
 
-The React source is included alongside the prebuilt browser files. No framework migration of the game rulebook was undertaken. Do not place secret keys, passwords or SMTP credentials in the public repository.
+## Verify
 
-## Publish to your existing GitHub Pages site
+```powershell
+npm run build
+npm test
+npx playwright install chromium
+npm run test:browser
+```
 
-Repository: https://github.com/obergonjanchristopher-collab/astari-gemini
+The build runs strict TypeScript checks for the TypeScript source, then bundles all three pages using esbuild. Existing JavaScript controllers are retained under `allowJs` with JavaScript type checking disabled. Controller tests cover map behavior and mocked account/recovery flows. Browser tests cover portal views, game navigation, dice, character persistence, atlas search/orbits/zoom/docking, and mobile use with reduced motion. Browser tests do not authenticate against or modify the live campaign backend.
 
-Preferred Git workflow in VS Code:
+Run `npm run format` to format the React and TypeScript source.
 
-1. Open the VS Code Source Control view, select **Clone Repository**, and use:
-   `https://github.com/obergonjanchristopher-collab/astari-gemini.git`
-2. Open the cloned folder. Copy the **contents** of this extracted project into it. Do not replace the clone's existing `.git` folder. Do not copy `node_modules`.
-3. Review changes in Source Control. Commit with a message such as `v0.35.9: Account terminology and atlas redesign`. Push / Sync Changes to main.
-4. GitHub Pages will rebuild the existing site. Check the GitHub Actions tab and then refresh:
-   https://obergonjanchristopher-collab.github.io/astari-gemini/
+## Deploy to GitHub Pages
 
-Alternatively, upload the contents of this folder (not the ZIP itself) to the existing repository root using the GitHub web Upload files screen. **At minimum upload these together**:
+Run `npm ci`, `npm run build`, and the verification commands above. Publish these together at the existing repository root:
 
-- `index.html`
-- `portal.js`
-- `game.html`
-- the complete `atlas/` folder (all five files)
+- `index.html`, `game.html`, `portal.js`, `game.js`, `portal.css`, `config.js`, `logo.svg`, and `.nojekyll`
+- `atlas/index.html`, `atlas/app.js`, and `atlas/atlas.css`
+- The complete `assets/` directory, including shared JavaScript chunks, styles and images
 
-The other files are already present in the live v0.35.8 repository. The source files and development tools are optional for GitHub Pages, but useful for Visual Studio Code. Existing `.nojekyll` should remain in the root.
+All browser paths are relative, including shared chunks, so the existing GitHub Pages repository subpath remains supported. Existing `/game.html` and `/atlas/` links remain valid. Build output is committed alongside source for the existing static hosting workflow. `npm run preview` serves the built site locally.
 
-## Supabase
-
-No database changes are needed. Do not rerun the SQL reference file on your existing project.
-The website still uses your existing Supabase project and public key. The account role label is now **User** for regular accounts and **Admin** for administrators, but the underlying role and data-access rules are unchanged.
-
-For local sign-up or password recovery testing, add the local address and its recovery callback to the Supabase allowed Redirect URLs only if needed. Keep the production Site URL and existing production redirect URLs. The regular local sign-in can connect to your live project, so use caution when saving or editing real campaign data.
-The previous branded recovery email template remains in `supabase/recovery-email.html`.
-
-## Verification
-
-`npm test` runs mocked controller and map tests without touching the live database. The tests validate public systems, chart fit, zoom, map symbol switching, search, orbital display, filters, galaxies, catalogue, location messages, role labels, approval and reset behavior. The local browser executable was missing during preparation, so final visual browser testing and live deployment verification are not yet complete.
+No database or authentication changes are part of this migration. Keep existing backend configuration and redirect settings. Recovery email templates remain HTML because email clients do not run React or JavaScript. Keep secret keys, passwords and SMTP credentials out of this public repository.

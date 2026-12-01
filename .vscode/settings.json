@@ -2,5 +2,5 @@
   "editor.tabSize": 2,
   "editor.formatOnSave": false,
   "files.exclude": {"node_modules": true},
-  "search.exclude": {"atlas/data.js": true,"react*.min.js": true}
+  "search.exclude": {"source/atlas/catalogue.js": true,"source/game/catalogue.js": true,"assets/": true,"portal.js": true,"game.js": true,"atlas/app.js": true}
 }

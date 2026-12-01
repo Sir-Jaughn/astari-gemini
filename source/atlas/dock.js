@@ -1,0 +1,4 @@
+export function initializeDock(){
+(()=>{const grid=document.querySelector('.workspace'),bar=grid.querySelector('.aside .topline'),btn=document.querySelector('#dock-register');function dock(left){grid.classList.toggle('register-left',left);btn.textContent=left?'Dock right':'Dock left';try{localStorage.setItem('ag.atlas.dock',left?'left':'right')}catch{}}let left=false;try{left=localStorage.getItem('ag.atlas.dock')==='left'}catch{}dock(left);btn.onclick=()=>dock(!grid.classList.contains('register-left'));bar.draggable=true;bar.ondragstart=e=>{e.dataTransfer.setData('text/astari-register','dock')};grid.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('text/astari-register'))e.preventDefault()});grid.addEventListener('drop',e=>{if(e.dataTransfer.getData('text/astari-register')!=='dock')return;e.preventDefault();const box=grid.getBoundingClientRect();dock(e.clientX<box.left+box.width/2)})})();
+
+}
