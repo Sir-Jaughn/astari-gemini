@@ -56,7 +56,7 @@ export function createGalaxyEnvironment() {
             (random() + random() - 1) * (0.28 + r * 0.26);
         positions[i * 3] = Math.cos(angle) * r;
         positions[i * 3 + 1] =
-          (random() + random() + random() - 1.5) * (0.028 + 0.045 * r);
+          (random() + random() + random() - 1.5) * (0.10 + 0.16 * r) + Math.sin(angle * 2) * r * 0.055;
         positions[i * 3 + 2] = Math.sin(angle) * r * 0.76;
       } else {
         const a = random() * Math.PI * 2,
@@ -202,11 +202,11 @@ export function createGalaxyEnvironment() {
       cloud(
         mist,
         Math.cos(a) * r,
-        -0.07,
+        Math.sin(a * 2) * 0.10,
         Math.sin(a) * r * 0.76,
         0.34,
-        i % 3 === 0 ? "#b36a94" : i % 3 === 1 ? "#467eaa" : "#526db1",
-        0.25 + i * 0.018,
+        i % 3 === 0 ? "#f05bc4" : i % 3 === 1 ? "#24bfe0" : "#8361f0",
+        0.38 + i * 0.025,
         i,
       );
     }

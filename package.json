@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "format": "prettier --write \"source/**/*.tsx\" \"source/**/*.ts\"",
     "test:browser": "playwright test",
-    "test": "node tests/atlas.test.cjs && node tests/antari.test.mjs && node tests/portal.test.cjs"
+    "test": "node tests/space-scenery.test.cjs && node tests/atlas.test.cjs && node tests/antari.test.mjs && node tests/portal.test.cjs"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",

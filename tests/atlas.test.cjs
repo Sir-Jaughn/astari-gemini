@@ -47,4 +47,15 @@ assert.ok(messages.some(message=>message.locations?.some(location=>location.syst
 ctx.updated=run('updatedAntari');
 assert.equal(run('completeAntariSector(updated).systems.filter(system=>system.sun==="Atos").length'),1);
 assert.equal(run('completeAntariSector(updated).lanes.length'),2+fixture.lanes.length);
+// The 3D renderer receives the catalogue type and orbital objects, rather than guessing from climate prose.
+run("choose(number('Tarn')); depthMode=true; depthView={setVisible(){},setScene(snapshot){globalThis.spaceSnapshot=snapshot}}; syncSpaceView();");
+assert.equal(run('spaceSnapshot.local.planets.find(p=>p.name==="Willowmere").kind'),'rock');
+assert.equal(run('spaceSnapshot.local.belt'),'Tarn debris belt');
+assert.equal(run('spaceSnapshot.local.planets.every(p=>Array.isArray(p.moons))'),true);
+run("voidRecord=null; showVoid();");
+assert.equal(get('space-view').hidden,true,'sealed Void stays out of 3D');
+run("voidRecord={name:'Test Void',entity:'Singularity',lore:'Fixture',plate:'test.png',phenomena:[['Test','Test']]}; showVoid();");
+assert.equal(run('spaceSnapshot.void'),true);
+assert.equal(run('spaceSnapshot.systems.length'),0,'Void never renders campaign systems');
+assert.equal(run('spaceSnapshot.galactic'),false);
 console.log('PASS — original 80 public systems, all native chart bounds, zoom/fit, visual mode switching, search, orbital view, faction filtering, alternate galaxy, deep sky, contract location publication.');

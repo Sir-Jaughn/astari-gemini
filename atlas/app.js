@@ -580,11 +580,11 @@ function initializeAtlas() {
   let detailedSymbols = false;
   let depthView = null, depthMode = false, depthLoading = false;
   function syncSpaceView() {
-    const active = depthMode && page !== "void";
+    const active = depthMode && (page !== "void" || !!voidRecord);
     $("space-view").hidden = !active;
     $("space-hud").hidden = !active;
     $("space-tools").hidden = !active;
-    $("depth-view").hidden = page === "void";
+    $("depth-view").hidden = page === "void" && !voidRecord;
     $("atlas-back-button").setAttribute("aria-label", page === "system" && orbitOpen || page === "void" ? "Back to sector" : "Back to rulebook");
     $("depth-view").setAttribute("aria-pressed", String(depthMode));
     $("depth-view").textContent = depthMode ? "2D chart" : "3D view";
@@ -600,14 +600,15 @@ function initializeAtlas() {
     if (!active) return;
     const local = page === "system" && orbitOpen, s = systems[selected];
     depthView.setScene({
-      galactic: !hiddenDeck && galaxy === 0,
+      void: page === "void" && !!voidRecord,
+      galactic: page !== "void" && !hiddenDeck && galaxy === 0,
       nebulae: hiddenDeck || galaxy ? [] : skySites.filter((s2) => /nebula|nursery|remnant/i.test(s2[1])).map((s2) => ({ name: s2[0], x: s2[2], y: s2[3], color: s2[4] })),
-      systems: sector().map((v) => ({ id: v.id, x: v.x, y: v.y, color: factions[v.f].color, starColor: star(v).color, capital: !!v.cap, selected: page === "system" && v === s, dim: !matches(v) })),
+      systems: (page === "void" ? [] : sector()).map((v) => ({ id: v.id, x: v.x, y: v.y, color: factions[v.f].color, starColor: star(v).color, capital: !!v.cap, selected: page === "system" && v === s, dim: !matches(v) })),
       lanes,
-      local: local ? { id: s.id, star: star(s).name, color: star(s).color, stars: s.stars?.map(([name, , color]) => ({ name, color })), planets: s.worlds.map((p, i) => ({ name: p[0], climate: p[1], selected: i === planet, ring: !!p[8]?.ring })) } : null,
+      local: local ? { id: s.id, star: star(s).name, color: star(s).color, belt: s.belt || null, port: s.port?.[0] || null, stars: s.stars?.map(([name, , color]) => ({ name, color })), planets: s.worlds.map((p, i) => ({ name: p[0], climate: p[1], kind: p[5], selected: i === planet, ring: !!p[8]?.ring, moons: p[8]?.moons || [] })) } : null,
       motion: playOrbits && atlasShown && !document.hidden
     });
-    $("space-caption").textContent = local ? "Select a planet \xB7 Drag to orbit \xB7 Scroll to zoom" : "Select a star \xB7 Drag to orbit \xB7 Scroll to zoom";
+    $("space-caption").textContent = page === "void" ? "The Void \xB7 Animated singularity \xB7 Drag to orbit" : local ? "Select a planet \xB7 Drag to orbit \xB7 Scroll to zoom" : "Select a star \xB7 Drag to orbit \xB7 Scroll to zoom";
     stopOrbit();
   }
   function depthFallback(error) {
@@ -643,7 +644,7 @@ function initializeAtlas() {
     $("space-loading").hidden = false;
     try {
       if (!depthView) {
-        const { createSpaceView } = await import("../assets/chunks/space-view-7LSUOQB5.js");
+        const { createSpaceView } = await import("../assets/chunks/space-view-ZX3DSOUX.js");
         depthView = createSpaceView($("space-view"), { onSystem: (id) => choose(number(id)), onPlanet: (i) => action("planet", i), onError: depthFallback });
       }
       depthMode = true;
@@ -797,7 +798,11 @@ function initializeAtlas() {
     return '<g transform="translate(487 304)">' + diagram(s, false) + (s.port ? '<g transform="translate(240 -180)">' + portIcon(0, 0) + '<text text-anchor="middle" y="32">' + esc(s.port[0]) + "</text></g>" : "") + "</g>";
   }
   function voidChart() {
-    return '<image href="' + voidRecord.plate + '" width="1000" height="620" preserveAspectRatio="xMidYMid slice"/>';
+    const shards = Array.from({ length: 9 }, (_, i) => {
+      const a = i * 2.399, r = 175 + i % 3 * 38, x = 500 + Math.cos(a) * r * 1.6, y = 310 + Math.sin(a) * r;
+      return '<g transform="translate(' + x + " " + y + ") rotate(" + i * 41 + ')"><path d="M-24 -13L-8 -28L12 -24L3 -4L-18 7Z" fill="#725a78" stroke="#d3a0bb"/><path d="M11 -8L32 -15L38 10L18 24L7 13Z" fill="#403d63" stroke="#8fa6d4"/><path d="M-5 12L9 26L-11 36L-23 21Z" fill="#80586a"/><circle cx="8" cy="2" r="4" fill="#ffc2a0"/></g>';
+    }).join("");
+    return '<image href="' + voidRecord.plate + '" width="1000" height="620" opacity=".4" preserveAspectRatio="xMidYMid slice"/>' + shards + '<g transform="translate(500 310)"><g class="void-accretion"><ellipse rx="144" ry="53" fill="none" stroke="#9e67ff" stroke-width="26" opacity=".28"/><ellipse rx="134" ry="42" fill="none" stroke="#ffae6a" stroke-width="9"/><ellipse rx="119" ry="34" fill="none" stroke="#fff0bf" stroke-width="3" stroke-dasharray="90 18 35 9"/></g><circle r="60" fill="#010107" stroke="#d8c4ff" stroke-width="3"/><path d="M-145 0Q0 100 145 0" fill="none" stroke="#ffc88c" stroke-width="8"/><text text-anchor="middle" y="104" fill="#d6bbf8">CENTRAL SINGULARITY</text></g>';
   }
   skySites.push(...[["Vesper Arc", "Emission nebula", -445, -220, "#e8a2ca", "A rose-colored shell curves around an open cavity. Pilots following the Marrow Quay approach use the break in its blue rim to check their heading.", "../assets/images/de9375015e4f905702dd.jpg"], ["The Lantern Pillars", "Stellar nursery", 1190, -490, "#edc687", "Three columns of cold dust turn gold along their eastern edges. Young stars shine through the narrow gap between the two tallest columns.", "../assets/images/71d4c30288b3d3768f4c.jpg"], ["Cinder Spire", "Dark nebula", 925, 930, "#ccabc6", "A hooked column cuts across a field of violet light. From the southern lanes its amber edge appears first, hours before the silhouette clears the dust.", "../assets/images/2ac32f61face2d4b5642.jpg"]]);
   function skyPanel() {
@@ -1407,7 +1412,7 @@ function initializeAtlas() {
   function refreshMotion() {
     stopOrbit();
     if (depthMode) {
-      depthView?.setVisible(atlasShown && page !== "void");
+      depthView?.setVisible(atlasShown && (page !== "void" || !!voidRecord));
       depthView?.setMotion(atlasShown && !document.hidden);
       $("orbit-motion").textContent = "Orbits live";
     } else if (page === "system" && orbitOpen) startOrbit();

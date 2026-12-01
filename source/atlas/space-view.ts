@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { asteroidBelt, fracturedWorld, stellarHeight, voidScenery } from "./space-scenery";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { createAtlasRenderer } from "./renderer";
 import {
@@ -19,17 +20,22 @@ export interface SpaceSystem {
 export interface SpacePlanet {
   name: string;
   climate: string;
+  kind: string;
+  moons?: string[];
   selected: boolean;
   ring?: boolean;
 }
 export interface SpaceSnapshot {
   nebulae: NebulaRecord[];
   galactic: boolean;
+  void?: boolean;
   systems: SpaceSystem[];
   lanes: [string, string, boolean][];
   local: {
     id: string;
     star: string;
+    belt?: string | null;
+    port?: string | null;
     color: string;
     stars?: { name: string; color: string }[];
     planets: SpacePlanet[];
@@ -93,7 +99,7 @@ export function createSpaceView(host: HTMLElement, hooks: Hooks) {
   const pointer = new THREE.Vector2();
   const projected = new THREE.Vector3();
   type Label = {
-    element: HTMLButtonElement;
+    element: HTMLElement;
     object: THREE.Object3D;
     priority: number;
   };
@@ -109,6 +115,8 @@ export function createSpaceView(host: HTMLElement, hooks: Hooks) {
     motion = false,
     local = false,
     frame: number | null = null;
+  let animateScenery: ((elapsed: number) => void) | null = null;
+  let sceneryTime = 0;
   let lastTime = 0,
     radius = 800,
     sceneKey = "",
@@ -154,10 +162,12 @@ export function createSpaceView(host: HTMLElement, hooks: Hooks) {
       (value, char) => value + char.charCodeAt(0) * 0.127,
       0,
     );
-    const dry = /arid|desert|volcanic|ash/i.test(planet.climate),
-      ice = /ice|cold|frost/i.test(planet.climate);
-    const water = dry ? [110, 68, 48] : ice ? [53, 95, 123] : [26, 66, 99];
-    const land = dry ? [187, 139, 90] : ice ? [182, 204, 209] : [104, 138, 101];
+    const kind = planet.kind || planet.climate;
+    const dry = /rock|quarry|desert|arid|magma|fractured/i.test(kind),
+      ice = /ice|cold|frost/i.test(kind), gas = /gas/i.test(kind),
+      machine = /factory|industrial|machine/i.test(kind), magma = /magma|volcanic/i.test(kind);
+    const water = magma ? [44, 22, 30] : machine ? [40, 53, 69] : gas ? [143, 94, 70] : dry ? [75, 48, 37] : ice ? [75, 141, 174] : [17, 65, 119];
+    const land = magma ? [255, 111, 29] : machine ? [140, 159, 170] : gas ? [233, 191, 143] : dry ? [172, 126, 88] : ice ? [208, 237, 245] : [62, 137, 84];
     for (let y = 0; y < 128; y++)
       for (let x = 0; x < 256; x++) {
         const lon = (x / 256) * Math.PI * 2,
@@ -166,15 +176,17 @@ export function createSpaceView(host: HTMLElement, hooks: Hooks) {
           Math.sin(lon * 3 + salt + Math.cos(lat * 4)) * Math.cos(lat * 3) +
           0.42 * Math.sin(lon * 9 + Math.sin(lat * 7) + salt) +
           0.17 * Math.cos(lon * 19 + lat * 13);
-        const coast = noise > 0.25 ? land : water;
-        const polar = Math.max(0, (Math.abs(lat) - 1.19) * 3.2);
+        const field = gas ? Math.sin(lat * 32 + Math.sin(lon * 4 + salt) * 0.8) : machine ? Math.sin(lon * 42) * Math.cos(lat * 32) : noise;
+        const threshold = /ocean/i.test(kind) ? 1.2 : magma ? 0.95 : 0.25;
+        const coast = field > threshold ? land : water;
+        const polar = dry || gas || machine ? 0 : Math.max(0, (Math.abs(lat) - 1.19) * 3.2);
         const cloud =
           Math.max(
             0,
             Math.sin(lon * 12 + Math.sin(lat * 8) * 3 + salt) *
               Math.cos(lat * 11) -
               0.67,
-          ) * 0.5;
+          ) * (dry || gas || machine ? 0 : 0.5);
         const light = Math.max(polar, cloud),
           shade = 0.9 + 0.1 * Math.sin(lon * 23 + lat * 29);
         const offset = (y * 256 + x) * 4;
@@ -197,19 +209,20 @@ export function createSpaceView(host: HTMLElement, hooks: Hooks) {
   function label(
     object: THREE.Object3D,
     name: string,
-    onClick: () => void,
+    onClick: (() => void) | null,
     priority = 0,
     selected = false,
   ) {
-    const button = document.createElement("button");
+    const button = document.createElement(onClick ? "button" : "span");
     button.className = "space-label" + (selected ? " is-selected" : "");
     button.textContent = name;
-    button.type = "button";
+    if (button instanceof HTMLButtonElement) button.type = "button";
     button.setAttribute(
       "aria-label",
-      (local ? "Select " : "Open ") + name + (local ? "" : " orbital chart"),
+      onClick ? (local ? "Select " : "Open ") + name + (local ? "" : " orbital chart") : name,
     );
     button.onclick = onClick;
+    if (!onClick) button.style.pointerEvents = "none";
     button.addEventListener("pointerdown", (event) => event.stopPropagation());
     labelsHost.append(button);
     labels.push({ element: button, object, priority });
@@ -249,8 +262,10 @@ export function createSpaceView(host: HTMLElement, hooks: Hooks) {
     labels = [];
     targets = [];
     orbiters = [];
+    animateScenery = null;
     content.traverse((object) => {
       const mesh = object as THREE.Mesh;
+      if (object instanceof THREE.InstancedMesh) object.dispose();
       if (
         mesh.geometry &&
         !(object instanceof THREE.Sprite) &&
@@ -279,6 +294,7 @@ export function createSpaceView(host: HTMLElement, hooks: Hooks) {
     if (!visible || document.hidden) return;
     const dt = lastTime ? Math.min((time - lastTime) / 1000, 0.08) : 0;
     lastTime = time;
+    if (animateScenery && !reducedMotion.matches) { sceneryTime += dt; animateScenery(sceneryTime); }
     if (motion && local)
       for (const body of orbiters) {
         body.angle += dt * body.speed;
@@ -325,7 +341,7 @@ export function createSpaceView(host: HTMLElement, hooks: Hooks) {
       item.element.style.transform = `translate(${x}px,${y}px) translateX(-50%)`;
       if (!behind && !overlap) occupied.push({ x, y, w });
     }
-    if ((motion && local) || flight) schedule();
+    if ((motion && local) || (animateScenery && !reducedMotion.matches) || flight) schedule();
   }
   function resize() {
     const width = Math.max(1, host.clientWidth),
@@ -362,7 +378,7 @@ export function createSpaceView(host: HTMLElement, hooks: Hooks) {
   }
   function setScene(snapshot: SpaceSnapshot) {
     motion = snapshot.motion;
-    const key = snapshot.local
+    const key = snapshot.void ? "void" : snapshot.local
       ? "system:" + snapshot.local.id
       : "sector:" + snapshot.systems.map((system) => system.id).join("|");
     const changed = key !== sceneKey;
@@ -379,7 +395,11 @@ export function createSpaceView(host: HTMLElement, hooks: Hooks) {
     clear();
     let midX = 0,
       midY = 0;
-    if (snapshot.local) {
+    if (snapshot.void) {
+      radius = 850;
+      animateScenery = voidScenery(content);
+      animateScenery(sceneryTime);
+    } else if (snapshot.local) {
       const system = snapshot.local;
       const primaries = system.stars?.length
         ? system.stars
@@ -408,11 +428,6 @@ export function createSpaceView(host: HTMLElement, hooks: Hooks) {
           planet.selected ? "#8ee9e6" : "#3d617c",
           planet.selected ? 0.65 : 0.3,
         );
-        const color = /arid|desert|volcanic|ash/i.test(planet.climate)
-          ? "#c18b67"
-          : /ice|cold|frost/i.test(planet.climate)
-            ? "#c4e7ef"
-            : "#6c9fa5";
         const mesh = new THREE.Mesh(
           sphere,
           new THREE.MeshStandardMaterial({
@@ -421,7 +436,8 @@ export function createSpaceView(host: HTMLElement, hooks: Hooks) {
             metalness: 0.04,
           }),
         );
-        mesh.scale.setScalar(14 + (index % 3) * 3);
+        if (planet.kind === "fractured") fracturedWorld(mesh.material, mesh);
+        mesh.scale.setScalar(planet.kind === "gas" ? 26 : 14 + (index % 3) * 3);
         const priorOrbit = orbitalState.get(index);
         const angle = priorOrbit?.angle ?? 0.65 + index * 2.4;
         mesh.rotation.y = priorOrbit?.rotation ?? 0;
@@ -431,6 +447,8 @@ export function createSpaceView(host: HTMLElement, hooks: Hooks) {
           Math.sin(angle) * distance,
         );
         mesh.userData.planet = index;
+        mesh.userData.kind = planet.kind;
+        mesh.name = planet.name;
         content.add(mesh);
         targets.push(mesh);
         orbiters.push({
@@ -445,7 +463,7 @@ export function createSpaceView(host: HTMLElement, hooks: Hooks) {
             color: "#80bfea",
             side: THREE.BackSide,
             transparent: true,
-            opacity: 0.12,
+            opacity: /rock|desert|magma|fractured|factory|industrial/.test(planet.kind) ? 0 : 0.12,
             depthWrite: false,
           }),
         );
@@ -464,6 +482,13 @@ export function createSpaceView(host: HTMLElement, hooks: Hooks) {
           ring.rotation.x = -Math.PI * 0.43;
           mesh.add(ring);
         }
+        (planet.moons || []).forEach((name, moonIndex) => {
+          const moon = new THREE.Mesh(sphere, new THREE.MeshStandardMaterial({ color: "#a9b4c7", roughness: 1 }));
+          moon.scale.setScalar(0.17);
+          moon.position.set(1.5 + moonIndex * 0.55, 0.45, -0.3);
+          moon.name = name;
+          mesh.add(moon);
+        });
         label(
           mesh,
           planet.name,
@@ -473,6 +498,20 @@ export function createSpaceView(host: HTMLElement, hooks: Hooks) {
         );
       });
       radius = 220 + Math.max(0, system.planets.length - 1) * 115;
+      if (system.belt) {
+        const belt = asteroidBelt(system.planets.length > 2 ? 327 : radius + 40);
+        content.add(belt);
+        const anchor = new THREE.Object3D();
+        anchor.position.set(0, 18, system.planets.length > 2 ? 327 : radius + 40);
+        content.add(anchor);
+        label(anchor, system.belt, null, 0);
+      }
+      if (system.port) {
+        const station = new THREE.Mesh(new THREE.TorusGeometry(9, 2, 8, 24), new THREE.MeshStandardMaterial({color: "#b9deeb", metalness: 0.65, roughness: 0.3}));
+        station.position.set(100, 45, -75);
+        content.add(station);
+        label(station, system.port, null, 1);
+      }
     } else {
       const systems = snapshot.systems;
       midX = systems.length
@@ -487,7 +526,7 @@ export function createSpaceView(host: HTMLElement, hooks: Hooks) {
         : 0;
       const positions = new Map<string, THREE.Vector3>();
       for (const system of systems) {
-        const position = new THREE.Vector3(system.x - midX, 0, system.y - midY);
+        const position = new THREE.Vector3(system.x - midX, stellarHeight(system.id), system.y - midY);
         positions.set(system.id, position);
         const mesh = star(
           position,
@@ -568,6 +607,7 @@ export function createSpaceView(host: HTMLElement, hooks: Hooks) {
     } else schedule();
   };
   document.addEventListener("visibilitychange", visibility);
+  reducedMotion.addEventListener("change", schedule);
   renderer.domElement.addEventListener("pointerdown", (event) => {
     flight = null;
     start = { x: event.clientX, y: event.clientY };
@@ -586,7 +626,9 @@ export function createSpaceView(host: HTMLElement, hooks: Hooks) {
       (-(event.clientY - box.top) / box.height) * 2 + 1,
     );
     raycaster.setFromCamera(pointer, camera);
-    const hit = raycaster.intersectObjects(targets)[0]?.object;
+    let hit: THREE.Object3D | null | undefined = raycaster.intersectObjects(targets)[0]?.object;
+    while (hit && hit.userData.system === undefined && hit.userData.planet === undefined)
+      hit = hit.parent;
     if (hit?.userData.system) hooks.onSystem(hit.userData.system);
     else if (hit?.userData.planet !== undefined)
       hooks.onPlanet(hit.userData.planet);
@@ -625,6 +667,7 @@ export function createSpaceView(host: HTMLElement, hooks: Hooks) {
       environment.dispose();
       renderer.dispose();
       document.removeEventListener("visibilitychange", visibility);
+      reducedMotion.removeEventListener("change", schedule);
       document.removeEventListener("astari-atlas-panels", panelsChanged);
       host.replaceChildren();
     },
