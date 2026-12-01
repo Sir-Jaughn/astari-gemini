@@ -41,9 +41,9 @@
           System icons
         </button>
       </div>
-      <button type="button" id="orbit-motion" className="layer" hidden>
-        Pause orbits
-      </button>
+      <span id="orbit-motion" className="orbit-status" role="status" hidden>
+        Orbits live
+      </span>
       <button id="backchart" className="layer" hidden>
         Back to sector
       </button>

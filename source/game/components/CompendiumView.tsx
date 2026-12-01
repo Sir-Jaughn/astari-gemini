@@ -8,7 +8,13 @@ export default function CompendiumView() {
     >
       {"\n      "}
       <div className={"tool-heading"}>
-        <h1 id={"compendium-title"}>{"Compendium library"}</h1>
+        <div>
+          <p className="eyebrow">REFERENCE ARCHIVE</p>
+          <h1 id="compendium-title">Compendium</h1>
+          <p className="page-description">
+            Equipment, adversaries, and rules. One searchable archive.
+          </p>
+        </div>
       </div>
       {"\n      "}
       <div className={"ag-library"}>

@@ -1,10 +1,10 @@
 import {
   mountControllerPage
-} from "../assets/chunks/chunk-UAZHIPGF.js";
+} from "../assets/chunks/chunk-WGBAGKGJ.js";
 import {
   require_jsx_runtime,
   transitionView
-} from "../assets/chunks/chunk-RY356K2X.js";
+} from "../assets/chunks/chunk-5XQINEFU.js";
 import {
   __toESM
 } from "../assets/chunks/chunk-NWFXF4UX.js";
@@ -84,11 +84,6 @@ function AtlasWorkspace() {
           /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "space-kicker", children: "SPATIAL ATLAS" }),
           /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { id: "space-caption", children: "Drag to orbit \xB7 Scroll to zoom \xB7 Right-drag to pan" }),
           /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("small", { children: "Schematic positions \xB7 Not to scale" })
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { id: "space-tools", className: "space-tools", hidden: true, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { type: "button", id: "space-minus", "aria-label": "Zoom out in 3D", children: "\u2212" }),
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { type: "button", id: "space-plus", "aria-label": "Zoom in in 3D", children: "+" }),
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { type: "button", id: "space-fit", children: "Reset camera" })
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
           "p",
@@ -259,7 +254,7 @@ function AtlasControls() {
         }
       )
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { type: "button", id: "orbit-motion", className: "layer", hidden: true, children: "Pause orbits" }),
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { id: "orbit-motion", className: "orbit-status", role: "status", hidden: true, children: "Orbits live" }),
     /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { id: "backchart", className: "layer", hidden: true, children: "Back to sector" }),
     /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "zoom-controls", children: [
       /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { id: "minus", "aria-label": "Zoom out", children: "\u2212" }),
@@ -317,24 +312,50 @@ function Main() {
       "button",
       {
         type: "button",
-        id: "nav-toggle",
-        className: "atlas-launcher nav-launcher",
-        "aria-controls": "atlas-nav",
-        "aria-expanded": "true",
-        children: "\u2726 Navigation"
+        id: "atlas-back-button",
+        className: "atlas-back-button",
+        "aria-label": "Back to rulebook",
+        children: "\u2190 Back"
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
-      "button",
-      {
-        type: "button",
-        id: "dossier-toggle",
-        className: "atlas-launcher dossier-launcher",
-        "aria-controls": "atlas-dossier",
-        "aria-expanded": "true",
-        children: "System dossier"
-      }
-    )
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "atlas-commandbar", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+        "button",
+        {
+          type: "button",
+          id: "nav-toggle",
+          className: "atlas-launcher nav-launcher",
+          "aria-controls": "atlas-nav",
+          "aria-expanded": "true",
+          children: "\u2726 Navigation"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(
+        "div",
+        {
+          id: "space-tools",
+          className: "space-tools",
+          hidden: true,
+          "aria-label": "3D camera controls",
+          children: [
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { type: "button", id: "space-minus", "aria-label": "Zoom out in 3D", children: "\u2212" }),
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { type: "button", id: "space-plus", "aria-label": "Zoom in in 3D", children: "+" }),
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { type: "button", id: "space-fit", children: "Reset camera" })
+          ]
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+        "button",
+        {
+          type: "button",
+          id: "dossier-toggle",
+          className: "atlas-launcher dossier-launcher",
+          "aria-controls": "atlas-dossier",
+          "aria-expanded": "true",
+          children: "System dossier"
+        }
+      )
+    ] })
   ] });
 }
 
@@ -565,6 +586,7 @@ function initializeAtlas() {
     $("space-hud").hidden = !active;
     $("space-tools").hidden = !active;
     $("depth-view").hidden = page === "void";
+    $("atlas-back-button").setAttribute("aria-label", page === "system" && orbitOpen || page === "void" ? "Back to sector" : "Back to rulebook");
     $("depth-view").setAttribute("aria-pressed", String(depthMode));
     $("depth-view").textContent = depthMode ? "2D chart" : "3D view";
     $("atlas-help").textContent = active ? "Select a star or planet to explore. Drag to orbit \xB7 Right-drag to pan \xB7 Scroll to zoom \xB7 Reset camera restores the view." : "Select a system to explore its worlds. Drag to pan \xB7 Scroll or use + / \u2212 to zoom \xB7 Fit resets the chart.";
@@ -579,6 +601,8 @@ function initializeAtlas() {
     if (!active) return;
     const local = page === "system" && orbitOpen, s = systems[selected];
     depthView.setScene({
+      galactic: !hiddenDeck && galaxy === 0,
+      nebulae: hiddenDeck || galaxy ? [] : skySites.filter((s2) => /nebula|nursery|remnant/i.test(s2[1])).map((s2) => ({ name: s2[0], x: s2[2], y: s2[3], color: s2[4] })),
       systems: sector().map((v) => ({ id: v.id, x: v.x, y: v.y, color: factions[v.f].color, starColor: star(v).color, capital: !!v.cap, selected: page === "system" && v === s, dim: !matches(v) })),
       lanes,
       local: local ? { id: s.id, star: star(s).name, color: star(s).color, stars: s.stars?.map(([name, , color]) => ({ name, color })), planets: s.worlds.map((p, i) => ({ name: p[0], climate: p[1], selected: i === planet, ring: !!p[8]?.ring })) } : null,
@@ -612,7 +636,7 @@ function initializeAtlas() {
     $("space-loading").hidden = false;
     try {
       if (!depthView) {
-        const { createSpaceView } = await import("../assets/chunks/space-view-7G7V5PXO.js");
+        const { createSpaceView } = await import("../assets/chunks/space-view-XIY7ZMEK.js");
         depthView = createSpaceView($("space-view"), { onSystem: (id) => choose(number(id)), onPlanet: (i) => action("planet", i), onError: depthFallback });
       }
       depthMode = true;
@@ -1333,8 +1357,8 @@ function initializeAtlas() {
     return h;
   }
   $("galaxy-select").onchange = (e) => transitionView(() => openOuter("galaxy", Number(e.target.value)));
-  const mediaMotion = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
-  let playOrbits = !mediaMotion?.matches, frameRequest = null, orbitAge = 0, priorFrame = 0, lastSystem = "", atlasShown = true;
+  const playOrbits = true;
+  let frameRequest = null, orbitAge = 0, priorFrame = 0, lastSystem = "", atlasShown = true;
   function stopOrbit() {
     if (frameRequest !== null) globalThis.cancelAnimationFrame?.(frameRequest);
     frameRequest = null;
@@ -1346,8 +1370,7 @@ function initializeAtlas() {
       lastSystem = s.id;
       orbitAge = 0;
     }
-    $("orbit-motion").textContent = playOrbits ? "Pause orbits" : "Play orbits";
-    $("orbit-motion").setAttribute("aria-pressed", String(playOrbits));
+    $("orbit-motion").textContent = "Orbits live";
     const nodes = Array.from(field.querySelectorAll?.(".orb-body") || []), sun = field.querySelector?.(".spinning-primary");
     const paths = nodes.map((node, j) => ({ node, r: orbitRadius(nodes.length, j, false), spin: node.querySelector(".spinning-world"), label: node.querySelector("text") }));
     const draw = (time) => {
@@ -1378,19 +1401,10 @@ function initializeAtlas() {
     stopOrbit();
     if (depthMode) {
       depthView?.setVisible(atlasShown && page !== "void");
-      depthView?.setMotion(playOrbits && atlasShown && !document.hidden);
-      $("orbit-motion").textContent = playOrbits ? "Pause orbits" : "Play orbits";
-      $("orbit-motion").setAttribute("aria-pressed", String(playOrbits));
+      depthView?.setMotion(atlasShown && !document.hidden);
+      $("orbit-motion").textContent = "Orbits live";
     } else if (page === "system" && orbitOpen) startOrbit();
   }
-  $("orbit-motion").onclick = () => {
-    playOrbits = !playOrbits;
-    refreshMotion();
-  };
-  mediaMotion?.addEventListener?.("change", (event) => {
-    playOrbits = !event.matches;
-    refreshMotion();
-  });
   document.addEventListener("visibilitychange", refreshMotion);
   globalThis.addEventListener?.("message", (e) => {
     if (e.source !== globalThis.parent || !["atlas-visible", "atlas-hidden"].includes(e.data)) return;
@@ -1514,6 +1528,10 @@ function initializeAtlas() {
   $("exit-atlas").onclick = () => {
     if (parent === window) location.href = "../game.html#rulebook";
     else parent.postMessage("astari-atlas-close", location.origin);
+  };
+  $("atlas-back-button").onclick = () => {
+    if (page === "system" && orbitOpen || page === "void") $("backchart").click();
+    else $("exit-atlas").click();
   };
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !e.target.matches("input")) parent.postMessage("astari-atlas-close", "*");

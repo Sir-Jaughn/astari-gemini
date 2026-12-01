@@ -1,5 +1,6 @@
 import catalogue from './catalogue.js';
 import {transitionView} from '../shared/transitions';
+import {emptyStateHtml} from './empty-state';
 // Preserved game engine. Initialize once after the React layout commits.
 export function initializeGame(){
 window.AstariGemini = catalogue;
@@ -181,7 +182,7 @@ globalThis.downloadGeminiSheet = async function(title, subtitle, sections, pictu
     y=header+(personnel?78:38);
   }
   function finish(){
-    ctx.fillStyle=personnel?'#b0c1c7':'#526877';ctx.font='18px sans-serif';ctx.fillText('Astari Gemini v0.35.6',left,height-49);
+    ctx.fillStyle=personnel?'#b0c1c7':'#526877';ctx.font='18px sans-serif';ctx.fillText('Astari Gemini v0.36.0',left,height-49);
     ctx.fillText(String(pages.length+1),right-24,height-49);
     pages.push(Uint8Array.from(atob(canvas.toDataURL('image/jpeg',.9).split(',')[1]),v=>v.charCodeAt(0)));
   }
@@ -1052,13 +1053,14 @@ const game = GeminiGame;
         if (details) details.open = true;
       } else link.removeAttribute('aria-current');
     }
-    document.title = (pages.get(chapter)?.title || ({dice:'Dice roller',characters:'Character sheets',compendium:'Compendium',shop:'Shop',bank:'Wallet & Bank',mission:'GM Mission',atlas:'Galaxy Atlas',shipyard:'Shipyard',contracts:'Contract network'})[view] || 'Rulebook') + ' | Astari Gemini d100 v0.35.6';
+    document.title = (pages.get(chapter)?.title || ({dice:'Dice roller',characters:'Character sheets',compendium:'Compendium',shop:'Shop',bank:'Wallet & Bank',mission:'GM Mission',atlas:'Galaxy Atlas',shipyard:'Shipyard',contracts:'Contract network'})[view] || 'Rulebook') + ' | Astari Gemini d100 v0.36.0';
     document.body.classList.toggle('atlas-only',view==='atlas');chartFrame.contentWindow?.postMessage(view==='atlas'?'atlas-visible':'atlas-hidden','*');
     if(view==='shop')renderShop();if(view==='bank')showBank();if (view==='mission') renderMission();
     if (view==='dice') {updateDice();}
     if (view === 'characters' && changed) renderProfiles();
     if (view === 'compendium' && changed) renderCompendium();
     renderPlayerHud();
+    if(changed)window.dispatchEvent(new Event('astari-route-change'));
     if(changed&&window.parent!==window)window.parent.postMessage({kind:'astari-view-change',view},location.origin);
     if (scroll && changed) window.scrollTo(0,0);
   }
@@ -1612,7 +1614,7 @@ function renderSheet() {
     const container = byId('sheet-content');
     const c = chosen();byId('sheet-pdf').disabled=!c;
     if (!c) {
-      container.innerHTML = '<h2>No character selected</h2><p class="muted">Choose New Operator, New AI, or New Overseer above, or load a ready-to-play profile from the starter mission.</p>';
+      container.innerHTML = emptyStateHtml('characters');
       return;
     }
     const klass = classes.get(c.classId);
@@ -1631,7 +1633,7 @@ function renderSheet() {
       escape(name) + ' roll">Set roll</button></td></tr>').join('');
     container.innerHTML =
       '<div class="sheet-header"><img class="ag-hero-art" alt="">'+identityFrame(c)+'<div class="identity-copy"><p class="eyebrow">' + (overseer(c)?'OVERSEER · '+(ai?'AI core':'Operator')+' · '+(game.deployment(c)==='field'?'In the field':'At station'):(ai?'AI core':'Operator')) +
-      '</p>'+(AstariField.active(c.activeStim)?'<p class="ag-field-status">'+escape(c.activeStim)+' · '+escape(AstariField.effectText(AstariField.byName.get(c.activeStim)))+'</p>':'')+'<h2 id="active-name">' + escape(displayName(c)) + '</h2><p>'+escape(klass.name)+' · '+escape(c.path)+' · Level '+c.rank+'</p></div><div class="sheet-head-actions">'+
+      '</p>'+(AstariField.active(c.activeStim)?'<p class="ag-field-status">'+escape(c.activeStim)+' · '+escape(AstariField.effectText(AstariField.byName.get(c.activeStim)))+'</p>':'')+'<h2 id="active-name" class="visually-hidden">' + escape(displayName(c)) + '</h2><label class="identity-name"><span class="visually-hidden">Character name</span><input id="profile-name" data-text="name" maxlength="90" value="'+escape(c.name)+'"></label><p>'+escape(klass.name)+' · '+escape(c.path)+' · Level '+c.rank+'</p></div><div class="sheet-head-actions">'+
       '<button type="button" class="button small" id="sheet-back">← Back to characters</button><button type="button" class="button small" id="edit-stats">Edit Stats</button><a class="button small" href="#ranks">Resource rules</a><a class="button small" href="#' +
       (klass.guide||klass.id) + '">View class rules</a></div></div><nav class="sheet-jumps" aria-label="Jump to character sheet section">'+
       (overseer(c)?['Actions','Skills','Resources','Inventory','Notes','Weapons']:ai?['Resources','Actions','Skills','Inventory','Notes','Weapons']:['Resources','Weapons','Inventory','Skills','Actions','Notes']).concat(['Configure','Advancement']).map(label=>'<button type="button" data-sheet-jump="'+label+'">'+(label==='Actions'&&ai?'Programs':label==='Weapons'&&ai?'Armaments':label)+'</button>').join('')+'</nav><div class="dossier-grid">' +
@@ -1643,7 +1645,7 @@ function renderSheet() {
       Object.entries(max).map(([key,value]) => track(c,key,value)).join('') +
       '</div>' + (ai ? '<p class="hint">Trace tracks exposure in the current hostile zone. Write additional zones under Links.</p>' : '') +
       ' </section></div><h3 tabindex="-1" data-sheet-stop="Configure">Configure character</h3><div class="input-grid">' +
-      input('Name','name',c.name,'id="profile-name" maxlength="90"') +
+
       '<label>Level<select id="profile-rank">' + options(Array.from({length:game.progression.maxLevel},(_,i) => [i+1,i+1]),c.rank) + '</select></label>' +
       identity(c)+'<label>Class<select id="profile-class">' + classOptions + '</select></label><label>' +
       (ai ? 'Specialization' : 'Subclass') + '<select id="profile-path">' +
@@ -2218,7 +2220,7 @@ function clockLabel(origin,now=Date.now()){
   function showBank(){
    bankDay=clockDay(bankOrigin);
    const c=chosen()||saved[0];
-   if(!c){bankRoot.innerHTML='<p>Create a character to open an account.</p><a class="button" href="#characters">Character sheets</a>';return}
+   if(!c){bankRoot.innerHTML=emptyStateHtml('bank');return}
    const b=banking.settle(c.bank,bankDay,c.id);
    if(JSON.stringify(b)!==JSON.stringify(c.bank)){try{financeCommit(c,{bank:b})}catch(e){bankStatus.textContent=e.message}}
    if(bankHolder!==c.id){bankHolder=c.id;ledgerPage=0;bagPage=0}
@@ -2876,7 +2878,7 @@ function readShip(raw){
  return {name:String(raw.name||'Unnamed ship').trim().slice(0,90)||'Unnamed ship',type:'ship',system:{design:{hull:h[0],art:art==='icons/svg/mystery-man.svg'?'':art,integrity:Math.max(0,Math.min(hullMax(h,order),Math.round(Number(d.integrity??hullMax(h,order)))||0)),...combatState(d.combat,installed),fittings:installed,storage:storage.map(f=>({module:f.module,tier:f.tier,condition:f.condition,quality:normalizeFitGrade(f.module,f.quality),section:String(f.section||"")})),...order}}};
 }
 function actorFile(ship){const s=readShip(ship),art=s.system.design.art;
- return {...s,...(art&&!art.startsWith('data:')?{img:art,prototypeToken:{texture:{src:art}}}:{}),_stats:{systemId:'astari-gemini-d100',systemVersion:'0.35.6',coreVersion:'14.370'}};}
+ return {...s,...(art&&!art.startsWith('data:')?{img:art,prototypeToken:{texture:{src:art}}}:{}),_stats:{systemId:'astari-gemini-d100',systemVersion:'0.36.0',coreVersion:'14.370'}};}
 function shipEditor(root,api){
  const E=escapeShip;let selectedModule=0,selectedGrade="Regular",catalogOpen=false,category="",showArt=Boolean(api.get()?.system?.design?.art);let pending=null,busy=false,notice='',activeBay=api.initialBay||'';const editable=api.editable!==false;
  const button=(k,t,more='')=>'<button type="button" data-ship="'+k+'" '+more+'>'+t+'</button>';
@@ -2894,10 +2896,10 @@ function shipEditor(root,api){
  combatBoard(d,editable,button)+
  '<section class="sd-mods"><h3>'+E(activeBay)+' fittings</h3><p>'+E(bayPurpose[activeBay])+'</p>'+(editable?'<div class="fit-controls"><label>Component<select data-field="module">'+groupedModules(selectedModule,opt)+'</select></label><div class="sd-spec">'+moduleInfo(catalog[selectedModule],selectedGrade,[h[3]+d.extra-used[0],h[4]+d.extra-used[1]])+'</div>'+'<label>Fitting grade<select data-field="grade">'+permitted(catalog[selectedModule][0]).map(q=>opt(q,selectedGrade)).join('')+'</select></label>'+button('fit','Install in '+E(activeBay))+'</div>':'')+(fitted.length?fitted.map(entry).join(''):'<p>No modules fitted in this section.</p>')+'</section>'+marketView(catalogOpen,category,selectedGrade,button,opt)+reserveView(d,h,editable,button)+orderView(d,h,editable,button)+'<footer role="status">'+E(notice)+'</footer></div>';
  }
- function exportData(){const a=document.createElement('a');const url=URL.createObjectURL(new Blob([JSON.stringify(actorFile(ship),null,2)],{type:'application/json'}));a.href=url;a.download=(ship.name.replace(/[^a-z0-9_-]/gi,'-')||'ship')+'-SHIP-v0.35.6.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+ function exportData(){const a=document.createElement('a');const url=URL.createObjectURL(new Blob([JSON.stringify(actorFile(ship),null,2)],{type:'application/json'}));a.href=url;a.download=(ship.name.replace(/[^a-z0-9_-]/gi,'-')||'ship')+'-SHIP-v0.36.0.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
  async function printShip(){const d=ship.system.design,h=hulls.find(row=>row[0]===d.hull);
  const win=window.open('','_blank');if(!win)throw Error('Allow the print window to save the ship as PDF.');
- win.document.write('<!doctype html><meta charset="utf-8"><title>'+E(ship.name)+' — Ship Design</title><style>body{font:12pt Segoe UI,Arial;margin:8%}h1,h2{font-family:Georgia}img{width:90%;height:200px;object-fit:contain}section{break-inside:avoid}small{letter-spacing:.1em}li{margin:.4em}</style><small>ASTARI GEMINI / SHIP DESIGN · v0.35.6</small><h1>'+E(ship.name)+'</h1><p>'+E(h[0])+' · '+E(groups[h[1]])+' · Hull '+d.integrity+' / '+hullMax(h,d)+' · '+(d.custom?'Custom':'Standard')+' · '+(h[3]+d.extra)+' blocks · Quote '+quote(d,h).total+' Cr · Paid '+d.paid+' Cr</p><img src="'+E(d.art||deckImage(h))+'">'+bayNames[h[1]].map(b=>'<section><h2>'+E(b)+'</h2>'+ (d.fittings.filter(m=>m.section===b).map(m=>'<li>'+E(m.module)+' · '+E(m.quality)+' · Tier '+m.tier+' · '+m.condition+'% condition</li>').join('')||'Unfitted')+'</section>').join(''));win.document.close();await Promise.allSettled([...win.document.images].map(img=>img.decode()));win.focus();win.print()}
+ win.document.write('<!doctype html><meta charset="utf-8"><title>'+E(ship.name)+' — Ship Design</title><style>body{font:12pt Segoe UI,Arial;margin:8%}h1,h2{font-family:Georgia}img{width:90%;height:200px;object-fit:contain}section{break-inside:avoid}small{letter-spacing:.1em}li{margin:.4em}</style><small>ASTARI GEMINI / SHIP DESIGN · v0.36.0</small><h1>'+E(ship.name)+'</h1><p>'+E(h[0])+' · '+E(groups[h[1]])+' · Hull '+d.integrity+' / '+hullMax(h,d)+' · '+(d.custom?'Custom':'Standard')+' · '+(h[3]+d.extra)+' blocks · Quote '+quote(d,h).total+' Cr · Paid '+d.paid+' Cr</p><img src="'+E(d.art||deckImage(h))+'">'+bayNames[h[1]].map(b=>'<section><h2>'+E(b)+'</h2>'+ (d.fittings.filter(m=>m.section===b).map(m=>'<li>'+E(m.module)+' · '+E(m.quality)+' · Tier '+m.tier+' · '+m.condition+'% condition</li>').join('')||'Unfitted')+'</section>').join(''));win.document.close();await Promise.allSettled([...win.document.images].map(img=>img.decode()));win.focus();win.print()}
  function file(accept){return new Promise(resolve=>{const input=document.createElement('input');input.type='file';input.accept=accept;input.onchange=()=>resolve(input.files[0]);input.oncancel=()=>resolve(null);input.click()})}
  async function run(k,el){if(busy){if(el.dataset.field){pending=[k,el]}return}busy=true;const prev=ship;try{notice='';if(k==='layer'){showArt=!showArt;draw();return}if(k==='close'){api.close();return}if(k==='downloadPdf'){
  const d=ship.system.design,h=hulls.find(v=>v[0]===d.hull);

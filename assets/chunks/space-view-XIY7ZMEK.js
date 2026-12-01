@@ -30078,6 +30078,223 @@ function interceptControlUp(event) {
   }
 }
 
+// source/atlas/galaxy-environment.ts
+function createGalaxyEnvironment() {
+  const root = new Group(), disk = new Group(), nebulae = new Group();
+  root.name = "Galaxy starfield and nebulae";
+  disk.name = "Spiral stellar disc";
+  nebulae.name = "Charted nebulae";
+  root.add(disk, nebulae);
+  let seed = 37281;
+  const random = () => {
+    seed = Math.imul(seed, 1664525) + 1013904223 >>> 0;
+    return seed / 4294967296;
+  };
+  const textures = [];
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 64;
+  const ctx = canvas.getContext("2d"), gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gradient.addColorStop(0, "#fff");
+  gradient.addColorStop(0.15, "#ffffffee");
+  gradient.addColorStop(0.4, "#ffffff50");
+  gradient.addColorStop(1, "#ffffff00");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 64, 64);
+  const starTexture = new CanvasTexture(canvas);
+  textures.push(starTexture);
+  function pointCloud(count, size, opacity, galactic) {
+    const positions = new Float32Array(count * 3), colors = new Float32Array(count * 3);
+    const blue = new Color("#7daee9"), white = new Color("#d6eeff"), warm = new Color("#efc6a0");
+    for (let i = 0; i < count; i++) {
+      const r = galactic ? Math.pow(random(), 0.66) : 7e3 + random() * 4e3;
+      if (galactic) {
+        const arm = i % 4, angle = arm * Math.PI / 2 + r * 4.2 + (random() + random() - 1) * (0.28 + r * 0.26);
+        positions[i * 3] = Math.cos(angle) * r;
+        positions[i * 3 + 1] = (random() + random() + random() - 1.5) * (0.028 + 0.045 * r);
+        positions[i * 3 + 2] = Math.sin(angle) * r * 0.76;
+      } else {
+        const a = random() * Math.PI * 2, z = random() * 2 - 1;
+        positions[i * 3] = Math.sqrt(1 - z * z) * Math.cos(a) * r;
+        positions[i * 3 + 1] = z * r;
+        positions[i * 3 + 2] = Math.sqrt(1 - z * z) * Math.sin(a) * r;
+      }
+      const tint = galactic && r < 0.32 ? warm : random() < 0.62 ? blue : white;
+      const brightness = 0.55 + random() * 0.45;
+      colors[i * 3] = tint.r * brightness;
+      colors[i * 3 + 1] = tint.g * brightness;
+      colors[i * 3 + 2] = tint.b * brightness;
+    }
+    const geometry = new BufferGeometry();
+    geometry.setAttribute("position", new BufferAttribute(positions, 3));
+    geometry.setAttribute("color", new BufferAttribute(colors, 3));
+    const material = new PointsMaterial({
+      size,
+      map: starTexture,
+      sizeAttenuation: false,
+      vertexColors: true,
+      transparent: true,
+      opacity,
+      depthWrite: false,
+      blending: AdditiveBlending
+    });
+    const points = new Points(geometry, material);
+    points.name = galactic ? "Galactic stars" : "Distant stars";
+    return points;
+  }
+  root.add(
+    pointCloud(9e3, 1.7, 0.8, false),
+    pointCloud(500, 3.8, 0.85, false)
+  );
+  disk.add(
+    pointCloud(22e3, 1.5, 0.58, true),
+    pointCloud(6e3, 2.4, 0.6, true),
+    pointCloud(300, 4.2, 0.8, true)
+  );
+  const hash = (x, y, salt) => {
+    let n = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ salt;
+    n = Math.imul(n ^ n >>> 13, 1274126177);
+    return ((n ^ n >>> 16) >>> 0) / 4294967295;
+  };
+  function noise(x, y, salt) {
+    const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+    return MathUtils.lerp(
+      MathUtils.lerp(hash(ix, iy, salt), hash(ix + 1, iy, salt), u),
+      MathUtils.lerp(
+        hash(ix, iy + 1, salt),
+        hash(ix + 1, iy + 1, salt),
+        u
+      ),
+      v
+    );
+  }
+  function cloudTexture(salt) {
+    const cloud2 = document.createElement("canvas");
+    cloud2.width = cloud2.height = 256;
+    const context = cloud2.getContext("2d"), pixels = context.createImageData(256, 256);
+    for (let y = 0; y < 256; y++)
+      for (let x = 0; x < 256; x++) {
+        const u = (x - 128) / 128, v = (y - 128) / 128;
+        const warp = noise(x / 45, y / 45, salt) * 1.1, radial = Math.max(0, 1 - u * u - v * v);
+        let field = 0, weight = 0.58;
+        for (let octave = 0; octave < 5; octave++) {
+          const frequency = Math.pow(2, octave) / 64;
+          field += noise(
+            x * frequency + warp * 3,
+            y * frequency + warp * 2,
+            salt + octave * 17
+          ) * weight;
+          weight *= 0.48;
+        }
+        const filament = Math.pow(
+          Math.max(0, 1 - Math.abs(field - 0.5) * 3.4),
+          2
+        );
+        const alpha = Math.pow(radial, 1.7) * (Math.max(0, field - 0.24) * 0.6 + filament * 0.34);
+        const index = (y * 256 + x) * 4;
+        const tone = 165 + filament * 90;
+        pixels.data[index] = tone;
+        pixels.data[index + 1] = tone;
+        pixels.data[index + 2] = 255;
+        pixels.data[index + 3] = Math.min(255, alpha * 255);
+      }
+    context.putImageData(pixels, 0, 0);
+    const texture = new CanvasTexture(cloud2);
+    texture.colorSpace = SRGBColorSpace;
+    textures.push(texture);
+    return texture;
+  }
+  const cloudTextures = [cloudTexture(8191), cloudTexture(32771)];
+  function cloud(parent, x, y, z, size, color, opacity, index) {
+    const sprite = new Sprite(
+      new SpriteMaterial({
+        map: cloudTextures[index % 2],
+        color,
+        opacity,
+        transparent: true,
+        depthWrite: false,
+        blending: AdditiveBlending
+      })
+    );
+    sprite.position.set(x, y, z);
+    sprite.scale.set(size, size * 0.76, 1);
+    parent.add(sprite);
+    return sprite;
+  }
+  cloud(root, -2600, -800, -6e3, 5200, "#3f669c", 0.18, 0);
+  cloud(root, 2200, 500, -6500, 4300, "#795c9f", 0.14, 1);
+  cloud(root, 4300, -1e3, 1500, 3500, "#448a91", 0.1, 0);
+  const mist = new Group();
+  disk.add(mist);
+  for (let arm = 0; arm < 4; arm++)
+    for (let i = 0; i < 7; i++) {
+      const r = 0.19 + i * 0.115, a = arm * Math.PI / 2 + r * 4.2;
+      cloud(
+        mist,
+        Math.cos(a) * r,
+        -0.07,
+        Math.sin(a) * r * 0.76,
+        0.34,
+        i % 3 === 0 ? "#b36a94" : i % 3 === 1 ? "#467eaa" : "#526db1",
+        0.25 + i * 0.018,
+        i
+      );
+    }
+  cloud(mist, 0, -0.09, 0, 0.44, "#f0c59c", 0.7, 0);
+  let previous = "";
+  function clearNebulae() {
+    for (const child of nebulae.children)
+      child.material.dispose();
+    nebulae.clear();
+  }
+  return {
+    root,
+    configure(key, records, midX, midY, extent, local, galactic) {
+      disk.visible = !local && galactic;
+      disk.scale.setScalar(Math.max(850, extent * 1.18));
+      if (previous === key) return;
+      previous = key;
+      clearNebulae();
+      if (local) return;
+      for (const [index, record] of records.entries()) {
+        const size = 350 + index % 3 * 90;
+        cloud(
+          nebulae,
+          record.x - midX,
+          -55,
+          record.y - midY,
+          size,
+          record.color,
+          0.75,
+          index
+        ).name = record.name;
+        cloud(
+          nebulae,
+          record.x - midX + size * 0.13,
+          -90,
+          record.y - midY - size * 0.12,
+          size * 0.85,
+          index % 2 ? "#9277b8" : "#75a8bc",
+          0.4,
+          index + 1
+        );
+      }
+    },
+    dispose() {
+      root.traverse((object) => {
+        const mesh = object;
+        if (mesh.geometry && !(object instanceof Sprite))
+          mesh.geometry.dispose();
+        if (mesh.material) {
+          for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material])
+            material.dispose();
+        }
+      });
+      for (const texture of textures) texture.dispose();
+      root.clear();
+    }
+  };
+}
+
 // source/atlas/space-view.ts
 function createSpaceView(host, hooks) {
   const renderer = new WebGLRenderer({ antialias: true, alpha: false });
@@ -30110,28 +30327,8 @@ function createSpaceView(host, hooks) {
   const fillLight = new DirectionalLight("#99caff", 1.4);
   fillLight.position.set(-200, 400, 300);
   scene.add(fillLight);
-  let seed = 813;
-  const random = () => {
-    seed = Math.imul(seed, 1664525) + 1013904223 >>> 0;
-    return seed / 4294967296;
-  };
-  const stars = new Float32Array(3600 * 3);
-  for (let i = 0; i < stars.length; i += 3) {
-    const a = random() * Math.PI * 2, z = random() * 2 - 1, r = 6e3 + random() * 3500;
-    stars[i] = Math.sqrt(1 - z * z) * Math.cos(a) * r;
-    stars[i + 1] = z * r;
-    stars[i + 2] = Math.sqrt(1 - z * z) * Math.sin(a) * r;
-  }
-  const starGeometry = new BufferGeometry();
-  starGeometry.setAttribute("position", new BufferAttribute(stars, 3));
-  const starMaterial = new PointsMaterial({
-    color: "#b6cce8",
-    size: 3,
-    sizeAttenuation: true,
-    transparent: true,
-    opacity: 0.75
-  });
-  scene.add(new Points(starGeometry, starMaterial));
+  const environment = createGalaxyEnvironment();
+  scene.add(environment.root);
   const glowCanvas = document.createElement("canvas");
   glowCanvas.width = glowCanvas.height = 128;
   const ctx = glowCanvas.getContext("2d");
@@ -30264,7 +30461,8 @@ function createSpaceView(host, hooks) {
     orbiters = [];
     content.traverse((object) => {
       const mesh = object;
-      if (mesh.geometry && mesh.geometry !== sphere) mesh.geometry.dispose();
+      if (mesh.geometry && !(object instanceof Sprite) && mesh.geometry !== sphere)
+        mesh.geometry.dispose();
       const materials = Array.isArray(mesh.material) ? mesh.material : mesh.material ? [mesh.material] : [];
       for (const material of materials) {
         if (!disposedMaterials.has(material)) {
@@ -30349,9 +30547,16 @@ function createSpaceView(host, hooks) {
     motion = snapshot.motion;
     const key = snapshot.local ? "system:" + snapshot.local.id : "sector:" + snapshot.systems.map((system) => system.id).join("|");
     const changed = key !== sceneKey;
+    const orbitalState = new Map(
+      !changed && local ? orbiters.map((body) => [
+        body.mesh.userData.planet,
+        { angle: body.angle, rotation: body.mesh.rotation.y }
+      ]) : []
+    );
     sceneKey = key;
     local = !!snapshot.local;
     clear();
+    let midX = 0, midY = 0;
     if (snapshot.local) {
       const system = snapshot.local;
       const primaries = system.stars?.length ? system.stars : [{ name: system.star, color: system.color }];
@@ -30388,7 +30593,9 @@ function createSpaceView(host, hooks) {
           })
         );
         mesh.scale.setScalar(14 + index % 3 * 3);
-        const angle = 0.65 + index * 2.4;
+        const priorOrbit = orbitalState.get(index);
+        const angle = priorOrbit?.angle ?? 0.65 + index * 2.4;
+        mesh.rotation.y = priorOrbit?.rotation ?? 0;
         mesh.position.set(
           Math.cos(angle) * distance,
           0,
@@ -30439,8 +30646,8 @@ function createSpaceView(host, hooks) {
       radius = 220 + Math.max(0, system.planets.length - 1) * 115;
     } else {
       const systems = snapshot.systems;
-      const midX = systems.length ? (Math.min(...systems.map((s) => s.x)) + Math.max(...systems.map((s) => s.x))) / 2 : 0;
-      const midY = systems.length ? (Math.min(...systems.map((s) => s.y)) + Math.max(...systems.map((s) => s.y))) / 2 : 0;
+      midX = systems.length ? (Math.min(...systems.map((s) => s.x)) + Math.max(...systems.map((s) => s.x))) / 2 : 0;
+      midY = systems.length ? (Math.min(...systems.map((s) => s.y)) + Math.max(...systems.map((s) => s.y))) / 2 : 0;
       const positions = /* @__PURE__ */ new Map();
       for (const system of systems) {
         const position = new Vector3(system.x - midX, 0, system.y - midY);
@@ -30484,6 +30691,15 @@ function createSpaceView(host, hooks) {
         ...[...positions.values()].map((position) => position.length() + 50)
       );
     }
+    environment.configure(
+      key,
+      snapshot.nebulae,
+      midX,
+      midY,
+      radius,
+      local,
+      snapshot.galactic
+    );
     if (changed || !fitted) fit();
     schedule();
   }
@@ -30559,8 +30775,7 @@ function createSpaceView(host, hooks) {
       clear();
       sphere.dispose();
       glowTexture.dispose();
-      starGeometry.dispose();
-      starMaterial.dispose();
+      environment.dispose();
       renderer.dispose();
       document.removeEventListener("visibilitychange", visibility);
       document.removeEventListener("astari-atlas-panels", panelsChanged);

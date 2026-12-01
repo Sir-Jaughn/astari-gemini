@@ -20,7 +20,7 @@ body{background:#060d15}header,.layout,footer{max-width:none}header{height:46px;
 
 @media(min-width:801px){.workspace.register-left{grid-template-columns:clamp(260px,23vw,380px) minmax(0,1fr)}.workspace.register-left>.aside{grid-column:1;grid-row:1}.workspace.register-left>section{grid-column:2;grid-row:1}.aside>.topline{cursor:grab}}@media(max-width:800px){#dock-register{display:none}}
 
-/* Atlas v0.35.9 — cartographer's console */
+/* Atlas v0.36.0 — cartographer's console */
 :root{--bg:#07101c;--panel:#0d1a28;--border:#223b52;--ink:#edf5ff;--muted:#9eb7ca;--gold:#f0c991;--cyan:#96e6e7}
 body{background:radial-gradient(ellipse at 55% 0%,#142d42 0%,#08121e 39%,#060b13 100%);color:var(--ink);font:14px/1.55 system-ui,"Segoe UI",sans-serif}
 .layout{padding:15px 18px 5px;max-width:none}

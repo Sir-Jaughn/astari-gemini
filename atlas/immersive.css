@@ -132,3 +132,33 @@ body.atlas-shell{height:100dvh;overflow:hidden;background:#040a12}
 .atlas-shell .access-section{margin-top:18px;padding-top:16px}
 .atlas-shell .zoom-controls:has(#zoom-level[hidden]){grid-template-columns:1fr 1fr 1.4fr}
 @media(min-width:801px){.atlas-shell #atlas-help{left:calc(var(--nav-width) + var(--atlas-edge) + 18px);right:calc(var(--dossier-width) + var(--atlas-edge) + 18px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+
+/* One shared command dock prevents camera and panel buttons from colliding. */
+.atlas-shell .atlas-commandbar{position:absolute;z-index:12;left:24px;right:24px;bottom:calc(24px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;pointer-events:none}
+.atlas-shell .atlas-commandbar .atlas-launcher{position:static;bottom:auto;left:auto;right:auto;margin:0;min-height:42px;pointer-events:auto;white-space:nowrap}
+.atlas-shell .atlas-commandbar .nav-launcher{grid-column:1;grid-row:1;justify-self:start}
+.atlas-shell .atlas-commandbar .dossier-launcher{grid-column:3;grid-row:1;justify-self:end}
+.atlas-shell .atlas-commandbar .space-tools{position:static;grid-column:2;grid-row:1;display:flex;align-items:center;justify-content:center;gap:7px;pointer-events:auto;padding:4px;border:1px solid #86adc434;border-radius:14px;background:#0a1b29bd;backdrop-filter:blur(16px)}
+.atlas-shell .atlas-commandbar .space-tools button{min-height:34px;border-radius:10px;white-space:nowrap;box-shadow:none}
+.atlas-shell .atlas-commandbar .space-tools #space-minus,.atlas-shell .atlas-commandbar .space-tools #space-plus{width:36px;padding:6px;font-size:16px}
+.atlas-shell .atlas-commandbar .space-tools #space-fit{padding:7px 14px}
+.atlas-shell .nav-open .atlas-commandbar .nav-launcher,.atlas-shell .dossier-open .atlas-commandbar .dossier-launcher{pointer-events:none}
+.atlas-shell .chart>.topline{bottom:104px}
+.atlas-shell .chart>.bottomline{bottom:80px}
+.atlas-shell .atlas-back-button{position:absolute;z-index:8;top:22px;left:calc(var(--left-safe) + 12px);display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:7px 12px;border:1px solid #9abbcc26;border-radius:10px;background:transparent!important;box-shadow:none!important;backdrop-filter:none;color:#bad2de;font:500 12px/1.4 system-ui}
+.atlas-shell .atlas-back-button:hover{border-color:#a1dbd27a;color:#d6f8ef}
+.atlas-shell .map-corner{top:76px}
+.atlas-shell .space-hud{top:78px}
+.atlas-shell .orbit-status{display:flex;align-items:center;justify-content:center;gap:8px;min-height:32px;border:1px solid #70cdbd2b;border-radius:10px;background:#1a3f3b33;color:#a2dacc;font:10px/1.4 Consolas,monospace;letter-spacing:.06em}
+.atlas-shell .orbit-status::before{content:"";width:5px;height:5px;border-radius:50%;background:#97e7c8;box-shadow:0 0 10px #97e7c877}
+@media(max-width:700px){
+ .atlas-shell .atlas-commandbar{left:14px;right:14px;bottom:calc(18px + env(safe-area-inset-bottom,0px));grid-template-columns:1fr 1fr;gap:10px}
+ .atlas-shell .atlas-commandbar .nav-launcher{grid-column:1;grid-row:2}
+ .atlas-shell .atlas-commandbar .dossier-launcher{grid-column:2;grid-row:2}
+ .atlas-shell .atlas-commandbar .space-tools{grid-column:1/-1;grid-row:1;justify-self:center}
+ .atlas-shell .atlas-back-button{top:16px;left:16px}
+ .atlas-shell .chart>.topline{top:auto;bottom:142px;left:18px}
+ .atlas-shell .chart>.bottomline{bottom:120px}
+ .atlas-shell .space-hud{top:74px;left:20px}
+ .atlas-shell #map,.atlas-shell #field{padding-top:80px;padding-bottom:172px}
+}

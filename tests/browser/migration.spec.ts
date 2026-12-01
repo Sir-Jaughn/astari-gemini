@@ -121,6 +121,9 @@ test("dice rolls and character saves survive reload", async ({ page }) => {
     location.hash = "characters";
   });
   await page.locator("#new-crew").click();
+  await page.locator("#profile-name").fill("Nova Test");
+  await page.locator("#profile-name").press("Tab");
+  await expect(page.locator("#profiles")).toContainText("Nova Test");
   await expect(
     page.locator('#profiles button[aria-pressed="true"]'),
   ).toBeVisible();
@@ -170,10 +173,7 @@ test("mobile game and atlas remain usable with reduced motion", async ({
   await expect(page.locator("#space-view canvas")).toBeVisible();
   await page.locator("#search").fill("Tynar");
   await page.getByRole("button", { name: /^Tynar System/ }).click();
-  await expect(page.locator("#orbit-motion")).toHaveAttribute(
-    "aria-pressed",
-    "false",
-  );
+  await expect(page.locator("#orbit-motion")).toHaveText("Orbits live");
   await page.locator("#dossier-close").click();
   await capture(page, { path: "test-results/atlas-mobile-3d.png" });
 });
@@ -258,7 +258,7 @@ test("Antari unlock adds Atos, Aratos and Aivanar to the atlas", async ({
   await expect(
     page.getByRole("button", { name: "Select Aivanar", exact: true }),
   ).toBeVisible();
-  await page.locator("#orbit-motion").click();
+  await expect(page.locator("#orbit-motion")).toHaveText("Orbits live");
   await capture(page, { path: "test-results/atos-3d.png" });
   await page.locator('#panel [data-act="planet"][data-v="1"]').click();
   await expect(page.locator("#panel")).toContainText("Antari military planet");

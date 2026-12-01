@@ -18,6 +18,7 @@ function copyStyles() {
   fs.writeFileSync('assets/game.css', fs.readFileSync('source/game/game.css','utf8').replaceAll('assets/images/', 'images/'));
   fs.copyFileSync('source/shared/motion.css','assets/motion.css');
   fs.copyFileSync('source/shared/theme.css','assets/theme.css');
+  fs.copyFileSync('source/shared/workspace.css','assets/workspace.css');
   fs.copyFileSync('source/atlas/immersive.css','atlas/immersive.css');
 }
 if (require.main === module) {

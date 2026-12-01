@@ -88,7 +88,7 @@ test("embedded atlas becomes full-screen and restores campaign controls on retur
   const atlas = game.frameLocator("#galaxy-chart");
   await expect(atlas.locator("html")).toHaveAttribute("data-app-ready", "true");
   await expect(page.locator(".portal-header")).toBeHidden();
-  await expect(page.locator(".workspace-bar")).toBeHidden();
+  await expect(page.locator(".workspace-tools")).toBeHidden();
   await expect(game.locator("#atlas-loading")).toBeHidden();
   expect(await page.locator("#game").boundingBox()).toEqual({
     x: 0,
@@ -111,5 +111,5 @@ test("embedded atlas becomes full-screen and restores campaign controls on retur
   await atlas.locator("#exit-atlas").click();
   await expect(game.locator("#rulebook-view")).toBeVisible();
   await expect(page.locator(".portal-header")).toBeVisible();
-  await expect(page.locator(".workspace-bar")).toBeVisible();
+  await expect(page.locator(".workspace-tools")).toBeVisible();
 });

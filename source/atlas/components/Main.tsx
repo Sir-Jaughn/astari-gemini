@@ -50,22 +50,48 @@ export default function Main() {
       </aside>
       <button
         type="button"
-        id="nav-toggle"
-        className="atlas-launcher nav-launcher"
-        aria-controls="atlas-nav"
-        aria-expanded="true"
+        id="atlas-back-button"
+        className="atlas-back-button"
+        aria-label="Back to rulebook"
       >
-        ✦ Navigation
+        ← Back
       </button>
-      <button
-        type="button"
-        id="dossier-toggle"
-        className="atlas-launcher dossier-launcher"
-        aria-controls="atlas-dossier"
-        aria-expanded="true"
-      >
-        System dossier
-      </button>
+      <div className="atlas-commandbar">
+        <button
+          type="button"
+          id="nav-toggle"
+          className="atlas-launcher nav-launcher"
+          aria-controls="atlas-nav"
+          aria-expanded="true"
+        >
+          ✦ Navigation
+        </button>
+        <div
+          id="space-tools"
+          className="space-tools"
+          hidden
+          aria-label="3D camera controls"
+        >
+          <button type="button" id="space-minus" aria-label="Zoom out in 3D">
+            −
+          </button>
+          <button type="button" id="space-plus" aria-label="Zoom in in 3D">
+            +
+          </button>
+          <button type="button" id="space-fit">
+            Reset camera
+          </button>
+        </div>
+        <button
+          type="button"
+          id="dossier-toggle"
+          className="atlas-launcher dossier-launcher"
+          aria-controls="atlas-dossier"
+          aria-expanded="true"
+        >
+          System dossier
+        </button>
+      </div>
     </main>
   );
 }

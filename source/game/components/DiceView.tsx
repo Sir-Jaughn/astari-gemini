@@ -12,6 +12,7 @@ export default function DiceView() {
         <div>
           <p className={"eyebrow"}>{"TABLE TOOLS"}</p>
           <h1 id={"dice-title"}>{"D100 dice roller"}</h1>
+          <p className="page-description">Set your test. Make your move. Know the outcome.</p>
         </div>
         {"\n        "}
         <a className={"text-link"} href={"#tests"}>

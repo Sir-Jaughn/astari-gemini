@@ -1,3 +1,4 @@
+import Icon from "./shared/Icon";
 import * as React from "react";
 import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
@@ -45,16 +46,86 @@ function Brand() {
     </a>
   );
 }
+function WorkspaceActions({ state }: { state: PortalState }) {
+  return (
+    <div className="workspace-menu-content">
+      <div>
+        <strong id="workspace-owner">
+          {state.workspace?.isOwn !== false
+            ? "Your character workspace"
+            : "Editing " + state.workspace.display + "’s character workspace"}
+        </strong>
+        <small id="workspace-info">
+          {state.workspace?.isOwn !== false
+            ? "Changes are saved to your account."
+            : "Admin edits are saved to this user’s account."}
+        </small>
+      </div>
+      <div className="workspace-actions">
+        <button
+          id="my-workspace"
+          hidden={state.workspace?.isOwn !== false}
+          onClick={() => run(controller.openOwn)}
+        >
+          My characters
+        </button>
+        <button
+          id="refresh-contracts"
+          onClick={() => run(controller.refreshContracts)}
+        >
+          Refresh contracts
+        </button>
+        <button id="export-draft" onClick={controller.exportDraft}>
+          Download save
+        </button>
+        <button
+          id="reload-save"
+          hidden={!state.reloadAvailable}
+          onClick={() => run(controller.reloadSave)}
+        >
+          Reload cloud save
+        </button>
+        <label className="upload-control">
+          Import offline save
+          <input
+            id="import-save"
+            type="file"
+            accept=".json,application/json"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (file) run(() => controller.importSave(file));
+            }}
+          />
+        </label>
+      </div>
+    </div>
+  );
+}
 function Header({ state }: { state: PortalState }) {
+  const name = state.userDisplay.split(" · ")[0] || "Account";
+  const initials = name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
   return (
     <header className="portal-header">
-      <Brand />
+      <div className="portal-identity" hidden={state.view === "workspace"}>
+        <Brand />
+      </div>
+      <div className="session-context" hidden={state.view !== "workspace"}>
+        <span className="session-orbit" aria-hidden="true" />
+        <strong>OSIRIS</strong>
+        <span className="context-divider" />
+        <span>Campaign workspace</span>
+      </div>
       <div
         className="user-actions"
         id="signed-controls"
         hidden={!state.session}
       >
-        <span id="current-user">{state.userDisplay}</span>
         <span
           id="sync-status"
           role="status"
@@ -62,19 +133,47 @@ function Header({ state }: { state: PortalState }) {
         >
           {state.syncStatus}
         </span>
-        <button id="sync-now" onClick={() => run(controller.flush)}>
-          Save now
-        </button>
         <button
-          id="open-admin"
-          hidden={!state.admin}
-          onClick={() => run(controller.openAdmin)}
+          id="sync-now"
+          className="quiet-action"
+          onClick={() => run(controller.flush)}
         >
-          Admin
+          <Icon name="save" size={15} />
+          <span>Save now</span>
         </button>
-        <button id="sign-out" onClick={() => run(controller.signOut)}>
-          Sign out
-        </button>
+        <details
+          className="header-menu workspace-tools"
+          hidden={state.view !== "workspace"}
+        >
+          <summary aria-label="Workspace tools">
+            <Icon name="settings" size={16} />
+            <span>Workspace</span>
+            <Icon name="chevron" size={13} />
+          </summary>
+          <WorkspaceActions state={state} />
+        </details>
+        <details className="header-menu account-menu">
+          <summary aria-label="Account menu">
+            <span className="account-avatar">{initials}</span>
+            <span className="account-label">{name}</span>
+            <Icon name="chevron" size={13} />
+          </summary>
+          <div className="account-menu-content">
+            <span id="current-user">{state.userDisplay}</span>
+            <button
+              id="open-admin"
+              hidden={!state.admin}
+              onClick={() => run(controller.openAdmin)}
+            >
+              <Icon name="settings" />
+              Admin
+            </button>
+            <button id="sign-out" onClick={() => run(controller.signOut)}>
+              <Icon name="logout" />
+              Sign out
+            </button>
+          </div>
+        </details>
       </div>
     </header>
   );
@@ -346,58 +445,6 @@ function Workspace({ state }: { state: PortalState }) {
       id="workspace"
       hidden={state.view !== "workspace"}
     >
-      <div className="workspace-bar">
-        <div>
-          <strong id="workspace-owner">
-            {state.workspace?.isOwn !== false
-              ? "Your character workspace"
-              : "Editing " + state.workspace.display + "’s character workspace"}
-          </strong>
-          <small id="workspace-info">
-            {state.workspace?.isOwn !== false
-              ? "Changes are saved to your account."
-              : "Admin edits are saved to this user’s account."}
-          </small>
-        </div>
-        <div className="workspace-actions">
-          <button
-            id="my-workspace"
-            hidden={state.workspace?.isOwn !== false}
-            onClick={() => run(controller.openOwn)}
-          >
-            My characters
-          </button>
-          <button
-            id="refresh-contracts"
-            onClick={() => run(controller.refreshContracts)}
-          >
-            Refresh contracts
-          </button>
-          <button id="export-draft" onClick={controller.exportDraft}>
-            Download save
-          </button>
-          <button
-            id="reload-save"
-            hidden={!state.reloadAvailable}
-            onClick={() => run(controller.reloadSave)}
-          >
-            Reload cloud save
-          </button>
-          <label className="upload-control">
-            Import offline save
-            <input
-              id="import-save"
-              type="file"
-              accept=".json,application/json"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                e.target.value = "";
-                if (file) run(() => controller.importSave(file));
-              }}
-            />
-          </label>
-        </div>
-      </div>
       {!state.frameReady && (
         <div className="workspace-loading" role="status">
           <span className="uplink-orbit" aria-hidden="true">
@@ -594,6 +641,29 @@ function App() {
   useEffect(() => {
     finishBoot();
     controller.init();
+    const closeMenus = (event: Event) => {
+      for (const menu of document.querySelectorAll<HTMLDetailsElement>(
+        ".header-menu[open]",
+      )) {
+        if (
+          event.type === "keydown" &&
+          (event as KeyboardEvent).key === "Escape"
+        ) {
+          menu.open = false;
+          menu.querySelector("summary")?.focus();
+        } else if (
+          event.type === "pointerdown" &&
+          !menu.contains(event.target as Node)
+        )
+          menu.open = false;
+      }
+    };
+    document.addEventListener("pointerdown", closeMenus);
+    document.addEventListener("keydown", closeMenus);
+    return () => {
+      document.removeEventListener("pointerdown", closeMenus);
+      document.removeEventListener("keydown", closeMenus);
+    };
   }, []);
   return (
     <>
