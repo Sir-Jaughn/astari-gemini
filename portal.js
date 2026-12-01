@@ -1,14 +1,20 @@
 import {
-  __toESM,
+  finishBoot,
   require_client,
   require_jsx_runtime,
   require_react,
+  require_react_dom,
+  transitionView,
   usePageMotion
-} from "./assets/chunks/chunk-2VKH2P3W.js";
+} from "./assets/chunks/chunk-RY356K2X.js";
+import {
+  __toESM
+} from "./assets/chunks/chunk-NWFXF4UX.js";
 
 // source/portal.tsx
 var React = __toESM(require_react(), 1);
 var import_client = __toESM(require_client(), 1);
+var import_react_dom = __toESM(require_react_dom(), 1);
 
 // source/portal-core.js
 function createPortalController(config = window.ASTARI_CONFIG) {
@@ -504,8 +510,26 @@ function createPortalController(config = window.ASTARI_CONFIG) {
 var import_jsx_runtime = __toESM(require_jsx_runtime(), 1);
 var controller = createPortalController();
 var { useEffect, useState, useSyncExternalStore } = React;
+function subscribeWithMotion(listener) {
+  let key = controller.getSnapshot().view + ":" + controller.getSnapshot().mode, queued = false;
+  return controller.subscribe(() => {
+    if (queued) return;
+    const state = controller.getSnapshot(), next = state.view + ":" + state.mode;
+    if (next === key) {
+      listener();
+      return;
+    }
+    queued = true;
+    transitionView(() => {
+      queued = false;
+      const latest = controller.getSnapshot();
+      key = latest.view + ":" + latest.mode;
+      (0, import_react_dom.flushSync)(listener);
+    });
+  });
+}
 var usePortal = () => useSyncExternalStore(
-  controller.subscribe,
+  subscribeWithMotion,
   controller.getSnapshot
 );
 var run = (action) => controller.run(action);
@@ -529,7 +553,15 @@ function Header({ state }) {
         hidden: !state.session,
         children: [
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { id: "current-user", children: state.userDisplay }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { id: "sync-status", role: "status", children: state.syncStatus }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+            "span",
+            {
+              id: "sync-status",
+              role: "status",
+              "aria-busy": /saving|loading|syncing/i.test(state.syncStatus),
+              children: state.syncStatus
+            }
+          ),
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { id: "sync-now", onClick: () => run(controller.flush), children: "Save now" }),
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
             "button",
@@ -594,7 +626,7 @@ function Access({ state }) {
     /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "auth-panel", children: [
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { id: "auth-heading", children: recovery ? "Choose a new password" : reset ? "Reset your password" : signup ? "Create account" : "Sign in" }),
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "auth-copy", children: recovery ? "Enter and confirm a new password of at least 8 characters." : reset ? "Enter your registered email. We will send a secure password reset link." : signup ? "Create an account to request access." : "Sign in with your registered account." }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", { id: "auth-form", onSubmit: submit, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", { id: "auth-form", onSubmit: submit, "aria-busy": state.authBusy, children: [
         signup && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { id: "name-label", children: [
           "Display name",
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
@@ -670,14 +702,17 @@ function Access({ state }) {
           )
         ] }),
         validation && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "notice", role: "alert", children: validation }),
-        (!recovery || state.recoveryReady) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+        (!recovery || state.recoveryReady) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
           "button",
           {
             className: "primary",
             id: "auth-submit",
             type: "submit",
             disabled: state.authBusy || !state.connected,
-            children: state.authBusy ? "Please wait..." : recovery ? "Update password" : reset ? "Send recovery email" : signup ? "Create account" : "Sign in"
+            children: [
+              state.authBusy && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "busy-spinner", "aria-hidden": "true" }),
+              state.authBusy ? "Please wait..." : recovery ? "Update password" : reset ? "Send recovery email" : signup ? "Create account" : "Sign in"
+            ]
           }
         )
       ] }),
@@ -748,10 +783,23 @@ function Waiting({ state }) {
   );
 }
 function Workspace({ state }) {
+  const [immersive, setImmersive] = useState(false);
+  useEffect(() => {
+    const listener = (event) => {
+      const frame = document.getElementById("game");
+      if (event.origin !== location.origin || event.source !== frame?.contentWindow || event.data?.kind !== "astari-view-change")
+        return;
+      const next = event.data.view === "atlas";
+      if (document.getElementById("workspace")?.classList.contains("is-atlas") !== next)
+        transitionView(() => (0, import_react_dom.flushSync)(() => setImmersive(next)));
+    };
+    window.addEventListener("message", listener);
+    return () => window.removeEventListener("message", listener);
+  }, []);
   return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
     "section",
     {
-      className: "workspace",
+      className: "workspace" + (immersive ? " is-atlas" : ""),
       id: "workspace",
       hidden: state.view !== "workspace",
       children: [
@@ -807,7 +855,9 @@ function Workspace({ state }) {
           ] })
         ] }),
         !state.frameReady && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "workspace-loading", role: "status", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "loading-ring" }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "uplink-orbit", "aria-hidden": "true", children: "\u2726" }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "uplink-track", "aria-hidden": "true" }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "CONNECTING TO YOUR CAMPAIGN" }),
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Loading character workspace\u2026" })
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
@@ -934,6 +984,19 @@ function AdminPanel({ state }) {
               ] })
             ] })
           ] }),
+          state.adminLoading && !state.members.length && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+            "div",
+            {
+              className: "skeleton-list",
+              role: "status",
+              "aria-label": "Loading accounts",
+              children: [
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {}),
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {}),
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {})
+              ]
+            }
+          ),
           /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { id: "admin-members", children: [
             visible.map((m) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
               MemberRow,
@@ -967,7 +1030,10 @@ function AdminPanel({ state }) {
 function App() {
   usePageMotion();
   const state = usePortal();
-  useEffect(() => controller.init(), []);
+  useEffect(() => {
+    finishBoot();
+    controller.init();
+  }, []);
   return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
     /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Header, { state }),
     /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", { children: [
@@ -998,4 +1064,5 @@ function App() {
     ] })
   ] });
 }
+document.body.classList.add("portal-shell");
 (0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(App, {}));

@@ -1,9 +1,12 @@
 import {
-  __toESM,
+  finishBoot,
   installPageMotion,
   require_client,
   require_react_dom
-} from "./chunk-2VKH2P3W.js";
+} from "./chunk-RY356K2X.js";
+import {
+  __toESM
+} from "./chunk-NWFXF4UX.js";
 
 // source/shared/mount.tsx
 var import_client = __toESM(require_client(), 1);
@@ -17,8 +20,9 @@ function mountControllerPage(layout, initialize) {
     initialize();
     installPageMotion();
     window.dispatchEvent(new Event("astari-ready"));
-    document.documentElement.dataset.appReady = "true";
+    finishBoot();
   } catch (error) {
+    document.getElementById("app-boot")?.remove();
     console.error("Astari Gemini failed to start", error);
     const alert = document.createElement("div");
     alert.setAttribute("role", "alert");

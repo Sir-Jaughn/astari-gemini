@@ -2,7 +2,7 @@
 
 ## 1. GitHub Pages
 
-Run `npm ci` and `npm run build`. Deploy the complete built site: `index.html`, `game.html`, `portal.js`, `game.js`, `portal.css`, `config.js`, `logo.svg`, `atlas/index.html`, `atlas/app.js`, `atlas/atlas.css`, and the entire `assets/` directory. Keep `.nojekyll`. The application now uses bundled React modules and shared chunks, so uploading only `portal.js` is insufficient. No database changes are required. See README.md for development and verification commands.
+Run `npm ci` and `npm run build`. Deploy the complete built site: `index.html`, `game.html`, `portal.js`, `game.js`, `portal.css`, `config.js`, `logo.svg`, `atlas/index.html`, `atlas/app.js`, `atlas/atlas.css`, `atlas/immersive.css`, and the entire `assets/` directory. Keep `.nojekyll`. The application now uses bundled React modules and shared chunks, so uploading only `portal.js` is insufficient. No database changes are required. See README.md for development and verification commands.
 
 Repository: https://github.com/obergonjanchristopher-collab/astari-gemini/upload/main
 

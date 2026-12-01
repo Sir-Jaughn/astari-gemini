@@ -1,0 +1,75 @@
+:root{--ui-accent:#9ce6df;--ui-gold:#e7ca96;--ui-edge:#769bb132;--ui-radius:18px;--ui-shadow:0 18px 55px #0003;--ui-ease:cubic-bezier(.2,.8,.2,1)}
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{transition:border-color .2s ease,background-color .2s ease,box-shadow .2s ease,color .2s ease}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ui-accent);outline-offset:4px}
+button:not(.text-button):not(.link-button),.button,.upload-control{border-radius:11px;box-shadow:inset 0 1px 0 #d4efff08}
+input,select,textarea{border-radius:11px;background-color:#081523;border-color:#769bb13d}
+input:focus,select:focus,textarea:focus{border-color:#94d5cd9c;box-shadow:0 0 0 3px #92e2d00b}
+.portal-shell{background:radial-gradient(ellipse at 13% 0,#263c4a55,transparent 45%),radial-gradient(ellipse at 90% 75%,#25324b55,transparent 60%),#07101c;background-attachment:fixed}
+.portal-shell .portal-header{min-height:70px;padding:12px 26px;border-bottom:1px solid #6f97b52e;background:#0a1724db;backdrop-filter:blur(22px);box-shadow:0 5px 30px #0002}
+.portal-shell .brand{gap:13px}.portal-shell .brand img{width:40px;height:40px;filter:drop-shadow(0 0 16px #8ccbe524)}
+.portal-shell .brand strong{font-size:14px;font-weight:650;letter-spacing:.015em}.portal-shell .brand small{color:#7795ab;font-size:10px;letter-spacing:.06em;margin-top:3px}
+.portal-shell .user-actions button{border:1px solid #7197b234;background:#172f4199;font-size:11px;padding:9px 13px;border-radius:10px}
+.portal-shell #current-user{font-size:11px;color:#d1bd98}.portal-shell #sync-status{font-size:10px;color:#93c4c1}
+.portal-shell #sync-status[aria-busy=true]::before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border:1px solid #486777;border-top-color:#9ce6df;border-radius:50%;animation:uplink-spin .8s linear infinite}
+.portal-shell .access{max-width:1160px;gap:85px;min-height:calc(100dvh - 72px)}
+.portal-shell .access h1{font-weight:550;font-size:clamp(48px,6vw,78px);letter-spacing:-.065em;line-height:1.03;max-width:9ch;color:#e4f1f8}
+.portal-shell .access-copy>.eyebrow{font:10px/1.5 Consolas,monospace;letter-spacing:.18em;color:#b5c9ce}
+.portal-shell .access-copy>p:not(.eyebrow){color:#90a7b9;font-size:15px;line-height:1.8;max-width:37ch}
+.portal-shell .access-emblem{width:86px;height:86px;filter:drop-shadow(0 0 36px #8dc9dd3a);margin-bottom:30px}
+.portal-shell .auth-panel{position:relative;padding:34px;border:1px solid #789bb33b;border-radius:26px;background:linear-gradient(145deg,#15293bd9,#0c1a2ae8);box-shadow:0 25px 100px #0004,inset 0 1px 0 #d8efff0b;backdrop-filter:blur(18px)}
+.portal-shell .auth-panel::before{content:"";position:absolute;top:-1px;left:34px;right:34px;height:1px;background:linear-gradient(90deg,transparent,#aed9d991,transparent)}
+.portal-shell .auth-panel h2{font-size:24px;font-weight:550;letter-spacing:-.035em;margin-bottom:10px}
+.portal-shell .auth-copy{font-size:12px;color:#8da6b9;line-height:1.7;margin-bottom:24px}
+.portal-shell .auth-panel label{font-size:11px;color:#adc3d1;gap:8px}.portal-shell .auth-panel input{font-size:13px;min-height:45px;background:#0715249c;border-color:#789bb336;border-radius:11px}
+.portal-shell .primary{min-height:44px;border:1px solid #b4e3d77a;border-radius:11px;background:linear-gradient(115deg,#acdcd2,#94bec4);color:#0b2530;box-shadow:0 6px 22px #80d7c014;font-size:12px;font-weight:700}
+.portal-shell .primary:hover{background:#c2eee1;color:#102a30;box-shadow:0 6px 26px #80d7c02b}
+.portal-shell .text-button{font-size:11px;color:#91c6c2}.portal-shell .password-toggle{font-size:10px;min-height:30px}
+.portal-shell .access-features{gap:7px;margin-top:30px}.portal-shell .access-features span{font:9px/1.4 Consolas,monospace;border-radius:8px;color:#a8c2cd;background:#19314550;border:1px solid #789bb32e;padding:8px 10px}
+.portal-shell .panel,.portal-shell .metric{border:1px solid #789bb32c;border-radius:var(--ui-radius);background:linear-gradient(145deg,#13283bd9,#0c1b2ad9);box-shadow:var(--ui-shadow)}
+.portal-shell .admin-head h1{font-size:34px;font-weight:550;letter-spacing:-.05em}.portal-shell .admin-panel .panel h2{font-size:17px;font-weight:550;letter-spacing:-.02em}
+.portal-shell .metric{padding:22px}.portal-shell .metric strong{font-weight:500;font-size:32px;color:#c0e5df}.portal-shell .metric small{font-size:11px;color:#819caf}
+.portal-shell .member-row{padding:16px 0;border-color:#759bb326;font-size:12px}.portal-shell .member-row small{font-size:10px;margin-top:5px}
+.portal-shell .global-notice{border:1px solid #80adbc50;border-radius:15px;background:#132c3ee8;backdrop-filter:blur(18px);padding:14px 18px;box-shadow:0 15px 50px #0005;font-size:12px}
+.portal-shell .workspace-bar{padding:10px 24px;min-height:52px;border-bottom:1px solid #7293aa22;background:#0e2131c9;backdrop-filter:blur(18px)}
+.portal-shell .workspace-bar strong{font-size:11px;font-weight:600;letter-spacing:.02em}.portal-shell .workspace-bar small{font-size:10px;color:#7998aa;margin-top:3px}
+.portal-shell .workspace-actions button,.portal-shell .upload-control{font-size:10px;padding:8px 11px;border-color:#7699b52e;background:#172f4177;border-radius:9px}
+.portal-shell:has(.workspace:not([hidden])){height:100dvh;overflow:hidden}
+.portal-shell:has(.workspace:not([hidden])) #root{display:grid;grid-template-rows:auto minmax(0,1fr);height:100dvh;min-height:0}
+.portal-shell:has(.workspace:not([hidden])) #root>main{grid-row:2;min-height:0;overflow:hidden}
+.portal-shell .workspace{height:100%;display:flex;flex-direction:column;min-height:0;position:relative}
+.portal-shell #game{flex:1;min-height:0;height:0;width:100%;border:0;background:#07131f}
+.portal-shell:has(.workspace.is-atlas:not([hidden])) .portal-header,.portal-shell .workspace.is-atlas .workspace-bar{display:none}
+.workspace-loading,.frame-loading{position:absolute;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:16px;background:radial-gradient(ellipse at center,#142b3c,#081321 65%);color:#a6c5ce;font:11px/1.6 Consolas,monospace;letter-spacing:.12em;text-align:center}
+.workspace-loading p,.frame-loading p{margin:0;color:#bdd9df}.workspace-loading small,.frame-loading small{color:#637f95;font-size:9px;letter-spacing:.06em}
+.busy-spinner{display:inline-block;width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-2px;margin-right:8px;animation:uplink-spin .75s linear infinite}
+.skeleton-list{display:grid;gap:14px;padding:20px 0}.skeleton-list>span{height:46px;border-radius:10px;background:linear-gradient(100deg,#193045 20%,#2c4e6159 45%,#193045 70%);background-size:200% 100%;animation:skeleton-scan 1.5s linear infinite}
+@keyframes skeleton-scan{to{background-position:-200% 0}}
+.game-shell{--round:18px;--line:#7699b22d;--surface:#0e2030;--surface-2:#162e41;--aqua:#a7e5dc;--muted:#91acbe;background-color:#07111d}
+.game-shell .topbar{border-bottom:1px solid #7192aa30;background:#091724df;backdrop-filter:blur(20px);box-shadow:0 8px 40px #0002}
+.game-shell .top-inner{min-height:74px;padding-left:28px;padding-right:28px;gap:20px}
+.game-shell .top-nav{gap:5px}.game-shell .top-nav a,.game-shell .top-nav button{border-radius:11px;border:1px solid transparent;font-size:12px;padding:10px 12px;color:#8faabd}
+.game-shell .top-nav a:hover,.game-shell .top-nav button:hover{background:#1e384e77;color:#def5f0;border-color:#89b5bd22}
+.game-shell .top-nav [aria-current=page]{background:linear-gradient(130deg,#25444d,#163041);border-color:#91c9c73b;color:#b9eee7;box-shadow:inset 0 1px 0 #b4d7df09}
+.game-shell .panel,.game-shell .tool-view .panel{border:1px solid #799bb231;border-radius:20px;background:linear-gradient(145deg,#132b3cd9,#0c1d2be8);box-shadow:0 15px 45px #0002}
+.game-shell .tool-heading h1{font-size:clamp(29px,3vw,42px);font-weight:550;letter-spacing:-.05em}
+.game-shell .book-index{border:1px solid #789bb326;border-radius:18px;background:#0e2030b0;backdrop-filter:blur(18px);padding:14px;scrollbar-width:thin;scrollbar-color:#416173 transparent}
+.game-shell .book-index a{border-radius:9px;font-size:12px}.game-shell .book-index a[aria-current=page]{background:#26495480;color:#c0ece4}
+.game-shell .hero{border:1px solid #789bb33a;border-radius:24px;box-shadow:0 20px 65px #0003;overflow:hidden}
+.game-shell .hero h1{font-weight:550;letter-spacing:-.055em}.game-shell .hero p{line-height:1.7;color:#a8becd}
+.game-shell .welcome-links a,.game-shell .welcome-grid>a{border-radius:16px;border-color:#789bb32e;background:#122738b8}
+.game-shell .button.primary,.game-shell button.primary{background:linear-gradient(120deg,#aedfd3,#98c8ce);color:#0a2730;border-color:#b0e6dd73;border-radius:11px;box-shadow:0 6px 25px #96dec015}
+.game-shell input,.game-shell select,.game-shell textarea{border-color:#799bb338;border-radius:10px;background-color:#081928ab}
+.game-shell .tool-view{padding-bottom:30px}.game-shell .sheet-panel{overflow:hidden}.game-shell .sheet-section,.game-shell .ag-card{border-radius:16px!important;border-color:#769bb132!important}
+.game-shell dialog{border-radius:22px;border:1px solid #81adbd50;background:#0c1e2e;box-shadow:0 30px 120px #0009}
+.game-shell dialog::backdrop{background:#030a14b8;backdrop-filter:blur(8px)}
+.game-shell dialog{opacity:0;transform:translateY(8px) scale(.985);transition:opacity .22s ease,transform .3s var(--ui-ease),display .3s allow-discrete,overlay .3s allow-discrete}
+.game-shell dialog[open]{opacity:1;transform:none}
+@starting-style{.game-shell dialog[open]{opacity:0;transform:translateY(8px) scale(.985)}}
+.game-shell .profile-choice{border-radius:13px;border-color:#769bb132}.game-shell .profile-choice[aria-pressed=true]{border-color:#9cd8cc7a;box-shadow:inset 3px 0 #a9dfd1;background:#20414d77}
+.game-shell .edition-signature{opacity:.55;font-size:10px;letter-spacing:.04em}
+.game-shell.atlas-only{height:100dvh;overflow:hidden}.game-shell.atlas-only #root,.game-shell.atlas-only #main-content{height:100dvh;padding:0;margin:0;max-width:none}
+.game-shell.atlas-only #atlas-view{position:fixed;inset:0;width:100%;height:100dvh;padding:0;margin:0;display:block}
+.game-shell.atlas-only .atlas-exitbar{display:none}.game-shell.atlas-only #galaxy-chart{display:block;width:100%;height:100dvh;min-height:0;border:0}
+@media(prefers-reduced-motion:no-preference){button:not(:disabled):not(.space-label):hover,.button:hover{box-shadow:0 4px 18px #0002}.game-shell .welcome-links a{transition:background .2s ease,border-color .2s ease,transform .3s var(--ui-ease)}.game-shell .welcome-links a:hover{transform:translateY(-3px)}}
+@media(max-width:800px){.portal-shell .portal-header{padding:12px 14px;gap:10px}.portal-shell .access{max-width:560px;gap:30px;padding:32px 20px;min-height:0}.portal-shell .auth-panel{padding:28px 24px}.portal-shell .access h1{font-size:50px;max-width:none}.portal-shell .access-emblem{width:66px;height:66px;margin-bottom:20px}.portal-shell .access-features{margin-top:18px}.portal-shell .workspace-bar{padding:10px 14px;gap:9px}.portal-shell .workspace-actions{gap:5px}.game-shell .top-inner{min-height:66px;padding-left:16px;padding-right:16px}.game-shell .book-index{padding:10px}.game-shell .hero{border-radius:19px}.game-shell .tool-heading h1{font-size:30px}}

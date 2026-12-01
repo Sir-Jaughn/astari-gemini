@@ -13,3 +13,21 @@
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
 }
 .startup-error { padding: 1rem; border: 1px solid #ffadae; color: #ffadae; background: #111f2f; }
+
+@view-transition{navigation:auto}
+::view-transition-group(root){animation-duration:360ms;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-old(root){animation:interface-out 150ms ease-out both}
+::view-transition-new(root){animation:interface-in 330ms cubic-bezier(.2,.8,.2,1) 40ms both}
+@keyframes interface-out{to{opacity:0;filter:blur(2px);transform:translateY(-3px)}}
+@keyframes interface-in{from{opacity:0;filter:blur(3px);transform:translateY(8px)}to{opacity:1;filter:blur(0);transform:none}}
+.app-boot{position:fixed;inset:0;z-index:9999;display:grid;place-content:center;justify-items:center;gap:20px;background:radial-gradient(ellipse at 50% 40%,#163041,#07111e 60%);color:#adc9d4;font:10px/1.6 Consolas,monospace;letter-spacing:.18em;transition:opacity .45s ease,visibility .45s ease}
+.app-boot.is-ready{opacity:0;visibility:hidden;pointer-events:none}
+.app-boot small{font-size:8px;color:#5f8298;letter-spacing:.12em}
+.uplink-orbit{display:grid;place-items:center;position:relative;isolation:isolate;width:62px;height:62px;color:#c0eae0;font:30px/1 system-ui;text-shadow:0 0 25px #9cd8d187}
+.uplink-orbit::before,.uplink-orbit::after{content:"";position:absolute;inset:0;border:1px solid #8bbbbb30;border-top-color:#a6ddd1;border-radius:50%;animation:uplink-spin 1.8s linear infinite}
+.uplink-orbit::after{inset:8px;border-top-color:transparent;border-right-color:#d8bb82;animation-direction:reverse;animation-duration:2.6s}
+.uplink-track{height:2px;width:120px;border-radius:3px;background:#38546755;overflow:hidden}
+.uplink-track::after{content:"";display:block;width:45%;height:100%;background:linear-gradient(90deg,transparent,#b9e5d5,transparent);animation:uplink-progress 1.5s ease-in-out infinite}
+@keyframes uplink-spin{to{transform:rotate(360deg)}}
+@keyframes uplink-progress{from{transform:translateX(-120%)}to{transform:translateX(340%)}}
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root),::view-transition-group(root){animation:none}.app-boot{transition:none}.uplink-orbit::before,.uplink-orbit::after,.uplink-track::after,.skeleton-list>span,.busy-spinner{animation:none!important}}

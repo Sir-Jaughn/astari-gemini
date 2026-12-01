@@ -1,28 +1,7 @@
-var __create = Object.create;
-var __defProp = Object.defineProperty;
-var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
-var __getOwnPropNames = Object.getOwnPropertyNames;
-var __getProtoOf = Object.getPrototypeOf;
-var __hasOwnProp = Object.prototype.hasOwnProperty;
-var __commonJS = (cb, mod) => function __require() {
-  return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
-};
-var __copyProps = (to, from, except, desc) => {
-  if (from && typeof from === "object" || typeof from === "function") {
-    for (let key of __getOwnPropNames(from))
-      if (!__hasOwnProp.call(to, key) && key !== except)
-        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
-  }
-  return to;
-};
-var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
-  // If the importer is in node compatibility mode or this is not an ESM
-  // file that has been converted to a CommonJS file using a Babel-
-  // compatible transform (i.e. "__esModule" has not been set), then set
-  // "default" to the CommonJS "module.exports" for node compatibility.
-  isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
-  mod
-));
+import {
+  __commonJS,
+  __toESM
+} from "./chunk-NWFXF4UX.js";
 
 // node_modules/react/cjs/react.production.min.js
 var require_react_production_min = __commonJS({
@@ -7278,6 +7257,49 @@ var require_jsx_runtime = __commonJS({
   }
 });
 
+// source/shared/transitions.ts
+var current;
+var updating = false;
+function transitionView(update) {
+  const doc = document;
+  if (updating || !doc.startViewTransition || document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    update();
+    return;
+  }
+  current?.skipTransition();
+  document.documentElement.dataset.transitioning = "true";
+  current = doc.startViewTransition(() => {
+    updating = true;
+    try {
+      update();
+    } finally {
+      updating = false;
+    }
+  });
+  const active = current;
+  void active.ready.catch(() => {
+  });
+  void active.updateCallbackDone.catch(
+    (error) => console.error("Interface transition failed", error)
+  );
+  void active.finished.catch(() => {
+  }).finally(() => {
+    if (current === active) {
+      current = void 0;
+      delete document.documentElement.dataset.transitioning;
+    }
+  });
+}
+function finishBoot() {
+  document.documentElement.dataset.appReady = "true";
+  const boot = document.getElementById("app-boot");
+  if (!boot) return;
+  boot.classList.add("is-ready");
+  boot.setAttribute("aria-hidden", "true");
+  boot.addEventListener("transitionend", () => boot.remove(), { once: true });
+  window.setTimeout(() => boot.remove(), 650);
+}
+
 // source/shared/motion.ts
 var import_react = __toESM(require_react(), 1);
 function installPageMotion() {
@@ -7291,23 +7313,28 @@ function installPageMotion() {
         { opacity: 0, transform: "translateY(7px)" },
         { opacity: 1, transform: "translateY(0)" }
       ],
-      { duration: 180, easing: "ease-out" }
+      { duration: 280, easing: "cubic-bezier(.2,.8,.2,1)" }
     );
     running.add(animation);
     void animation.finished.catch(() => {
     }).finally(() => running.delete(animation));
   }
   const observer = new MutationObserver((records) => {
+    const incoming = /* @__PURE__ */ new Set();
     for (const record of records) {
       const element = record.target;
-      if (element instanceof HTMLElement && element.matches('section[id$="-view"], .access, .waiting, .admin-panel'))
-        reveal(element);
+      if (element instanceof HTMLElement && (record.type === "attributes" && element.matches(
+        'section[id$="-view"], .access, .waiting, .admin-panel'
+      ) && !("startViewTransition" in document) || record.type === "childList" && element.id === "panel"))
+        incoming.add(element);
     }
+    for (const element of incoming) reveal(element);
   });
   observer.observe(document.getElementById("root"), {
     subtree: true,
     attributes: true,
-    attributeFilter: ["hidden"]
+    attributeFilter: ["hidden"],
+    childList: true
   });
   const cancel = () => {
     for (const animation of running) animation.cancel();
@@ -7324,10 +7351,11 @@ function usePageMotion() {
 }
 
 export {
-  __toESM,
   require_react,
   require_react_dom,
   require_client,
+  transitionView,
+  finishBoot,
   installPageMotion,
   usePageMotion,
   require_jsx_runtime

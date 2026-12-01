@@ -1,75 +1,52 @@
 import {
   mountControllerPage
-} from "../assets/chunks/chunk-GDXDOCVI.js";
+} from "../assets/chunks/chunk-UAZHIPGF.js";
 import {
-  __toESM,
-  require_jsx_runtime
-} from "../assets/chunks/chunk-2VKH2P3W.js";
+  require_jsx_runtime,
+  transitionView
+} from "../assets/chunks/chunk-RY356K2X.js";
+import {
+  __toESM
+} from "../assets/chunks/chunk-NWFXF4UX.js";
 
 // source/atlas/components/Header.tsx
-var import_jsx_runtime = __toESM(require_jsx_runtime(), 1);
 function Header() {
-  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "brand", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", { viewBox: "0 0 40 40", "aria-hidden": "true", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-          "circle",
-          {
-            cx: "20",
-            cy: "20",
-            r: "14",
-            fill: "none",
-            stroke: "#aa8354"
-          }
-        ),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-          "path",
-          {
-            d: "M20 0l3.5 15L37 20l-13.5 4L20 40l-4-16L3 20l13-5z",
-            fill: "#edbf83"
-          }
-        ),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", { cx: "20", cy: "20", r: "3", fill: "#10202a" })
-      ] }),
-      "ASTARI GEMINI"
-    ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { id: "exit-atlas", className: "layer", children: "Return to rulebook" }),
-    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "mono muted", children: "Stellar cartography \xB7 v1.5" })
-  ] });
+  return null;
 }
 
 // source/atlas/components/Masthead.tsx
-var import_jsx_runtime2 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime = __toESM(require_jsx_runtime(), 1);
 function Masthead() {
-  return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "mast", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "eyebrow", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "mast-star", "aria-hidden": "true", children: "\u2726" }),
-        " ASTARI GEMINI / NAVIGATION ARCHIVE"
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "mast", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "eyebrow", children: "ASTARI GEMINI / STELLAR CARTOGRAPHY" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h1", { children: [
+        "Galaxy Atlas",
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "title-dot", children: "." })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h1", { children: "Galaxy Atlas" }),
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "mast-subtitle", children: "Explore the systems, worlds and routes of the known galaxy." })
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "mast-subtitle", children: "Every journey begins with a coordinate." })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "search", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "search", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "search-glyph", "aria-hidden": "true", children: "\u2315" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
         "input",
         {
           id: "search",
           type: "search",
           autoComplete: "off",
           "aria-label": "Search the atlas",
-          placeholder: "Find systems, planets or regions\u2026"
+          placeholder: "Find a system or world\u2026"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { id: "results", className: "results" })
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "results", className: "results" })
     ] })
   ] });
 }
 
 // source/atlas/components/Filters.tsx
-var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime2 = __toESM(require_jsx_runtime(), 1);
 function Filters() {
-  return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
     "nav",
     {
       className: "filters",
@@ -80,82 +57,65 @@ function Filters() {
 }
 
 // source/atlas/components/AtlasWorkspace.tsx
-var import_jsx_runtime4 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
 function AtlasWorkspace() {
-  return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "workspace", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("section", { className: "card chart", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "topline", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "chart-heading", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "online-dot", "aria-hidden": "true" }),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("b", { className: "mono", id: "chartTitle", children: "Known galaxy" })
+  return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "workspace", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("section", { className: "card chart", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "topline", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "chart-heading", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "online-dot", "aria-hidden": "true" }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("b", { className: "mono", id: "chartTitle", children: "Known galaxy" })
+      ] }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "maparea", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+          "div",
+          {
+            id: "space-loading",
+            className: "space-loading",
+            role: "status",
+            hidden: true,
+            children: [
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "uplink-orbit", "aria-hidden": "true", children: "\u2726" }),
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { children: "INITIALIZING SPATIAL VIEW" })
+            ]
+          }
+        ),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { id: "space-view", className: "space-view", hidden: true }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { id: "space-hud", className: "space-hud", hidden: true, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "space-kicker", children: "SPATIAL ATLAS" }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { id: "space-caption", children: "Drag to orbit \xB7 Scroll to zoom \xB7 Right-drag to pan" }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("small", { children: "Schematic positions \xB7 Not to scale" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "controls", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("label", { className: "gal-pick", children: [
-            "Galaxy ",
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("select", { "aria-label": "Choose galaxy", id: "galaxy-select", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("option", { value: "0", children: "Astari Gemini" }),
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("option", { value: "1", children: "Ilyon Cloud" }),
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("option", { value: "2", children: "Vesper Crown" })
-            ] })
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
-            "button",
-            {
-              type: "button",
-              id: "orbit-motion",
-              className: "layer",
-              hidden: true,
-              children: "Pause orbits"
-            }
-          ),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { id: "backchart", className: "layer", hidden: true, children: "Back to sector" }),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { className: "layer", "data-act": "skyindex", "data-v": "0", children: "Deep sky" }),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { className: "layer", "data-act": "void", "data-v": "0", children: "The Void" }),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { className: "layer", "data-act": "gangs", "data-v": "0", children: "Syndicates" }),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { className: "layer", hidden: true, id: "layer" }),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
-            "button",
-            {
-              type: "button",
-              id: "map-style",
-              className: "layer",
-              "aria-pressed": "false",
-              title: "Switch between star symbols and miniature orbital systems",
-              children: "System icons"
-            }
-          ),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { id: "minus", "aria-label": "Zoom out", children: "\u2212" }),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
-            "span",
-            {
-              id: "zoom-level",
-              className: "zoom-level",
-              "aria-live": "polite",
-              children: "100%"
-            }
-          ),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { id: "plus", "aria-label": "Zoom in", children: "+" }),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { id: "fit", "aria-label": "Fit map", children: "Fit" })
-        ] })
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "maparea", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "map-corner", "aria-hidden": "true", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { children: "\u2726" }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { id: "space-tools", className: "space-tools", hidden: true, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { type: "button", id: "space-minus", "aria-label": "Zoom out in 3D", children: "\u2212" }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { type: "button", id: "space-plus", "aria-label": "Zoom in in 3D", children: "+" }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { type: "button", id: "space-fit", children: "Reset camera" })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+          "p",
+          {
+            id: "space-status",
+            className: "space-status",
+            role: "status",
+            hidden: true
+          }
+        ),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "map-corner", "aria-hidden": "true", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { children: "\u2726" }),
           " STELLAR CARTOGRAPHY",
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("br", {}),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("small", { children: "ASTARI NAVIGATION NETWORK" })
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("br", {}),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("small", { children: "ASTARI NAVIGATION NETWORK" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("canvas", { id: "sky", "aria-hidden": "true" }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("canvas", { id: "sky", "aria-hidden": "true" }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
           "svg",
           {
             viewBox: "0 0 1020 620",
             id: "map",
             "aria-label": "Interactive system chart",
-            children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("g", { id: "plot" })
+            children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("g", { id: "plot" })
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
           "svg",
           {
             ...{ hidden: true },
@@ -165,53 +125,62 @@ function AtlasWorkspace() {
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "bottomline", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "legend", id: "galaxy-legend", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("i", {}),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "bottomline", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "legend", id: "galaxy-legend", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("i", {}),
             "Jump lane"
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("i", { className: "dash" }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("i", { className: "dash" }),
             "War front crossing"
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { children: "\u229E Orbital port" }),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { children: "\u25CE Faction seat" }),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { children: "\u25C7 Unverified contact" })
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { children: "\u229E Orbital port" }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { children: "\u25CE Faction seat" }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { children: "\u25C7 Unverified contact" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "readout muted", id: "count" })
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "readout muted", id: "count" })
       ] })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("aside", { className: "card aside", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "topline", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "register-heading", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "register-icon", "aria-hidden": "true", children: "\u25A4" }),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("b", { className: "mono", children: "System dossier" })
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
-          "button",
-          {
-            type: "button",
-            id: "dock-register",
-            title: "Move the field register to the other side",
-            children: "Dock left"
-          }
-        ),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { id: "index", className: "layer", children: "Browse index" })
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { id: "panel", className: "panel", "aria-live": "polite" })
-    ] })
+    /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+      "aside",
+      {
+        className: "card aside",
+        id: "atlas-dossier",
+        "aria-label": "System dossier",
+        children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "topline", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "register-heading", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "register-icon", "aria-hidden": "true", children: "\u25A4" }),
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("b", { className: "mono", children: "System dossier" })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              "button",
+              {
+                type: "button",
+                id: "dock-register",
+                title: "Move the field register to the other side",
+                children: "Dock left"
+              }
+            ),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { id: "index", className: "layer", children: "Browse index" }),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { type: "button", id: "dossier-close", "aria-label": "Hide dossier", children: "\xD7" })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { id: "panel", className: "panel", "aria-live": "polite" })
+        ]
+      }
+    )
   ] });
 }
 
 // source/atlas/components/Keybox.tsx
-var import_jsx_runtime5 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime4 = __toESM(require_jsx_runtime(), 1);
 function Keybox() {
-  return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("details", { className: "key", id: "keybox", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("summary", { children: "Antari space access code" }),
-    /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("form", { id: "unlock", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("label", { hidden: true, htmlFor: "phrase", children: "Route key" }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("details", { className: "key", id: "keybox", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("summary", { children: "Antari space access code" }),
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("form", { id: "unlock", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("label", { hidden: true, htmlFor: "phrase", children: "Route key" }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
         "input",
         {
           id: "phrase",
@@ -220,20 +189,20 @@ function Keybox() {
           required: true
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("button", { children: "Unlock" })
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { children: "Unlock" })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { id: "notice", className: "notice", role: "status" })
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { id: "notice", className: "notice", role: "status" })
   ] });
 }
 
 // source/atlas/components/Voidbox.tsx
-var import_jsx_runtime6 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime5 = __toESM(require_jsx_runtime(), 1);
 function Voidbox() {
-  return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("details", { className: "key", id: "voidbox", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("summary", { children: "Vodyani space access code" }),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("form", { id: "vunlock", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("label", { hidden: true, htmlFor: "vphrase", children: "Vodyani code" }),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("details", { className: "key", id: "voidbox", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("summary", { children: "Vodyani space access code" }),
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("form", { id: "vunlock", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("label", { hidden: true, htmlFor: "vphrase", children: "Vodyani code" }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
         "input",
         {
           id: "vphrase",
@@ -242,9 +211,62 @@ function Voidbox() {
           placeholder: "Enter Vodyani code"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { children: "Unlock" })
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("button", { children: "Unlock" })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { id: "vnotice", className: "notice", role: "status" })
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { id: "vnotice", className: "notice", role: "status" })
+  ] });
+}
+
+// source/atlas/components/AtlasControls.tsx
+var import_jsx_runtime6 = __toESM(require_jsx_runtime(), 1);
+function AtlasControls() {
+  return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "controls", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("label", { className: "gal-pick", children: [
+      "Galaxy",
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("select", { "aria-label": "Choose galaxy", id: "galaxy-select", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("option", { value: "0", children: "Astari Gemini" }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("option", { value: "1", children: "Ilyon Cloud" }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("option", { value: "2", children: "Vesper Crown" })
+      ] })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "chart-shortcuts", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { className: "layer", "data-act": "skyindex", "data-v": "0", children: "Deep sky" }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { className: "layer", "data-act": "void", "data-v": "0", children: "The Void" }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { className: "layer", "data-act": "gangs", "data-v": "0", children: "Syndicates" })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { className: "layer", hidden: true, id: "layer" }),
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "view-switch", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+        "button",
+        {
+          type: "button",
+          id: "depth-view",
+          className: "layer",
+          "aria-pressed": "false",
+          title: "Explore stars and planets in a rotatable 3D view",
+          children: "3D view"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+        "button",
+        {
+          type: "button",
+          id: "map-style",
+          className: "layer",
+          "aria-pressed": "false",
+          title: "Switch between star symbols and miniature orbital systems",
+          children: "System icons"
+        }
+      )
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { type: "button", id: "orbit-motion", className: "layer", hidden: true, children: "Pause orbits" }),
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { id: "backchart", className: "layer", hidden: true, children: "Back to sector" }),
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "zoom-controls", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { id: "minus", "aria-label": "Zoom out", children: "\u2212" }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { id: "zoom-level", className: "zoom-level", "aria-live": "polite", children: "100%" }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { id: "plus", "aria-label": "Zoom in", children: "+" }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { id: "fit", "aria-label": "Fit map", children: "Fit" })
+    ] })
   ] });
 }
 
@@ -252,18 +274,74 @@ function Voidbox() {
 var import_jsx_runtime7 = __toESM(require_jsx_runtime(), 1);
 function Main() {
   return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("main", { className: "layout", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Masthead, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Filters, {}),
     /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(AtlasWorkspace, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Keybox, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Voidbox, {})
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(
+      "aside",
+      {
+        className: "nav-console",
+        id: "atlas-nav",
+        "aria-label": "Atlas navigation",
+        children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "nav-top", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "console-heading", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "console-mark", "aria-hidden": "true", children: "\u2726" }),
+              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { children: "NAVIGATION CONSOLE" }),
+              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { type: "button", id: "nav-close", "aria-label": "Hide navigation", children: "\xD7" })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Masthead, {})
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "nav-scroll", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("section", { className: "console-section", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("h2", { children: "Chart controls" }),
+              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(AtlasControls, {})
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("section", { className: "console-section faction-section", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("h2", { children: "Allegiances" }),
+              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Filters, {})
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("section", { className: "console-section access-section", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("h2", { children: "Restricted charts" }),
+              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Keybox, {}),
+              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Voidbox, {})
+            ] })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { type: "button", id: "exit-atlas", className: "return-workspace", children: "\u2190 Return to rulebook" }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "console-footnote", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "online-dot", "aria-hidden": "true" }),
+            "ASTARI NAVIGATION NETWORK"
+          ] })
+        ]
+      }
+    ),
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+      "button",
+      {
+        type: "button",
+        id: "nav-toggle",
+        className: "atlas-launcher nav-launcher",
+        "aria-controls": "atlas-nav",
+        "aria-expanded": "true",
+        children: "\u2726 Navigation"
+      }
+    ),
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+      "button",
+      {
+        type: "button",
+        id: "dossier-toggle",
+        className: "atlas-launcher dossier-launcher",
+        "aria-controls": "atlas-dossier",
+        "aria-expanded": "true",
+        children: "System dossier"
+      }
+    )
   ] });
 }
 
 // source/atlas/components/Footer.tsx
 var import_jsx_runtime8 = __toESM(require_jsx_runtime(), 1);
 function Footer() {
-  return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("footer", { children: "Select a system to explore its worlds. Drag to pan \xB7 Scroll or use + / \u2212 to zoom \xB7 Fit resets the chart." });
+  return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("footer", { id: "atlas-help", children: "Select a system to explore its worlds. Drag to pan \xB7 Scroll or use + / \u2212 to zoom \xB7 Fit resets the chart." });
 }
 
 // source/atlas/Layout.tsx
@@ -327,10 +405,18 @@ function initializeDock() {
 function completeAntariSector(payload) {
   const antari = payload.systems.filter((system2) => system2.f === 4);
   if (!antari.length) return payload;
-  const existing = antari.find((system2) => system2.sun === "Atos" || system2.id === "Atos" || system2.worlds.some((world2) => world2[0] === "Aratos"));
+  const existing = antari.find(
+    (system2) => system2.sun === "Atos" || system2.id === "Atos" || system2.worlds.some((world2) => world2[0] === "Aratos")
+  );
   const template = existing || antari.find((system2) => system2.cap) || antari[0];
-  const x = (Math.min(...antari.map((system2) => system2.x)) + Math.max(...antari.map((system2) => system2.x))) / 2;
-  const y = (Math.min(...antari.map((system2) => system2.y)) + Math.max(...antari.map((system2) => system2.y))) / 2;
+  const isAbode = (system2) => /\babode\b/i.test(system2.id);
+  const cluster = antari.filter(
+    (system2) => system2 !== existing && !isAbode(system2)
+  );
+  const anchors = cluster.length ? cluster : [template];
+  const minX = Math.min(...anchors.map((system2) => system2.x)), maxX = Math.max(...anchors.map((system2) => system2.x));
+  const minY = Math.min(...anchors.map((system2) => system2.y)), maxY = Math.max(...anchors.map((system2) => system2.y));
+  const x = (minX + maxX) / 2, y = (minY + maxY) / 2;
   const system = existing || {
     id: "Atos",
     x,
@@ -355,11 +441,19 @@ function completeAntariSector(payload) {
   };
   const worlds = [
     world("Aratos", "Antari homeworld", template.worlds[0][6]),
-    world("Aivanar", "Antari military planet", (template.worlds[1] || template.worlds[0])[6]),
-    ...system.worlds.filter((planet) => !["Aratos", "Aivanar"].includes(planet[0]))
+    world(
+      "Aivanar",
+      "Antari military planet",
+      (template.worlds[1] || template.worlds[0])[6]
+    ),
+    ...system.worlds.filter(
+      (planet) => !["Aratos", "Aivanar"].includes(planet[0])
+    )
   ];
   const home = {
     ...system,
+    x,
+    y,
     sun: "Atos",
     stars: void 0,
     cap: true,
@@ -367,14 +461,79 @@ function completeAntariSector(payload) {
     note: "The main system of the Antari. Aratos, their home planet, and Aivanar, their military planet, orbit the star Atos.",
     worlds
   };
-  const systems = payload.systems.map((record) => record === existing ? home : record.f === 4 ? { ...record, cap: false } : record);
-  const lanes = [...payload.lanes];
-  if (!existing) {
-    systems.push(home);
-    const nearest = [...antari].sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y)).slice(0, 2);
-    lanes.push(...nearest.map((record) => [home.id, record.id, false]));
-  }
+  const systems = payload.systems.map(
+    (record) => record === existing ? home : record.f === 4 ? {
+      ...record,
+      cap: false,
+      ...isAbode(record) ? { x: maxX + Math.max(300, (maxX - minX) * 0.65), y } : {}
+    } : record
+  );
+  if (!existing) systems.push(home);
+  const detached = new Set(antari.filter(isAbode).map((record) => record.id));
+  const lanes = payload.lanes.filter(
+    ([a, b]) => !detached.has(a) && !detached.has(b) && a !== home.id && b !== home.id
+  );
+  lanes.push(...cluster.map((record) => [home.id, record.id, false]));
   return { ...payload, systems, lanes };
+}
+
+// source/atlas/chrome.js
+function initializeAtlasChrome() {
+  const layout = document.querySelector(".layout");
+  const nav = document.getElementById("atlas-nav"), dossier = document.getElementById("atlas-dossier");
+  const navButton = document.getElementById("nav-toggle"), dossierButton = document.getElementById("dossier-toggle");
+  const mobile = matchMedia("(max-width: 800px)");
+  let navOpen = !mobile.matches, dossierOpen = !mobile.matches;
+  function update() {
+    layout.classList.toggle("nav-open", navOpen);
+    layout.classList.toggle("dossier-open", dossierOpen);
+    nav.inert = !navOpen;
+    dossier.inert = !dossierOpen;
+    nav.setAttribute("aria-hidden", String(!navOpen));
+    dossier.setAttribute("aria-hidden", String(!dossierOpen));
+    navButton.setAttribute("aria-expanded", String(navOpen));
+    dossierButton.setAttribute("aria-expanded", String(dossierOpen));
+    document.dispatchEvent(new Event("astari-atlas-panels"));
+  }
+  function toggleNav(value) {
+    navOpen = value;
+    if (value && mobile.matches) dossierOpen = false;
+    update();
+  }
+  function toggleDossier(value) {
+    dossierOpen = value;
+    if (value && mobile.matches) navOpen = false;
+    update();
+  }
+  navButton.onclick = () => toggleNav(!navOpen);
+  dossierButton.onclick = () => toggleDossier(!dossierOpen);
+  document.getElementById("nav-close").onclick = () => {
+    toggleNav(false);
+    navButton.focus();
+  };
+  document.getElementById("dossier-close").onclick = () => {
+    toggleDossier(false);
+    dossierButton.focus();
+  };
+  document.addEventListener("astari-atlas-select", () => toggleDossier(true));
+  mobile.addEventListener("change", () => {
+    navOpen = dossierOpen = !mobile.matches;
+    update();
+  });
+  document.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key !== "Escape" || !mobile.matches || !navOpen && !dossierOpen)
+        return;
+      event.stopImmediatePropagation();
+      event.preventDefault();
+      navOpen = dossierOpen = false;
+      update();
+      navButton.focus();
+    },
+    true
+  );
+  update();
 }
 
 // source/atlas/runtime.js
@@ -399,6 +558,77 @@ function initializeAtlas() {
   let gang = -1;
   let filter = -1, sub = -1, selected = 0, planet = 0, page = "system", scale = 1, dx = 0, dy = 0;
   let detailedSymbols = false;
+  let depthView = null, depthMode = false, depthLoading = false;
+  function syncSpaceView() {
+    const active = depthMode && page !== "void";
+    $("space-view").hidden = !active;
+    $("space-hud").hidden = !active;
+    $("space-tools").hidden = !active;
+    $("depth-view").hidden = page === "void";
+    $("depth-view").setAttribute("aria-pressed", String(depthMode));
+    $("depth-view").textContent = depthMode ? "2D chart" : "3D view";
+    $("atlas-help").textContent = active ? "Select a star or planet to explore. Drag to orbit \xB7 Right-drag to pan \xB7 Scroll to zoom \xB7 Reset camera restores the view." : "Select a system to explore its worlds. Drag to pan \xB7 Scroll or use + / \u2212 to zoom \xB7 Fit resets the chart.";
+    $("map-style").hidden = active || page === "system" && orbitOpen || page === "void";
+    $("zoom-level").hidden = active || page === "system" && orbitOpen || page === "void";
+    for (const id of ["map", "field"]) {
+      $(id).toggleAttribute("inert", active);
+      $(id).setAttribute("aria-hidden", String(active));
+    }
+    if (!depthView) return;
+    depthView.setVisible(active);
+    if (!active) return;
+    const local = page === "system" && orbitOpen, s = systems[selected];
+    depthView.setScene({
+      systems: sector().map((v) => ({ id: v.id, x: v.x, y: v.y, color: factions[v.f].color, starColor: star(v).color, capital: !!v.cap, selected: page === "system" && v === s, dim: !matches(v) })),
+      lanes,
+      local: local ? { id: s.id, star: star(s).name, color: star(s).color, stars: s.stars?.map(([name, , color]) => ({ name, color })), planets: s.worlds.map((p, i) => ({ name: p[0], climate: p[1], selected: i === planet, ring: !!p[8]?.ring })) } : null,
+      motion: playOrbits && atlasShown && !document.hidden
+    });
+    $("space-caption").textContent = local ? "Select a planet \xB7 Drag to orbit \xB7 Scroll to zoom" : "Select a star \xB7 Drag to orbit \xB7 Scroll to zoom";
+    stopOrbit();
+  }
+  function depthFallback() {
+    depthMode = false;
+    depthView?.dispose();
+    depthView = null;
+    $("space-status").textContent = "3D rendering is unavailable on this device. The 2D atlas remains available.";
+    $("space-status").hidden = false;
+    syncSpaceView();
+    refreshMotion();
+  }
+  $("depth-view").onclick = async () => {
+    if (depthLoading) return;
+    if (depthMode) {
+      depthMode = false;
+      syncSpaceView();
+      refreshMotion();
+      return;
+    }
+    const btn = $("depth-view");
+    depthLoading = true;
+    btn.disabled = true;
+    btn.textContent = "Loading 3D\u2026";
+    $("space-status").hidden = true;
+    $("space-loading").hidden = false;
+    try {
+      if (!depthView) {
+        const { createSpaceView } = await import("../assets/chunks/space-view-7G7V5PXO.js");
+        depthView = createSpaceView($("space-view"), { onSystem: (id) => choose(number(id)), onPlanet: (i) => action("planet", i), onError: depthFallback });
+      }
+      depthMode = true;
+      syncSpaceView();
+    } catch (error) {
+      console.warn("3D atlas could not start", error);
+      depthFallback();
+    } finally {
+      depthLoading = false;
+      btn.disabled = false;
+      requestAnimationFrame(() => $("space-loading").hidden = true);
+    }
+  };
+  $("space-plus").onclick = () => depthView?.zoom(1.25);
+  $("space-minus").onclick = () => depthView?.zoom(1 / 1.25);
+  $("space-fit").onclick = () => depthView?.fit();
   function clearHeading(pair, label, here) {
     const [cx, cy] = pair, half = label.length * 8 + 12;
     let best = pair, margin = -Infinity;
@@ -645,7 +875,10 @@ function initializeAtlas() {
     }
   });
   function chartBounds() {
-    if (hiddenDeck) return [0, 0, 1020, 620];
+    if (hiddenDeck) {
+      const here = sector(), xs2 = here.map((s) => s.x), ys2 = here.map((s) => s.y);
+      return [Math.min(...xs2) - 140, Math.min(...ys2) - 110, Math.max(...xs2) - Math.min(...xs2) + 280, Math.max(...ys2) - Math.min(...ys2) + 220];
+    }
     if (galaxy) return [0, -100, 1330, 820];
     const points = sector().map((s) => [s.x, s.y]).concat(skySites.map((v) => [v[2], v[3]]));
     const xs = points.map((p) => p[0]), ys = points.map((p) => p[1]);
@@ -773,8 +1006,12 @@ function initializeAtlas() {
     side();
     $("panel").scrollTop = 0;
     sendContractLocations();
+    syncSpaceView();
   }
   function choose(i, p = 0) {
+    transitionView(() => chooseImmediate(i, p));
+  }
+  function chooseImmediate(i, p = 0) {
     const s = systems[i];
     if (!s) return;
     if ((s.gal || 0) !== galaxy) {
@@ -800,6 +1037,7 @@ function initializeAtlas() {
       dy = cy - scale * s.y;
     }
     update();
+    document.dispatchEvent(new Event("astari-atlas-select"));
   }
   function focusFaction(i, k = -1) {
     if (i === 4) galaxy = 0;
@@ -880,41 +1118,51 @@ function initializeAtlas() {
       orbitOpen = true;
       localChart();
       side();
+      syncSpaceView();
     } else if (a === "faction") focusFaction(i);
     else if (a === "sub") focusFaction(i, k);
   }
   document.addEventListener("click", (e) => {
     const el = e.target.closest("[data-act],[data-f]");
-    if (el) {
+    if (el) transitionView(() => {
       if (el.hasAttribute("data-f")) focusFaction(Number(el.dataset.f));
       else action(el.dataset.act, el.dataset.v);
-    }
+    });
     if (el || !e.target.closest(".search")) $("results").replaceChildren();
   });
-  $("index").onclick = () => {
+  $("index").onclick = () => transitionView(() => {
     page = "index";
     filter = -1;
     sub = -1;
     gang = -1;
     update();
-  };
+  });
   $("map-style").onclick = () => {
     detailedSymbols = !detailedSymbols;
     $("map-style").setAttribute("aria-pressed", String(detailedSymbols));
     $("map-style").textContent = detailedSymbols ? "Star symbols" : "System icons";
     renderMap();
   };
-  $("plus").onclick = () => zoom(1.35);
-  $("minus").onclick = () => zoom(1 / 1.35);
-  $("fit").onclick = resetView;
-  $("layer").onclick = () => {
+  $("plus").onclick = () => {
+    zoom(1.35);
+    if (depthMode) depthView?.zoom(1.35);
+  };
+  $("minus").onclick = () => {
+    zoom(1 / 1.35);
+    if (depthMode) depthView?.zoom(1 / 1.35);
+  };
+  $("fit").onclick = () => {
+    resetView();
+    if (depthMode) depthView?.fit();
+  };
+  $("layer").onclick = () => transitionView(() => {
     if (hiddenDeck) {
       filter = -1;
       sub = -1;
       choose(0);
     } else focusFaction(4);
-  };
-  $("backchart").onclick = () => {
+  });
+  $("backchart").onclick = () => transitionView(() => {
     if (page === "void") {
       orbitOpen = false;
       focusFaction(-1);
@@ -922,7 +1170,7 @@ function initializeAtlas() {
       orbitOpen = false;
       update();
     }
-  };
+  });
   $("field").onkeydown = (e) => {
     const b = e.target.closest("[data-act]");
     if (b && ["Enter", " "].includes(e.key)) {
@@ -1084,7 +1332,7 @@ function initializeAtlas() {
     for (const [i, a] of outerAnomalies.entries()) if (a[2] === galaxy) h += '<g role="button" tabindex="0" class="chart-anomaly" transform="translate(' + a[3] + " " + a[4] + ')" data-chart-act="outer-anomaly" data-v="' + i + '" aria-label="' + esc(a[0]) + '"><circle r="29" fill="#553e5a" opacity=".6"/><ellipse rx="26" ry="10" transform="rotate(-35)" fill="none" stroke="#e8a9bd"/><circle r="7" fill="#e4c3dd"/><text class="front-name anomaly-caption" y="53" text-anchor="middle">' + esc(a[0]) + "</text></g>";
     return h;
   }
-  $("galaxy-select").onchange = (e) => openOuter("galaxy", Number(e.target.value));
+  $("galaxy-select").onchange = (e) => transitionView(() => openOuter("galaxy", Number(e.target.value)));
   const mediaMotion = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
   let playOrbits = !mediaMotion?.matches, frameRequest = null, orbitAge = 0, priorFrame = 0, lastSystem = "", atlasShown = true;
   function stopOrbit() {
@@ -1128,7 +1376,12 @@ function initializeAtlas() {
   }
   function refreshMotion() {
     stopOrbit();
-    if (page === "system" && orbitOpen) startOrbit();
+    if (depthMode) {
+      depthView?.setVisible(atlasShown && page !== "void");
+      depthView?.setMotion(playOrbits && atlasShown && !document.hidden);
+      $("orbit-motion").textContent = playOrbits ? "Pause orbits" : "Play orbits";
+      $("orbit-motion").setAttribute("aria-pressed", String(playOrbits));
+    } else if (page === "system" && orbitOpen) startOrbit();
   }
   $("orbit-motion").onclick = () => {
     playOrbits = !playOrbits;
@@ -1258,7 +1511,10 @@ function initializeAtlas() {
     }
     c.putImageData(im, 0, 0);
   }
-  $("exit-atlas").onclick = () => parent.postMessage("astari-atlas-close", "*");
+  $("exit-atlas").onclick = () => {
+    if (parent === window) location.href = "../game.html#rulebook";
+    else parent.postMessage("astari-atlas-close", location.origin);
+  };
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !e.target.matches("input")) parent.postMessage("astari-atlas-close", "*");
   });
@@ -1266,8 +1522,10 @@ function initializeAtlas() {
   resetView();
   update();
   initializeDock();
+  initializeAtlasChrome();
 }
 
 // source/atlas/main.tsx
 var import_jsx_runtime10 = __toESM(require_jsx_runtime(), 1);
+document.body.classList.add("atlas-shell");
 mountControllerPage(/* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Layout, {}), initializeAtlas);

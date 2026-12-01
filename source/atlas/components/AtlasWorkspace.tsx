@@ -9,66 +9,44 @@ export default function AtlasWorkspace() {
               {"Known galaxy"}
             </b>
           </div>
-          <div className={"controls"}>
-            <label className={"gal-pick"}>
-              {"Galaxy "}
-              <select aria-label={"Choose galaxy"} id={"galaxy-select"}>
-                <option value={"0"}>{"Astari Gemini"}</option>
-                <option value={"1"}>{"Ilyon Cloud"}</option>
-                <option value={"2"}>{"Vesper Crown"}</option>
-              </select>
-            </label>
-            <button
-              type={"button"}
-              id={"orbit-motion"}
-              className={"layer"}
-              hidden
-            >
-              {"Pause orbits"}
-            </button>
-            <button id={"backchart"} className={"layer"} hidden>
-              {"Back to sector"}
-            </button>
-            <button className={"layer"} data-act={"skyindex"} data-v={"0"}>
-              {"Deep sky"}
-            </button>
-            <button className={"layer"} data-act={"void"} data-v={"0"}>
-              {"The Void"}
-            </button>
-            <button className={"layer"} data-act={"gangs"} data-v={"0"}>
-              {"Syndicates"}
-            </button>
-            <button className={"layer"} hidden id={"layer"}></button>
-            <button
-              type={"button"}
-              id={"map-style"}
-              className={"layer"}
-              aria-pressed={"false"}
-              title={
-                "Switch between star symbols and miniature orbital systems"
-              }
-            >
-              {"System icons"}
-            </button>
-            <button id={"minus"} aria-label={"Zoom out"}>
-              {"−"}
-            </button>
-            <span
-              id={"zoom-level"}
-              className={"zoom-level"}
-              aria-live={"polite"}
-            >
-              {"100%"}
-            </span>
-            <button id={"plus"} aria-label={"Zoom in"}>
-              {"+"}
-            </button>
-            <button id={"fit"} aria-label={"Fit map"}>
-              {"Fit"}
-            </button>
-          </div>
         </div>
         <div className={"maparea"}>
+          <div
+            id="space-loading"
+            className="space-loading"
+            role="status"
+            hidden
+          >
+            <span className="uplink-orbit" aria-hidden="true">
+              ✦
+            </span>
+            <span>INITIALIZING SPATIAL VIEW</span>
+          </div>
+          <div id="space-view" className="space-view" hidden></div>
+          <div id="space-hud" className="space-hud" hidden>
+            <span className="space-kicker">SPATIAL ATLAS</span>
+            <span id="space-caption">
+              Drag to orbit · Scroll to zoom · Right-drag to pan
+            </span>
+            <small>Schematic positions · Not to scale</small>
+          </div>
+          <div id="space-tools" className="space-tools" hidden>
+            <button type="button" id="space-minus" aria-label="Zoom out in 3D">
+              −
+            </button>
+            <button type="button" id="space-plus" aria-label="Zoom in in 3D">
+              +
+            </button>
+            <button type="button" id="space-fit">
+              Reset camera
+            </button>
+          </div>
+          <p
+            id="space-status"
+            className="space-status"
+            role="status"
+            hidden
+          ></p>
           <div className={"map-corner"} aria-hidden={"true"}>
             <span>{"✦"}</span>
             {" STELLAR CARTOGRAPHY"}
@@ -84,7 +62,7 @@ export default function AtlasWorkspace() {
             <g id={"plot"}></g>
           </svg>
           <svg
-            {...{hidden: true}}
+            {...{ hidden: true }}
             id={"field"}
             viewBox={"0 0 1000 620"}
             aria-label={"Orbital diagram"}
@@ -107,7 +85,11 @@ export default function AtlasWorkspace() {
           <span className={"readout muted"} id={"count"}></span>
         </div>
       </section>
-      <aside className={"card aside"}>
+      <aside
+        className={"card aside"}
+        id="atlas-dossier"
+        aria-label="System dossier"
+      >
         <div className={"topline"}>
           <div className={"register-heading"}>
             <span className={"register-icon"} aria-hidden={"true"}>
@@ -124,6 +106,9 @@ export default function AtlasWorkspace() {
           </button>
           <button id={"index"} className={"layer"}>
             {"Browse index"}
+          </button>
+          <button type="button" id="dossier-close" aria-label="Hide dossier">
+            ×
           </button>
         </div>
         <div id={"panel"} className={"panel"} aria-live={"polite"}></div>

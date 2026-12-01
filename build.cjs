@@ -17,12 +17,14 @@ function copyStyles() {
   fs.mkdirSync('assets', {recursive: true});
   fs.writeFileSync('assets/game.css', fs.readFileSync('source/game/game.css','utf8').replaceAll('assets/images/', 'images/'));
   fs.copyFileSync('source/shared/motion.css','assets/motion.css');
+  fs.copyFileSync('source/shared/theme.css','assets/theme.css');
+  fs.copyFileSync('source/atlas/immersive.css','atlas/immersive.css');
 }
 if (require.main === module) {
   // Only remove obsolete generated shared chunks; all source and image assets remain.
   if (fs.existsSync('assets/chunks')) {
     for (const file of fs.readdirSync('assets/chunks')) {
-      if (/^chunk-[A-Z0-9]{8}\.js$/.test(file)) fs.unlinkSync('assets/chunks/'+file);
+      if (/^(?:chunk|space-view)-[A-Z0-9]{8}\.js$/.test(file)) fs.unlinkSync('assets/chunks/'+file);
     }
   }
   esbuild.buildSync(options);
