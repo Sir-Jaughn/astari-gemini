@@ -9271,7 +9271,7 @@ function NewOverseerDialog() {
 // source/game/components/Footer.tsx
 var import_jsx_runtime21 = __toESM(require_jsx_runtime(), 1);
 function Footer() {
-  return /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("footer", { className: "edition-signature", children: "Made by: Jan Christopher Obregon \xB7 Release date: 2026-11-23 \xB7 Date modified: 2026-11-24" });
+  return /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("footer", { className: "edition-signature", children: "Created by Sir Jaughn \xB7 Astari Gemini" });
 }
 
 // source/game/components/ContractBrief.tsx
