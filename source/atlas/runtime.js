@@ -47,11 +47,20 @@ function syncSpaceView(){
  $('space-caption').textContent=local?'Select a planet · Drag to orbit · Scroll to zoom':'Select a star · Drag to orbit · Scroll to zoom';
  stopOrbit();
 }
-function depthFallback(){
+function depthFallback(error){
  depthMode=false;depthView?.dispose();depthView=null;
- $('space-status').textContent='3D rendering is unavailable on this device. The 2D atlas remains available.';$('space-status').hidden=false;
+ $('space-view').replaceChildren();
+ const message=String(error?.message||error||'');
+ const graphics=message==='ATLAS_WEBGL_UNAVAILABLE',lost=message==='ATLAS_CONTEXT_LOST';
+ const loading=/import|fetch|module|load.*script/i.test(message);
+ $('space-error-message').textContent=graphics?'The browser could not start WebGL 2. Enable graphics acceleration in your browser settings, restart the browser, then retry 3D.':lost?'The graphics connection was interrupted. Retry 3D to reconnect.':loading?'The 3D files could not load. Check your connection or reload the Atlas to get the latest files.':'The 3D scene could not start. Retry 3D or reload the Atlas.';
+ $('space-reload').hidden=graphics||lost;
+ $('space-status').hidden=false;
  syncSpaceView();refreshMotion();
 }
+$('space-retry').onclick=()=>$('depth-view').click();
+$('space-dismiss').onclick=()=>$('space-status').hidden=true;
+$('space-reload').onclick=()=>location.reload();
 $('depth-view').onclick=async()=>{
  if(depthLoading)return;
  if(depthMode){depthMode=false;syncSpaceView();refreshMotion();return;}
@@ -59,7 +68,7 @@ $('depth-view').onclick=async()=>{
  try{
   if(!depthView){const {createSpaceView}=await import('./space-view');depthView=createSpaceView($('space-view'),{onSystem:id=>choose(number(id)),onPlanet:i=>action('planet',i),onError:depthFallback});}
   depthMode=true;syncSpaceView();
- }catch(error){console.warn('3D atlas could not start',error);depthFallback();}
+ }catch(error){console.warn('3D atlas could not start',error);depthFallback(error);}
  finally{depthLoading=false;btn.disabled=false;requestAnimationFrame(()=>$('space-loading').hidden=true);}
 };
 $('space-plus').onclick=()=>depthView?.zoom(1.25);

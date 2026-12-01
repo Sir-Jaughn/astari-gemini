@@ -85,15 +85,14 @@ function AtlasWorkspace() {
           /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { id: "space-caption", children: "Drag to orbit \xB7 Scroll to zoom \xB7 Right-drag to pan" }),
           /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("small", { children: "Schematic positions \xB7 Not to scale" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
-          "p",
-          {
-            id: "space-status",
-            className: "space-status",
-            role: "status",
-            hidden: true
-          }
-        ),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { id: "space-status", className: "space-status", role: "status", hidden: true, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { id: "space-error-message" }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "space-error-actions", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { id: "space-retry", type: "button", children: "Retry 3D" }),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { id: "space-reload", type: "button", hidden: true, children: "Reload Atlas" }),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { id: "space-dismiss", type: "button", children: "Dismiss" })
+          ] })
+        ] }),
         /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "map-corner", "aria-hidden": "true", children: [
           /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { children: "\u2726" }),
           " STELLAR CARTOGRAPHY",
@@ -611,15 +610,23 @@ function initializeAtlas() {
     $("space-caption").textContent = local ? "Select a planet \xB7 Drag to orbit \xB7 Scroll to zoom" : "Select a star \xB7 Drag to orbit \xB7 Scroll to zoom";
     stopOrbit();
   }
-  function depthFallback() {
+  function depthFallback(error) {
     depthMode = false;
     depthView?.dispose();
     depthView = null;
-    $("space-status").textContent = "3D rendering is unavailable on this device. The 2D atlas remains available.";
+    $("space-view").replaceChildren();
+    const message = String(error?.message || error || "");
+    const graphics = message === "ATLAS_WEBGL_UNAVAILABLE", lost = message === "ATLAS_CONTEXT_LOST";
+    const loading = /import|fetch|module|load.*script/i.test(message);
+    $("space-error-message").textContent = graphics ? "The browser could not start WebGL 2. Enable graphics acceleration in your browser settings, restart the browser, then retry 3D." : lost ? "The graphics connection was interrupted. Retry 3D to reconnect." : loading ? "The 3D files could not load. Check your connection or reload the Atlas to get the latest files." : "The 3D scene could not start. Retry 3D or reload the Atlas.";
+    $("space-reload").hidden = graphics || lost;
     $("space-status").hidden = false;
     syncSpaceView();
     refreshMotion();
   }
+  $("space-retry").onclick = () => $("depth-view").click();
+  $("space-dismiss").onclick = () => $("space-status").hidden = true;
+  $("space-reload").onclick = () => location.reload();
   $("depth-view").onclick = async () => {
     if (depthLoading) return;
     if (depthMode) {
@@ -636,14 +643,14 @@ function initializeAtlas() {
     $("space-loading").hidden = false;
     try {
       if (!depthView) {
-        const { createSpaceView } = await import("../assets/chunks/space-view-XIY7ZMEK.js");
+        const { createSpaceView } = await import("../assets/chunks/space-view-7LSUOQB5.js");
         depthView = createSpaceView($("space-view"), { onSystem: (id) => choose(number(id)), onPlanet: (i) => action("planet", i), onError: depthFallback });
       }
       depthMode = true;
       syncSpaceView();
     } catch (error) {
       console.warn("3D atlas could not start", error);
-      depthFallback();
+      depthFallback(error);
     } finally {
       depthLoading = false;
       btn.disabled = false;

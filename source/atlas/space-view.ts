@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { createAtlasRenderer } from "./renderer";
 import {
   createGalaxyEnvironment,
   type NebulaRecord,
@@ -38,13 +39,12 @@ export interface SpaceSnapshot {
 interface Hooks {
   onSystem: (id: string) => void;
   onPlanet: (index: number) => void;
-  onError: () => void;
+  onError: (error: Error) => void;
 }
 
 /** Schematic 3D presentation of the existing catalogue, never a new source of campaign data. */
 export function createSpaceView(host: HTMLElement, hooks: Hooks) {
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+  const renderer = createAtlasRenderer();
   renderer.setClearColor("#030811");
   renderer.domElement.setAttribute(
     "aria-label",
@@ -593,7 +593,8 @@ export function createSpaceView(host: HTMLElement, hooks: Hooks) {
   });
   renderer.domElement.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
-    hooks.onError();
+    // Defer disposal until Three has completed its own context-loss handler.
+    queueMicrotask(() => hooks.onError(new Error("ATLAS_CONTEXT_LOST")));
   });
   return {
     setScene,

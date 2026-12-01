@@ -288,11 +288,10 @@ function RulebookView() {
             "\n          ",
             /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("section", { className: "hero", "aria-labelledby": "home-title", children: [
               "\n            ",
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("img", { src: "assets/images/ab84a9070c6e6ab032a4.gif", alt: "" }),
               "\n            ",
               /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "hero-inner", children: [
                 "\n              ",
-                /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "eyebrow", children: "SCIENCE FANTASY TABLETOP RPG" }),
+                /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "eyebrow", children: "THE OSIRIS CAMPAIGN / FIELD GUIDE" }),
                 "\n              ",
                 /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h1", { id: "home-title", children: "Astari Gemini" }),
                 "\n              ",
@@ -9272,7 +9271,7 @@ function NewOverseerDialog() {
 // source/game/components/Footer.tsx
 var import_jsx_runtime21 = __toESM(require_jsx_runtime(), 1);
 function Footer() {
-  return /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("footer", { className: "edition-signature", children: "Made by: Jan Christopher Obregon \xB7 Release date: 2026-11-23 \xB7 Date modified: 2026-11-24" });
+  return /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("footer", { className: "edition-signature", children: "Created by Sir Jaughn \xB7 Astari Gemini" });
 }
 
 // source/game/components/ContractBrief.tsx

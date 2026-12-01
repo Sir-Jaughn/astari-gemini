@@ -114,11 +114,10 @@ export default function RulebookView() {
           {"\n          "}
           <section className={"hero"} aria-labelledby={"home-title"}>
             {"\n            "}
-            <img src={"assets/images/ab84a9070c6e6ab032a4.gif"} alt={""} />
             {"\n            "}
             <div className={"hero-inner"}>
               {"\n              "}
-              <p className={"eyebrow"}>{"SCIENCE FANTASY TABLETOP RPG"}</p>
+              <p className={"eyebrow"}>{"THE OSIRIS CAMPAIGN / FIELD GUIDE"}</p>
               {"\n              "}
               <h1 id={"home-title"}>{"Astari Gemini"}</h1>
               {"\n              "}

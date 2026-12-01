@@ -30078,6 +30078,31 @@ function interceptControlUp(event) {
   }
 }
 
+// source/atlas/renderer.ts
+function createAtlasRenderer() {
+  let failure;
+  for (const antialias of [true, false]) {
+    const canvas = document.createElement("canvas");
+    try {
+      const renderer = new WebGLRenderer({
+        canvas,
+        antialias,
+        alpha: false,
+        powerPreference: antialias ? "default" : "low-power"
+      });
+      renderer.setPixelRatio(
+        antialias ? Math.min(devicePixelRatio || 1, 1.5) : 1
+      );
+      return renderer;
+    } catch (error2) {
+      failure = error2;
+      canvas.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext();
+    }
+  }
+  console.warn("Atlas WebGL2 context creation failed", failure);
+  throw new Error("ATLAS_WEBGL_UNAVAILABLE");
+}
+
 // source/atlas/galaxy-environment.ts
 function createGalaxyEnvironment() {
   const root = new Group(), disk = new Group(), nebulae = new Group();
@@ -30297,8 +30322,7 @@ function createGalaxyEnvironment() {
 
 // source/atlas/space-view.ts
 function createSpaceView(host, hooks) {
-  const renderer = new WebGLRenderer({ antialias: true, alpha: false });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+  const renderer = createAtlasRenderer();
   renderer.setClearColor("#030811");
   renderer.domElement.setAttribute(
     "aria-label",
@@ -30751,7 +30775,7 @@ function createSpaceView(host, hooks) {
   });
   renderer.domElement.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
-    hooks.onError();
+    queueMicrotask(() => hooks.onError(new Error("ATLAS_CONTEXT_LOST")));
   });
   return {
     setScene,

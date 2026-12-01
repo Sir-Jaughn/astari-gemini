@@ -31,12 +31,20 @@ export default function AtlasWorkspace() {
             <small>Schematic positions · Not to scale</small>
           </div>
 
-          <p
-            id="space-status"
-            className="space-status"
-            role="status"
-            hidden
-          ></p>
+          <div id="space-status" className="space-status" role="status" hidden>
+            <span id="space-error-message" />
+            <div className="space-error-actions">
+              <button id="space-retry" type="button">
+                Retry 3D
+              </button>
+              <button id="space-reload" type="button" hidden>
+                Reload Atlas
+              </button>
+              <button id="space-dismiss" type="button">
+                Dismiss
+              </button>
+            </div>
+          </div>
           <div className={"map-corner"} aria-hidden={"true"}>
             <span>{"✦"}</span>
             {" STELLAR CARTOGRAPHY"}

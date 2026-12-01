@@ -4,18 +4,18 @@
 
 Run `npm ci` and `npm run build`. Deploy the complete built site: `index.html`, `game.html`, `portal.js`, `game.js`, `portal.css`, `config.js`, `logo.svg`, `atlas/index.html`, `atlas/app.js`, `atlas/atlas.css`, `atlas/immersive.css`, and the entire `assets/` directory. Keep `.nojekyll`. The application now uses bundled React modules and shared chunks, so uploading only `portal.js` is insufficient. No database changes are required. See README.md for development and verification commands.
 
-Repository: https://github.com/obergonjanchristopher-collab/astari-gemini/upload/main
+Repository: https://github.com/Sir-Jaughn/astari-gemini/upload/main
 
 ## 2. Supabase recovery redirect
 
 Open https://supabase.com/dashboard/project/vhejcbmkpkfuclaemhmt/auth/url-configuration
 
-Set Site URL to `https://obergonjanchristopher-collab.github.io/astari-gemini/`.
+Set Site URL to `https://Sir-Jaughn.github.io/astari-gemini/`.
 
 Add these exact Redirect URLs, keeping other intended existing entries:
 
-- `https://obergonjanchristopher-collab.github.io/astari-gemini/`
-- `https://obergonjanchristopher-collab.github.io/astari-gemini/?recovery=1`
+- `https://Sir-Jaughn.github.io/astari-gemini/`
+- `https://Sir-Jaughn.github.io/astari-gemini/?recovery=1`
 
 Save changes.
 
@@ -33,6 +33,6 @@ Use the provider's verified sender address, SMTP host, port, username and creden
 
 ## 5. Test
 
-After GitHub Pages finishes deploying, visit https://obergonjanchristopher-collab.github.io/astari-gemini/ and refresh. Select Reset password, enter your registered email, and select Send recovery email. Open the newest email's reset button, choose and confirm a new password, then sign in. Check spam if necessary. Test a regular player account after custom SMTP is configured. Do not reuse a recovery link or share it.
+After GitHub Pages finishes deploying, visit https://Sir-Jaughn.github.io/astari-gemini/ and refresh. Select Reset password, enter your registered email, and select Send recovery email. Open the newest email's reset button, choose and confirm a new password, then sign in. Check spam if necessary. Test a regular player account after custom SMTP is configured. Do not reuse a recovery link or share it.
 
 The frontend does not modify campaign roles or character data during password recovery.
