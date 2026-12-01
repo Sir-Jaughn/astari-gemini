@@ -266,3 +266,30 @@ body.game-shell .edition-signature{max-width:1160px;margin:32px auto 0;padding-t
 body.game-shell{--title:"Segoe UI",system-ui,sans-serif;--body:"Segoe UI",system-ui,sans-serif}
 body.game-shell *,body.portal-shell *{text-shadow:none}
 body.game-shell .hero h1{font-family:"Segoe UI",system-ui,sans-serif}
+
+/* Let the rulebook use the workspace instead of a fixed reading column. */
+body.game-shell .book-layout{max-width:none;width:100%;margin:0}
+body.game-shell .article .prose{max-width:none;width:100%;font-size:15px;line-height:1.8}
+body.game-shell .prose>p,body.game-shell .prose>ul,body.game-shell .prose>ol{max-width:none}
+body.game-shell .article .table-scroll,body.game-shell .article table{width:100%}
+body.game-shell .article>h1{margin-bottom:22px;font-size:clamp(28px,2.3vw,40px)}
+body.game-shell .article .prose>h2:first-child{margin-top:8px}
+body.game-shell .sheet-panel{overflow:visible}
+body.game-shell #sheet-content .sheet-header{grid-template-columns:72px minmax(0,1fr);gap:14px 20px;padding:24px;scroll-margin-top:82px;background:#101e2b;background-image:none;border:1px solid #304253;border-radius:10px}
+body.game-shell #sheet-content .sheet-header::before,body.game-shell #sheet-content .ag-hero-art{display:none}
+body.game-shell #sheet-content .sheet-header .sheet-head-actions{display:flex;flex-wrap:wrap;max-width:none;grid-column:1/-1;justify-content:flex-start;border-top:1px solid #2c3b4b;padding-top:16px;margin-top:4px}
+body.game-shell #sheet-content .sheet-header .identity-copy{min-width:0}
+body.game-shell #sheet-content .sheet-jumps{position:relative;padding-top:16px}
+body.game-shell #sheet-content [data-sheet-stop]{scroll-margin-top:80px}
+body.game-shell .article>h1:focus{outline:none}
+.portal-shell #mission-status{display:block;font-size:11px;line-height:1.6;margin-top:10px;color:#91c5b5}
+.portal-shell #mission-status[data-error=true],.portal-shell .connection-warning{color:#edc38e}
+.portal-shell .connection-warning{font-size:10px;white-space:nowrap}
+@media(max-width:650px){body.game-shell .article .prose{font-size:14px}body.game-shell #sheet-content .sheet-header{padding:18px;grid-template-columns:52px minmax(0,1fr);gap:12px}body.game-shell #sheet-content .sheet-header .sheet-head-actions{gap:6px}body.game-shell #sheet-content .sheet-header .sheet-head-actions .button{font-size:11px;padding:8px}.portal-shell .connection-warning{font-size:9px}}
+.portal-shell .member-email{color:#a9c7d8;overflow-wrap:anywhere;margin:7px 0}
+.portal-shell .member-details{margin-top:12px;font-size:12px;max-width:620px}
+.portal-shell .member-details summary{color:#96cabc;cursor:pointer}
+.portal-shell .member-details dl{display:grid;grid-template-columns:120px minmax(0,1fr);gap:9px 16px;margin:16px 0}
+.portal-shell .member-details dt{color:#859caf}.portal-shell .member-details dd{margin:0;color:#b7cbdb;overflow-wrap:anywhere}
+.portal-shell .member-details p{font-size:11px;color:#859caf;line-height:1.7}
+@media(max-width:650px){.portal-shell .member-details dl{grid-template-columns:1fr;gap:5px}.portal-shell .member-details dd{margin-bottom:8px}}

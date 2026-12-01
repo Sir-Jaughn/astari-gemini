@@ -316,7 +316,7 @@ test("atlas keeps the 2D chart usable when WebGL is unavailable", async ({
   await page.goto("/atlas/");
   await page.locator("#depth-view").click();
   await expect(page.locator("#space-status")).toContainText(
-    "3D rendering is unavailable",
+    "Enable graphics acceleration",
   );
   await expect(page.locator("#depth-view")).toHaveAttribute(
     "aria-pressed",

@@ -2,6 +2,15 @@ export interface Member {
   user_id: string;
   display_name: string;
   status: "pending" | "active" | "suspended";
+  email?: string;
+  has_membership?: boolean;
+  created_at?: string;
+  last_sign_in_at?: string | null;
+  email_confirmed_at?: string | null;
+  is_admin?: boolean;
+  sign_in_provider?: string;
+  character_count?: number;
+  accepted_missions?: number;
 }
 export interface Save {
   user_id: string;
@@ -22,6 +31,8 @@ export interface PortalState {
   authNotice: string;
   notice: string;
   syncStatus: string;
+  missionStatus: string;
+  missionError: boolean;
   authBusy: boolean;
   connected: boolean;
   waitingTitle: string;

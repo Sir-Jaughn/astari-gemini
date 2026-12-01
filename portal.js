@@ -26,6 +26,7 @@ function createPortalController(config = window.ASTARI_CONFIG) {
   let db, user = null, member = null, admin = false, workspace = null, board = emptyBoard(), accepted = [];
   let frame = null, timer = null, poll = null, booting = false, initialized = false;
   let recoveryUser = null;
+  let boardRequest = null;
   let revision = {
     view: "access",
     mode: "signin",
@@ -36,6 +37,8 @@ function createPortalController(config = window.ASTARI_CONFIG) {
     authNotice: "",
     notice: "",
     syncStatus: "",
+    missionStatus: "Connecting missions\u2026",
+    missionError: false,
     authBusy: false,
     connected: false,
     waitingTitle: "Waiting for account access",
@@ -85,6 +88,9 @@ function createPortalController(config = window.ASTARI_CONFIG) {
     const url = new URL(location.href);
     url.searchParams.delete("recovery");
     url.searchParams.delete("code");
+    url.searchParams.delete("error");
+    url.searchParams.delete("error_code");
+    url.searchParams.delete("error_description");
     url.hash = "";
     history.replaceState(null, "", url.pathname + url.search);
   }
@@ -176,6 +182,8 @@ function createPortalController(config = window.ASTARI_CONFIG) {
       authNotice,
       notice: "",
       syncStatus: "",
+      missionStatus: "Connecting missions\u2026",
+      missionError: false,
       workspace: null,
       frameSrc: "about:blank",
       frameReady: false,
@@ -220,14 +228,36 @@ function createPortalController(config = window.ASTARI_CONFIG) {
       if (!await refreshBoard(false)) return;
       await loadWorkspace(user.id, member.display_name);
       stopPolling();
-      poll = setInterval(() => refreshBoard(true).catch((error) => notice("Could not refresh missions: " + errorText(error))), 3e4);
+      poll = setInterval(() => {
+        if (typeof document !== "undefined" && document.hidden) return;
+        refreshBoard(true).catch(() => {
+        });
+      }, 3e4);
     } catch (error) {
       update({ view: "waiting", waitingTitle: "Account setup or connection required", waitingText: errorText(error), syncStatus: "Disconnected" });
     } finally {
       booting = false;
     }
   }
-  async function refreshBoard(updateFrame = true) {
+  function refreshBoard(updateFrame = true) {
+    if (boardRequest) return boardRequest;
+    boardRequest = readBoard(updateFrame).then((loaded) => {
+      if (loaded) {
+        if (revision.missionError) notice("Mission connection restored.");
+        update({ missionStatus: "Missions connected", missionError: false });
+      }
+      return loaded;
+    }).catch((error) => {
+      const firstFailure = !revision.missionError;
+      update({ missionStatus: "Missions offline \xB7 showing last loaded board", missionError: true });
+      if (firstFailure) notice("Mission refresh failed. Showing the last loaded board; retry from Workspace \u2192 Refresh contracts.");
+      throw error;
+    }).finally(() => {
+      boardRequest = null;
+    });
+    return boardRequest;
+  }
+  async function readBoard(updateFrame = true) {
     if (!user) return false;
     if (!result(await db.rpc("astari_is_active"))) {
       member = result(await db.from("astari_members").select("user_id,display_name,status").eq("user_id", user.id).single());
@@ -407,7 +437,7 @@ function createPortalController(config = window.ASTARI_CONFIG) {
     update({ adminLoading: true });
     try {
       const [members, saves, acceptances] = await Promise.all([
-        db.from("astari_members").select("user_id,display_name,status,created_at").order("created_at"),
+        db.rpc("astari_admin_accounts"),
         db.from("astari_player_saves").select("user_id,revision,updated_at"),
         db.from("astari_contract_acceptances").select("user_id,mission_id,accepted_at").order("accepted_at", { ascending: false })
       ]).then((responses) => responses.map(result));
@@ -436,6 +466,7 @@ function createPortalController(config = window.ASTARI_CONFIG) {
     const url = new URL(location.href), fragment = new URLSearchParams(url.hash.slice(1));
     const recoveryLink = url.searchParams.get("recovery") === "1" || fragment.get("type") === "recovery";
     const recoveryToken = fragment.get("type") === "recovery" ? fragment.get("access_token") : null;
+    const recoveryFailure = fragment.get("error_code") || url.searchParams.get("error_code") || fragment.get("error") || url.searchParams.get("error");
     if (recoveryLink) update({ mode: "recovery", authNotice: "Checking your recovery link...", recoveryReady: false });
     db = window.supabase.createClient(config.url, config.publishableKey);
     update({ connected: true });
@@ -465,7 +496,10 @@ function createPortalController(config = window.ASTARI_CONFIG) {
         event.returnValue = "";
       }
     });
-    if (recoveryLink) {
+    if (recoveryFailure) {
+      clearRecoveryUrl();
+      update({ mode: "reset", view: "access", recoveryReady: false, authNotice: "This reset link has expired, was already used, or is invalid. Request a new email from this page and open only the newest link." });
+    } else if (recoveryLink) {
       db.auth.getSession().then((response) => {
         if (revision.mode !== "recovery" || revision.recoveryReady) return;
         const session = response.data?.session;
@@ -502,7 +536,11 @@ function createPortalController(config = window.ASTARI_CONFIG) {
     attachFrame,
     frameLoaded,
     refreshContracts: async () => {
-      if (await refreshBoard(true)) notice("Contracts refreshed.");
+      try {
+        if (await refreshBoard(true)) notice("Contracts refreshed.");
+      } catch {
+        notice("Mission refresh failed. Check your connection and retry from Workspace \u2192 Refresh contracts. Your last loaded board is still available.");
+      }
     },
     notice,
     run: run2
@@ -549,7 +587,16 @@ function WorkspaceActions({ state }) {
   return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "workspace-menu-content", children: [
     /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { id: "workspace-owner", children: state.workspace?.isOwn !== false ? "Your character workspace" : "Editing " + state.workspace.display + "\u2019s character workspace" }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { id: "workspace-info", children: state.workspace?.isOwn !== false ? "Changes are saved to your account." : "Admin edits are saved to this user\u2019s account." })
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { id: "workspace-info", children: state.workspace?.isOwn !== false ? "Changes are saved to your account." : "Admin edits are saved to this user\u2019s account." }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+        "small",
+        {
+          id: "mission-status",
+          role: "status",
+          "data-error": state.missionError,
+          children: state.missionStatus
+        }
+      )
     ] }),
     /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "workspace-actions", children: [
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
@@ -623,6 +670,15 @@ function Header({ state }) {
               role: "status",
               "aria-busy": /saving|loading|syncing/i.test(state.syncStatus),
               children: state.syncStatus
+            }
+          ),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+            "span",
+            {
+              className: "connection-warning",
+              role: "status",
+              hidden: !state.missionError,
+              children: "Missions offline"
             }
           ),
           /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
@@ -934,10 +990,35 @@ function MemberRow({
   save,
   currentUserId
 }) {
+  const dateLabel = (value) => value ? new Date(value).toLocaleString() : "Not yet";
   return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "member-row", children: [
     /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: member.display_name }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: member.user_id === currentUserId ? "Your admin account" : member.status })
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: member.user_id === currentUserId ? "Your admin account" : member.status }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { className: "member-email", children: member.email || "Email unavailable" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("details", { className: "member-details", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("summary", { children: "Account details" }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("dl", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { children: "Account ID" }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", { children: member.user_id }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { children: "Created" }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", { children: dateLabel(member.created_at) }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { children: "Last sign-in" }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", { children: dateLabel(member.last_sign_in_at) }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { children: "Email confirmed" }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", { children: dateLabel(member.email_confirmed_at) }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { children: "Role" }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", { children: member.is_admin ? "Administrator" : "User" }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { children: "Sign-in method" }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", { children: member.sign_in_provider || "Email" }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { children: "Characters" }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", { children: member.character_count ?? 0 }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { children: "Accepted missions" }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", { children: member.accepted_missions ?? 0 })
+        ] }),
+        member.has_membership === false && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Campaign membership is created on the first sign-in." }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Passwords are private. Use Authentication \u2192 Users in Supabase to manage account recovery." })
+      ] })
     ] }),
     /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
       save ? "Saved revision " + save.revision : "No character save",
@@ -948,7 +1029,7 @@ function MemberRow({
       {
         "aria-label": "Access for " + member.display_name,
         value: member.status,
-        disabled: member.user_id === currentUserId,
+        disabled: member.user_id === currentUserId || member.has_membership === false,
         onChange: (e) => {
           const status = e.target.value;
           run(() => controller.changeMemberStatus(member, status));
@@ -963,6 +1044,7 @@ function MemberRow({
     /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
       "button",
       {
+        disabled: member.has_membership === false,
         onClick: () => run(
           () => controller.loadWorkspace(member.user_id, member.display_name)
         ),
@@ -982,7 +1064,7 @@ function AdminPanel({ state }) {
     ]
   ];
   const visible = state.members.filter(
-    (m) => (filter === "all" || m.status === filter) && m.display_name.toLowerCase().includes(search.toLowerCase().trim())
+    (m) => (filter === "all" || m.status === filter) && `${m.display_name} ${m.email || ""}`.toLowerCase().includes(search.toLowerCase().trim())
   );
   return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
     "section",
@@ -1024,7 +1106,7 @@ function AdminPanel({ state }) {
                   type: "search",
                   value: search,
                   onChange: (e) => setSearch(e.target.value),
-                  placeholder: "Display name"
+                  placeholder: "Display name or email"
                 }
               )
             ] }),

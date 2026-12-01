@@ -60,6 +60,13 @@ function WorkspaceActions({ state }: { state: PortalState }) {
             ? "Changes are saved to your account."
             : "Admin edits are saved to this user’s account."}
         </small>
+        <small
+          id="mission-status"
+          role="status"
+          data-error={state.missionError}
+        >
+          {state.missionStatus}
+        </small>
       </div>
       <div className="workspace-actions">
         <button
@@ -132,6 +139,13 @@ function Header({ state }: { state: PortalState }) {
           aria-busy={/saving|loading|syncing/i.test(state.syncStatus)}
         >
           {state.syncStatus}
+        </span>
+        <span
+          className="connection-warning"
+          role="status"
+          hidden={!state.missionError}
+        >
+          Missions offline
         </span>
         <button
           id="sync-now"
@@ -475,6 +489,8 @@ function MemberRow({
   save?: Save;
   currentUserId?: string;
 }) {
+  const dateLabel = (value?: string | null) =>
+    value ? new Date(value).toLocaleString() : "Not yet";
   return (
     <div className="member-row">
       <div>
@@ -484,6 +500,37 @@ function MemberRow({
             ? "Your admin account"
             : member.status}
         </small>
+        <small className="member-email">
+          {member.email || "Email unavailable"}
+        </small>
+        <details className="member-details">
+          <summary>Account details</summary>
+          <dl>
+            <dt>Account ID</dt>
+            <dd>{member.user_id}</dd>
+            <dt>Created</dt>
+            <dd>{dateLabel(member.created_at)}</dd>
+            <dt>Last sign-in</dt>
+            <dd>{dateLabel(member.last_sign_in_at)}</dd>
+            <dt>Email confirmed</dt>
+            <dd>{dateLabel(member.email_confirmed_at)}</dd>
+            <dt>Role</dt>
+            <dd>{member.is_admin ? "Administrator" : "User"}</dd>
+            <dt>Sign-in method</dt>
+            <dd>{member.sign_in_provider || "Email"}</dd>
+            <dt>Characters</dt>
+            <dd>{member.character_count ?? 0}</dd>
+            <dt>Accepted missions</dt>
+            <dd>{member.accepted_missions ?? 0}</dd>
+          </dl>
+          {member.has_membership === false && (
+            <p>Campaign membership is created on the first sign-in.</p>
+          )}
+          <p>
+            Passwords are private. Use Authentication → Users in Supabase to
+            manage account recovery.
+          </p>
+        </details>
       </div>
       <div>
         {save ? "Saved revision " + save.revision : "No character save"}
@@ -492,7 +539,9 @@ function MemberRow({
       <select
         aria-label={"Access for " + member.display_name}
         value={member.status}
-        disabled={member.user_id === currentUserId}
+        disabled={
+          member.user_id === currentUserId || member.has_membership === false
+        }
         onChange={(e) => {
           const status = e.target.value;
           run(() => controller.changeMemberStatus(member, status));
@@ -503,6 +552,7 @@ function MemberRow({
         <option value="suspended">Suspended</option>
       </select>
       <button
+        disabled={member.has_membership === false}
         onClick={() =>
           run(() =>
             controller.loadWorkspace(member.user_id, member.display_name),
@@ -528,7 +578,9 @@ function AdminPanel({ state }: { state: PortalState }) {
   const visible = state.members.filter(
     (m) =>
       (filter === "all" || m.status === filter) &&
-      m.display_name.toLowerCase().includes(search.toLowerCase().trim()),
+      `${m.display_name} ${m.email || ""}`
+        .toLowerCase()
+        .includes(search.toLowerCase().trim()),
   );
   return (
     <section
@@ -571,7 +623,7 @@ function AdminPanel({ state }: { state: PortalState }) {
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Display name"
+              placeholder="Display name or email"
             />
           </label>
           <label>
