@@ -1,100 +1,139 @@
+﻿import Icon, { type IconName } from "../../shared/Icon";
+const groups: {
+  label: string;
+  items: { id: string; name: string; icon: IconName }[];
+}[] = [
+  {
+    label: "CAMPAIGN",
+    items: [
+      { id: "rulebook", name: "Rulebook", icon: "book" },
+      { id: "dice", name: "Dice roller", icon: "dice" },
+      { id: "characters", name: "Characters", icon: "crew" },
+      { id: "contracts", name: "Contracts", icon: "contracts" },
+    ],
+  },
+  {
+    label: "OPERATIONS",
+    items: [
+      { id: "shipyard", name: "Shipyard", icon: "ship" },
+      { id: "bank", name: "Wallet & Bank", icon: "bank" },
+      { id: "shop", name: "Equipment shop", icon: "shop" },
+    ],
+  },
+  {
+    label: "DISCOVER",
+    items: [
+      { id: "compendium", name: "Compendium", icon: "library" },
+      { id: "atlas", name: "Galaxy Atlas", icon: "orbit" },
+    ],
+  },
+];
 export default function Header() {
   return (
-    <header className={"topbar"}>
-      {"\n    "}
-      <div className={"top-inner"}>
-        {"\n      "}
-        <a className={"brand"} href={"#rulebook"}>
-          {"\n        "}
-          <img
-            className={"ag-gemini-brand"}
-            alt={""}
-            src={"assets/images/a1874b92224764efb260.svg"}
-          />
-          {"\n        "}
-          <span>
-            <strong>{"Astari Gemini"}</strong>
-            <small>{"D100 · v0.35.6"}</small>
-          </span>
-          {"\n      "}
-        </a>
-        {"\n      "}
-        <nav className={"top-nav"} aria-label={"Tools"}>
-          {"\n        "}
-          <a
-            href={"#rulebook"}
-            data-view-link={"rulebook"}
-            aria-current={"page"}
-          >
-            {"Rulebook"}
-          </a>
-          {"\n        "}
-          <a href={"#dice"} data-view-link={"dice"}>
-            {"Dice roller"}
-          </a>
-          {"\n        "}
-          <a href={"#characters"} data-view-link={"characters"}>
-            {"Characters"}
-          </a>
-          {"\n        "}
-          <a href={"#shipyard"} data-view-link={"shipyard"}>
-            {"Shipyard"}
-          </a>
+    <>
+      <div id="nav-scrim" className="nav-scrim" aria-hidden="true" />
+      <header className="topbar" id="app-navigation">
+        <div className="top-inner">
+          <div className="nav-brand-row">
+            <a className="brand" href="#rulebook">
+              <img
+                className="ag-gemini-brand"
+                alt=""
+                src="assets/images/a1874b92224764efb260.svg"
+              />
+              <span>
+                <strong>Astari Gemini</strong>
+                <small>THE OSIRIS CAMPAIGN</small>
+              </span>
+            </a>
+            <button
+              type="button"
+              id="app-nav-close"
+              className="icon-button"
+              aria-label="Close navigation"
+            >
+              <Icon name="close" />
+            </button>
+          </div>
           <button
-            type={"button"}
-            data-open-fleet={""}
-            data-legacy-services={""}
+            type="button"
+            id="search-open"
+            aria-label="Search rules"
+            className="search-button"
+          >
+            <Icon name="search" size={16} />
+            <span>Search anything</span>
+            <kbd>/</kbd>
+          </button>
+          <nav className="top-nav" aria-label="Tools">
+            {groups.map((group) => (
+              <div className="nav-group" key={group.label}>
+                <p className="nav-group-label">{group.label}</p>
+                {group.items.map((item) => (
+                  <a
+                    key={item.id}
+                    href={"#" + item.id}
+                    data-view-link={item.id}
+                    aria-current={item.id === "rulebook" ? "page" : undefined}
+                  >
+                    <Icon name={item.icon} />
+                    <span>{item.name}</span>
+                    <span className="nav-active-dot" aria-hidden="true" />
+                  </a>
+                ))}
+              </div>
+            ))}
+          </nav>
+          <button
+            type="button"
+            data-open-fleet=""
+            data-legacy-services=""
             hidden
           >
-            {"Fleet services"}
+            Fleet services
           </button>
-          <a href={"#bank"} data-view-link={"bank"}>
-            {"Wallet & Bank"}
-          </a>
-          {"\n        "}
-          <a href={"#shop"} data-view-link={"shop"}>
-            {"Shop"}
-          </a>
-          <a href={"#compendium"} data-view-link={"compendium"}>
-            {"Compendium"}
-          </a>
-          {"\n        "}
-          <a href={"#atlas"} data-view-link={"atlas"}>
-            {"Galaxy Atlas"}
-          </a>
-          <a href={"#contracts"} data-view-link={"contracts"}>
-            {"Contracts"}
-          </a>
-          {"\n      "}
-        </nav>
-        <label className={"tool-switch"}>
-          <span className={"visually-hidden"}>{"Open a tool"}</span>
-          <select id={"mobile-tool"}>
-            <option value={"rulebook"}>{"Rulebook"}</option>
-            <option value={"dice"}>{"Dice roller"}</option>
-            <option value={"characters"}>{"Characters"}</option>
-            <option value={"shipyard"}>{"Shipyard"}</option>
-            <option value={"bank"}>{"Wallet & Bank"}</option>
-            <option value={"shop"}>{"Shop"}</option>
-            <option value={"compendium"}>{"Compendium"}</option>
-            <option value={"atlas"}>{"Galaxy Atlas"}</option>
-            <option value={"contracts"}>{"Contracts"}</option>
-          </select>
-        </label>
-        {"\n      "}
+          <label className="tool-switch">
+            <span className="visually-hidden">Open a tool</span>
+            <select id="mobile-tool">
+              {groups
+                .flatMap((group) => group.items)
+                .map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.name}
+                  </option>
+                ))}
+            </select>
+          </label>
+          <div className="nav-footer">
+            <span className="session-orbit" aria-hidden="true" />
+            <div>
+              <strong>D100 SYSTEM · v0.36.0</strong>
+              <span>Ready for your next chapter.</span>
+            </div>
+          </div>
+        </div>
+      </header>
+      <div className="workspace-topline">
         <button
-          type={"button"}
-          id={"search-open"}
-          aria-label={"Search rules"}
-          className={"search-button"}
+          type="button"
+          id="app-nav-toggle"
+          className="icon-button"
+          aria-label="Open navigation"
+          aria-controls="app-navigation"
+          aria-expanded="false"
         >
-          <span className={"glass"} aria-hidden={"true"}></span>
-          {" Search rules "}
-          <kbd>{"/"}</kbd>
+          <Icon name="menu" />
         </button>
-        {"\n    "}
+        <div className="workspace-breadcrumb">
+          <span>Workspace</span>
+          <span aria-hidden="true">/</span>
+          <strong id="current-section">Rulebook</strong>
+        </div>
+        <span className="workspace-session">
+          <i aria-hidden="true" />
+          <span id="workspace-session">Local workspace</span>
+        </span>
       </div>
-      {"\n  "}
-    </header>
+    </>
   );
 }

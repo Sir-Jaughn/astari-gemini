@@ -30,17 +30,7 @@ export default function AtlasWorkspace() {
             </span>
             <small>Schematic positions · Not to scale</small>
           </div>
-          <div id="space-tools" className="space-tools" hidden>
-            <button type="button" id="space-minus" aria-label="Zoom out in 3D">
-              −
-            </button>
-            <button type="button" id="space-plus" aria-label="Zoom in in 3D">
-              +
-            </button>
-            <button type="button" id="space-fit">
-              Reset camera
-            </button>
-          </div>
+
           <p
             id="space-status"
             className="space-status"

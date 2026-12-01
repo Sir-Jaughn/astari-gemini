@@ -8,7 +8,11 @@ export default function ShopView() {
     >
       <div className={"tool-heading"}>
         <div>
+          <p className="eyebrow">SUPPLY EXCHANGE</p>
           <h1 id={"store-title"}>{"Equipment shop"}</h1>
+          <p className="page-description">
+            Find the right tools for your next deployment.
+          </p>
           <p id={"store-account"}></p>
         </div>
         <a href={"#bank"} className={"button"}>

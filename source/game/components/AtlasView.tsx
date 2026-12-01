@@ -15,7 +15,7 @@ export default function AtlasView() {
         id={"galaxy-chart"}
         loading={"eager"}
         title={"Interactive Astari Gemini Galaxy Atlas"}
-        src={"atlas/index.html?v=0.35.9"}
+        src={"atlas/index.html?v=0.36.0"}
       ></iframe>
       <div id="atlas-loading" className="frame-loading" role="status">
         <span className="uplink-orbit" aria-hidden="true">

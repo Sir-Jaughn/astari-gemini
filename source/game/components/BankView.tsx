@@ -2,7 +2,13 @@ export default function BankView() {
   return (
     <section id={"bank-view"} className={"tool-view"} hidden>
       <div className={"tool-heading"}>
-        <h1>{"Wallet & Bank"}</h1>
+        <div>
+          <p className="eyebrow">FINANCES</p>
+          <h1>Wallet & Bank</h1>
+          <p className="page-description">
+            A clear view of your credits, accounts, and transactions.
+          </p>
+        </div>
         <a className={"button small"} href={"#mission"}>
           {"GM mission display"}
         </a>

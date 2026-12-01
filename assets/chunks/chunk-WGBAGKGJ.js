@@ -3,7 +3,7 @@ import {
   installPageMotion,
   require_client,
   require_react_dom
-} from "./chunk-RY356K2X.js";
+} from "./chunk-5XQINEFU.js";
 import {
   __toESM
 } from "./chunk-NWFXF4UX.js";

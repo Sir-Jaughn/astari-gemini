@@ -26,6 +26,7 @@ function syncSpaceView(){
  const active=depthMode&&page!=='void';
  $('space-view').hidden=!active;$('space-hud').hidden=!active;$('space-tools').hidden=!active;
  $('depth-view').hidden=page==='void';
+ $('atlas-back-button').setAttribute('aria-label',page==='system'&&orbitOpen||page==='void'?'Back to sector':'Back to rulebook');
  $('depth-view').setAttribute('aria-pressed',String(depthMode));$('depth-view').textContent=depthMode?'2D chart':'3D view';
  $('atlas-help').textContent=active?'Select a star or planet to explore. Drag to orbit · Right-drag to pan · Scroll to zoom · Reset camera restores the view.':'Select a system to explore its worlds. Drag to pan · Scroll or use + / − to zoom · Fit resets the chart.';
  $('map-style').hidden=active||(page==='system'&&orbitOpen)||page==='void';
@@ -36,6 +37,8 @@ function syncSpaceView(){
  if(!active)return;
  const local=page==='system'&&orbitOpen,s=systems[selected];
  depthView.setScene({
+  galactic:!hiddenDeck&&galaxy===0,
+  nebulae:hiddenDeck||galaxy?[]:skySites.filter(s=>/nebula|nursery|remnant/i.test(s[1])).map(s=>({name:s[0],x:s[2],y:s[3],color:s[4]})),
   systems:sector().map(v=>({id:v.id,x:v.x,y:v.y,color:factions[v.f].color,starColor:star(v).color,capital:!!v.cap,selected:page==='system'&&v===s,dim:!matches(v)})),
   lanes,
   local:local?{id:s.id,star:star(s).name,color:star(s).color,stars:s.stars?.map(([name,,color])=>({name,color})),planets:s.worlds.map((p,i)=>({name:p[0],climate:p[1],selected:i===planet,ring:!!p[8]?.ring}))}:null,
@@ -364,13 +367,13 @@ function outerMarks(){
  return h;
 }
 $('galaxy-select').onchange=e=>transitionView(()=>openOuter('galaxy',Number(e.target.value)));
-const mediaMotion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
-let playOrbits=!mediaMotion?.matches, frameRequest=null, orbitAge=0, priorFrame=0, lastSystem='',atlasShown=true;
+// Orbital motion stays live while visible; reduced motion still governs UI/camera transitions.
+const playOrbits=true;
+let frameRequest=null, orbitAge=0, priorFrame=0, lastSystem='',atlasShown=true;
 function stopOrbit(){if(frameRequest!==null)globalThis.cancelAnimationFrame?.(frameRequest);frameRequest=null;priorFrame=0}
 function startOrbit(){
  const field=$('field'),s=systems[selected];if(lastSystem!==s.id){lastSystem=s.id;orbitAge=0}
- $('orbit-motion').textContent=playOrbits?'Pause orbits':'Play orbits';
- $('orbit-motion').setAttribute('aria-pressed',String(playOrbits));
+ $('orbit-motion').textContent='Orbits live';
  const nodes=Array.from(field.querySelectorAll?.('.orb-body')||[]),sun=field.querySelector?.('.spinning-primary');
  const paths=nodes.map((node,j)=>({node,r:orbitRadius(nodes.length,j,false),spin:node.querySelector('.spinning-world'),label:node.querySelector('text')}));
  const draw=time=>{
@@ -390,9 +393,7 @@ function startOrbit(){
  };
  draw(globalThis.performance?.now?.()||0);
 }
-function refreshMotion(){stopOrbit();if(depthMode){depthView?.setVisible(atlasShown&&page!=='void');depthView?.setMotion(playOrbits&&atlasShown&&!document.hidden);$('orbit-motion').textContent=playOrbits?'Pause orbits':'Play orbits';$('orbit-motion').setAttribute('aria-pressed',String(playOrbits))}else if(page==='system'&&orbitOpen)startOrbit()}
-$('orbit-motion').onclick=()=>{playOrbits=!playOrbits;refreshMotion()};
-mediaMotion?.addEventListener?.('change',event=>{playOrbits=!event.matches;refreshMotion()});
+function refreshMotion(){stopOrbit();if(depthMode){depthView?.setVisible(atlasShown&&page!=='void');depthView?.setMotion(atlasShown&&!document.hidden);$('orbit-motion').textContent='Orbits live'}else if(page==='system'&&orbitOpen)startOrbit()}
 document.addEventListener('visibilitychange',refreshMotion);
 globalThis.addEventListener?.('message',e=>{if(e.source!==globalThis.parent||!['atlas-visible','atlas-hidden'].includes(e.data))return;atlasShown=e.data==='atlas-visible';refreshMotion()});
 
@@ -441,6 +442,7 @@ function globe(cv,p){
  }c.putImageData(im,0,0);
 }
 $('exit-atlas').onclick=()=>{if(parent===window)location.href='../game.html#rulebook';else parent.postMessage('astari-atlas-close',location.origin)};
+$('atlas-back-button').onclick=()=>{if(page==='system'&&orbitOpen||page==='void')$('backchart').click();else $('exit-atlas').click()};
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.target.matches('input'))parent.postMessage('astari-atlas-close','*')});
  sky();resetView();update();
 

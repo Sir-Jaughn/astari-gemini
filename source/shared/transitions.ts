@@ -9,6 +9,54 @@ type TransitionDocument = Document & {
 };
 let current: Transition | undefined;
 let updating = false;
+let contentSequence = 0,
+  contentAnimation: Animation | undefined;
+
+/** Fade the game content without snapshotting its fixed rail and nested atlas iframe. */
+function transitionGameContent(update: () => void) {
+  const host = document.getElementById("main-content");
+  if (!host) {
+    update();
+    return;
+  }
+  const sequence = ++contentSequence;
+  const opacity = getComputedStyle(host).opacity;
+  contentAnimation?.cancel();
+  document.documentElement.dataset.transitioning = "true";
+  const out = host.animate([{ opacity }, { opacity: 0 }], {
+    duration: 110,
+    easing: "ease-out",
+    fill: "forwards",
+  });
+  contentAnimation = out;
+  void out.finished
+    .catch(() => {})
+    .then(() => {
+      if (sequence !== contentSequence) return;
+      updating = true;
+      try {
+        update();
+      } catch (error) {
+        console.error("Workspace navigation failed", error);
+      } finally {
+        updating = false;
+        out.cancel();
+      }
+      const incoming = host.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 220,
+        easing: "cubic-bezier(.2,.8,.2,1)",
+      });
+      contentAnimation = incoming;
+      return incoming.finished
+        .catch(() => {})
+        .finally(() => {
+          if (sequence === contentSequence) {
+            contentAnimation = undefined;
+            delete document.documentElement.dataset.transitioning;
+          }
+        });
+    });
+}
 
 /** Capture the outgoing view before an atomic UI change; cancel stale navigation. */
 export function transitionView(update: () => void) {
@@ -20,6 +68,10 @@ export function transitionView(update: () => void) {
     matchMedia("(prefers-reduced-motion: reduce)").matches
   ) {
     update();
+    return;
+  }
+  if (document.body.classList.contains("game-shell")) {
+    transitionGameContent(update);
     return;
   }
   current?.skipTransition();

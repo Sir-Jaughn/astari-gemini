@@ -1,4 +1,7 @@
 import {
+  Icon
+} from "./assets/chunks/chunk-MAE7C7IG.js";
+import {
   finishBoot,
   require_client,
   require_jsx_runtime,
@@ -6,7 +9,7 @@ import {
   require_react_dom,
   transitionView,
   usePageMotion
-} from "./assets/chunks/chunk-RY356K2X.js";
+} from "./assets/chunks/chunk-5XQINEFU.js";
 import {
   __toESM
 } from "./assets/chunks/chunk-NWFXF4UX.js";
@@ -542,9 +545,70 @@ function Brand() {
     ] })
   ] });
 }
+function WorkspaceActions({ state }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "workspace-menu-content", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { id: "workspace-owner", children: state.workspace?.isOwn !== false ? "Your character workspace" : "Editing " + state.workspace.display + "\u2019s character workspace" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { id: "workspace-info", children: state.workspace?.isOwn !== false ? "Changes are saved to your account." : "Admin edits are saved to this user\u2019s account." })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "workspace-actions", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+        "button",
+        {
+          id: "my-workspace",
+          hidden: state.workspace?.isOwn !== false,
+          onClick: () => run(controller.openOwn),
+          children: "My characters"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+        "button",
+        {
+          id: "refresh-contracts",
+          onClick: () => run(controller.refreshContracts),
+          children: "Refresh contracts"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { id: "export-draft", onClick: controller.exportDraft, children: "Download save" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+        "button",
+        {
+          id: "reload-save",
+          hidden: !state.reloadAvailable,
+          onClick: () => run(controller.reloadSave),
+          children: "Reload cloud save"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { className: "upload-control", children: [
+        "Import offline save",
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+          "input",
+          {
+            id: "import-save",
+            type: "file",
+            accept: ".json,application/json",
+            onChange: (e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (file) run(() => controller.importSave(file));
+            }
+          }
+        )
+      ] })
+    ] })
+  ] });
+}
 function Header({ state }) {
+  const name = state.userDisplay.split(" \xB7 ")[0] || "Account";
+  const initials = name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
   return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", { className: "portal-header", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Brand, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "portal-identity", hidden: state.view === "workspace", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Brand, {}) }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "session-context", hidden: state.view !== "workspace", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "session-orbit", "aria-hidden": "true" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "OSIRIS" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "context-divider" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Campaign workspace" })
+    ] }),
     /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
       "div",
       {
@@ -552,7 +616,6 @@ function Header({ state }) {
         id: "signed-controls",
         hidden: !state.session,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { id: "current-user", children: state.userDisplay }),
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
             "span",
             {
@@ -562,17 +625,59 @@ function Header({ state }) {
               children: state.syncStatus
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { id: "sync-now", onClick: () => run(controller.flush), children: "Save now" }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
             "button",
             {
-              id: "open-admin",
-              hidden: !state.admin,
-              onClick: () => run(controller.openAdmin),
-              children: "Admin"
+              id: "sync-now",
+              className: "quiet-action",
+              onClick: () => run(controller.flush),
+              children: [
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "save", size: 15 }),
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Save now" })
+              ]
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { id: "sign-out", onClick: () => run(controller.signOut), children: "Sign out" })
+          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+            "details",
+            {
+              className: "header-menu workspace-tools",
+              hidden: state.view !== "workspace",
+              children: [
+                /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("summary", { "aria-label": "Workspace tools", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "settings", size: 16 }),
+                  /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Workspace" }),
+                  /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "chevron", size: 13 })
+                ] }),
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)(WorkspaceActions, { state })
+              ]
+            }
+          ),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("details", { className: "header-menu account-menu", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("summary", { "aria-label": "Account menu", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "account-avatar", children: initials }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "account-label", children: name }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "chevron", size: 13 })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "account-menu-content", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { id: "current-user", children: state.userDisplay }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+                "button",
+                {
+                  id: "open-admin",
+                  hidden: !state.admin,
+                  onClick: () => run(controller.openAdmin),
+                  children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "settings" }),
+                    "Admin"
+                  ]
+                }
+              ),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", { id: "sign-out", onClick: () => run(controller.signOut), children: [
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "logout" }),
+                "Sign out"
+              ] })
+            ] })
+          ] })
         ]
       }
     )
@@ -803,57 +908,6 @@ function Workspace({ state }) {
       id: "workspace",
       hidden: state.view !== "workspace",
       children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "workspace-bar", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { id: "workspace-owner", children: state.workspace?.isOwn !== false ? "Your character workspace" : "Editing " + state.workspace.display + "\u2019s character workspace" }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { id: "workspace-info", children: state.workspace?.isOwn !== false ? "Changes are saved to your account." : "Admin edits are saved to this user\u2019s account." })
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "workspace-actions", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-              "button",
-              {
-                id: "my-workspace",
-                hidden: state.workspace?.isOwn !== false,
-                onClick: () => run(controller.openOwn),
-                children: "My characters"
-              }
-            ),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-              "button",
-              {
-                id: "refresh-contracts",
-                onClick: () => run(controller.refreshContracts),
-                children: "Refresh contracts"
-              }
-            ),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { id: "export-draft", onClick: controller.exportDraft, children: "Download save" }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-              "button",
-              {
-                id: "reload-save",
-                hidden: !state.reloadAvailable,
-                onClick: () => run(controller.reloadSave),
-                children: "Reload cloud save"
-              }
-            ),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { className: "upload-control", children: [
-              "Import offline save",
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-                "input",
-                {
-                  id: "import-save",
-                  type: "file",
-                  accept: ".json,application/json",
-                  onChange: (e) => {
-                    const file = e.target.files?.[0];
-                    e.target.value = "";
-                    if (file) run(() => controller.importSave(file));
-                  }
-                }
-              )
-            ] })
-          ] })
-        ] }),
         !state.frameReady && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "workspace-loading", role: "status", children: [
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "uplink-orbit", "aria-hidden": "true", children: "\u2726" }),
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "uplink-track", "aria-hidden": "true" }),
@@ -1033,6 +1087,23 @@ function App() {
   useEffect(() => {
     finishBoot();
     controller.init();
+    const closeMenus = (event) => {
+      for (const menu of document.querySelectorAll(
+        ".header-menu[open]"
+      )) {
+        if (event.type === "keydown" && event.key === "Escape") {
+          menu.open = false;
+          menu.querySelector("summary")?.focus();
+        } else if (event.type === "pointerdown" && !menu.contains(event.target))
+          menu.open = false;
+      }
+    };
+    document.addEventListener("pointerdown", closeMenus);
+    document.addEventListener("keydown", closeMenus);
+    return () => {
+      document.removeEventListener("pointerdown", closeMenus);
+      document.removeEventListener("keydown", closeMenus);
+    };
   }, []);
   return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
     /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Header, { state }),

@@ -1,119 +1,112 @@
+﻿import Icon from "../../shared/Icon";
 export default function CharactersView() {
   return (
     <section
-      id={"characters-view"}
-      className={"tool-view"}
-      aria-labelledby={"characters-title"}
+      id="characters-view"
+      className="tool-view"
+      aria-labelledby="characters-title"
       hidden
     >
-      {"\n      "}
-      <div className={"tool-heading"}>
-        {"\n        "}
+      <div className="tool-heading">
         <div>
-          <p className={"eyebrow"}>{"TABLE TOOLS"}</p>
-          <h1 id={"characters-title"}>{"Character sheets"}</h1>
+          <p className="eyebrow">PERSONNEL</p>
+          <h1 id="characters-title">Character sheets</h1>
+          <p className="page-description">
+            Your crew, their stories, and everything they carry.
+          </p>
         </div>
-        {"\n        "}
-        <div className={"sheet-tools"}>
-          {"\n          "}
-          <button
-            type={"button"}
-            className={"button small"}
-            id={"import-button"}
-          >
-            {"Import"}
+        <div className="sheet-tools">
+          <button type="button" className="button small" id="import-button">
+            <Icon name="upload" size={15} />
+            Import
           </button>
-          {"\n          "}
-          <label className={"check"}>
-            <input type={"checkbox"} id={"include-art"} />
-            {" Include artwork in JSON"}
-          </label>
-          <button
-            type={"button"}
-            className={"button small"}
-            id={"export-button"}
-            disabled
-          >
-            {"Export JSON"}
-          </button>
-          <button className={"button small"} id={"sheet-pdf"} type={"button"}>
-            {"Download PDF"}
-          </button>
-          {"\n          "}
+          <details className="export-menu">
+            <summary>
+              <Icon name="download" size={15} />
+              Export & backup
+              <Icon name="chevron" size={12} />
+            </summary>
+            <div className="export-menu-content">
+              <label className="check">
+                <input type="checkbox" id="include-art" />
+                Include artwork in JSON
+              </label>
+              <button type="button" id="export-button" disabled>
+                Export JSON
+              </button>
+              <button id="sheet-pdf" type="button">
+                Download PDF
+              </button>
+            </div>
+          </details>
           <input
-            type={"file"}
-            id={"import-input"}
-            accept={".json,application/json"}
+            type="file"
+            id="import-input"
+            accept=".json,application/json"
             hidden
           />
-          {"\n        "}
         </div>
-        {"\n      "}
       </div>
-      {"\n      "}
-      <div className={"sheet-grid"}>
-        {"\n        "}
-        <aside className={"panel profiles"} aria-label={"Saved characters"}>
-          {"\n          "}
-          <h2>{"Profiles"}</h2>
-          {"\n          "}
-          <div className={"profile-add"}>
-            <button type={"button"} className={"button small"} id={"new-crew"}>
-              {"New Operator"}
+      <div className="sheet-grid">
+        <aside className="panel profiles" aria-label="Saved characters">
+          <div className="roster-heading">
+            <h2>Your roster</h2>
+            <span className="section-tag">PERSONNEL</span>
+          </div>
+          <div className="profile-add">
+            <button type="button" id="new-crew" className="button">
+              <Icon name="plus" size={16} />
+              New Operator
             </button>
-            <button type={"button"} className={"button small"} id={"new-ai"}>
-              {"New AI"}
+            <button type="button" id="new-ai" className="button">
+              <Icon name="plus" size={16} />
+              New AI
             </button>
-            <button
-              type={"button"}
-              className={"button small"}
-              id={"new-overseer"}
-            >
-              {"New Overseer"}
+            <button type="button" id="new-overseer" className="button">
+              <Icon name="plus" size={16} />
+              New Overseer
             </button>
           </div>
-          {"\n          "}
-          <div id={"profiles"} className={"profile-list"}></div>
-          {"\n          "}
-          <div className={"sample-actions"}>
-            {"\n            "}
-            <button type={"button"} className={"link-button"} id={"load-lio"}>
-              {"Load Lio"}
-            </button>
-            {"\n            "}
-            <button type={"button"} className={"link-button"} id={"load-mica"}>
-              {"Load Mica"}
-            </button>
-            {"\n          "}
-          </div>
-          {"\n          "}
-          <p className={"hint"} id={"storage-status"}>
-            {"Characters save in this browser."}
+          <div id="profiles" className="profile-list" />
+          <details className="starter-profiles">
+            <summary>
+              Try a starter profile
+              <Icon name="chevron" size={12} />
+            </summary>
+            <div className="sample-actions">
+              <button type="button" className="link-button" id="load-lio">
+                Load Lio
+              </button>
+              <button type="button" className="link-button" id="load-mica">
+                Load Mica
+              </button>
+            </div>
+          </details>
+          <p className="hint" id="storage-status">
+            Characters save in this browser.
           </p>
-          {"\n        "}
         </aside>
-        {"\n        "}
         <section
-          className={"panel sheet-panel"}
-          id={"sheet-panel"}
-          aria-label={"Character sheet"}
+          className="panel sheet-panel"
+          id="sheet-panel"
+          aria-label="Character sheet"
         >
-          {"\n          "}
-          <div id={"sheet-content"}>
-            <h2>{"No character selected"}</h2>
-            <p className={"muted"}>
-              {
-                "Choose New Operator, New AI, or New Overseer above, or load a ready-to-play profile from the starter mission."
-              }
-            </p>
+          <div id="sheet-content">
+            <div className="empty-state">
+              <div className="empty-mark">
+                <Icon name="crew" size={32} />
+              </div>
+              <span className="empty-kicker">PERSONNEL ARCHIVE</span>
+              <h2>A new story starts here</h2>
+              <p>
+                Build an Operator, an AI, or an Overseer. Your character,
+                equipment and progression will live in this workspace.
+              </p>
+            </div>
           </div>
-          {"\n        "}
         </section>
-        {"\n      "}
       </div>
-      {"\n      "}
-      <p id={"sheet-status"} className={"tool-status"} role={"status"}></p>
-      {"\n    "}
+      <p id="sheet-status" className="tool-status" role="status" />
     </section>
   );
 }

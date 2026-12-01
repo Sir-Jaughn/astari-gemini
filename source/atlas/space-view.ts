@@ -1,5 +1,9 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import {
+  createGalaxyEnvironment,
+  type NebulaRecord,
+} from "./galaxy-environment";
 
 export interface SpaceSystem {
   id: string;
@@ -18,6 +22,8 @@ export interface SpacePlanet {
   ring?: boolean;
 }
 export interface SpaceSnapshot {
+  nebulae: NebulaRecord[];
+  galactic: boolean;
   systems: SpaceSystem[];
   lanes: [string, string, boolean][];
   local: {
@@ -68,30 +74,8 @@ export function createSpaceView(host: HTMLElement, hooks: Hooks) {
   fillLight.position.set(-200, 400, 300);
   scene.add(fillLight);
 
-  let seed = 813;
-  const random = () => {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
-  const stars = new Float32Array(3600 * 3);
-  for (let i = 0; i < stars.length; i += 3) {
-    const a = random() * Math.PI * 2,
-      z = random() * 2 - 1,
-      r = 6000 + random() * 3500;
-    stars[i] = Math.sqrt(1 - z * z) * Math.cos(a) * r;
-    stars[i + 1] = z * r;
-    stars[i + 2] = Math.sqrt(1 - z * z) * Math.sin(a) * r;
-  }
-  const starGeometry = new THREE.BufferGeometry();
-  starGeometry.setAttribute("position", new THREE.BufferAttribute(stars, 3));
-  const starMaterial = new THREE.PointsMaterial({
-    color: "#b6cce8",
-    size: 3,
-    sizeAttenuation: true,
-    transparent: true,
-    opacity: 0.75,
-  });
-  scene.add(new THREE.Points(starGeometry, starMaterial));
+  const environment = createGalaxyEnvironment();
+  scene.add(environment.root);
 
   const glowCanvas = document.createElement("canvas");
   glowCanvas.width = glowCanvas.height = 128;
@@ -267,7 +251,12 @@ export function createSpaceView(host: HTMLElement, hooks: Hooks) {
     orbiters = [];
     content.traverse((object) => {
       const mesh = object as THREE.Mesh;
-      if (mesh.geometry && mesh.geometry !== sphere) mesh.geometry.dispose();
+      if (
+        mesh.geometry &&
+        !(object instanceof THREE.Sprite) &&
+        mesh.geometry !== sphere
+      )
+        mesh.geometry.dispose();
       const materials = Array.isArray(mesh.material)
         ? mesh.material
         : mesh.material
@@ -377,9 +366,19 @@ export function createSpaceView(host: HTMLElement, hooks: Hooks) {
       ? "system:" + snapshot.local.id
       : "sector:" + snapshot.systems.map((system) => system.id).join("|");
     const changed = key !== sceneKey;
+    const orbitalState = new Map(
+      !changed && local
+        ? orbiters.map((body) => [
+            body.mesh.userData.planet,
+            { angle: body.angle, rotation: body.mesh.rotation.y },
+          ])
+        : [],
+    );
     sceneKey = key;
     local = !!snapshot.local;
     clear();
+    let midX = 0,
+      midY = 0;
     if (snapshot.local) {
       const system = snapshot.local;
       const primaries = system.stars?.length
@@ -423,7 +422,9 @@ export function createSpaceView(host: HTMLElement, hooks: Hooks) {
           }),
         );
         mesh.scale.setScalar(14 + (index % 3) * 3);
-        const angle = 0.65 + index * 2.4;
+        const priorOrbit = orbitalState.get(index);
+        const angle = priorOrbit?.angle ?? 0.65 + index * 2.4;
+        mesh.rotation.y = priorOrbit?.rotation ?? 0;
         mesh.position.set(
           Math.cos(angle) * distance,
           0,
@@ -474,12 +475,12 @@ export function createSpaceView(host: HTMLElement, hooks: Hooks) {
       radius = 220 + Math.max(0, system.planets.length - 1) * 115;
     } else {
       const systems = snapshot.systems;
-      const midX = systems.length
+      midX = systems.length
         ? (Math.min(...systems.map((s) => s.x)) +
             Math.max(...systems.map((s) => s.x))) /
           2
         : 0;
-      const midY = systems.length
+      midY = systems.length
         ? (Math.min(...systems.map((s) => s.y)) +
             Math.max(...systems.map((s) => s.y))) /
           2
@@ -528,6 +529,15 @@ export function createSpaceView(host: HTMLElement, hooks: Hooks) {
         ...[...positions.values()].map((position) => position.length() + 50),
       );
     }
+    environment.configure(
+      key,
+      snapshot.nebulae,
+      midX,
+      midY,
+      radius,
+      local,
+      snapshot.galactic,
+    );
     if (changed || !fitted) fit();
     schedule();
   }
@@ -611,8 +621,7 @@ export function createSpaceView(host: HTMLElement, hooks: Hooks) {
       clear();
       sphere.dispose();
       glowTexture.dispose();
-      starGeometry.dispose();
-      starMaterial.dispose();
+      environment.dispose();
       renderer.dispose();
       document.removeEventListener("visibilitychange", visibility);
       document.removeEventListener("astari-atlas-panels", panelsChanged);

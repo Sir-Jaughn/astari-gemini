@@ -288,6 +288,43 @@ var require_react = __commonJS({
   }
 });
 
+// node_modules/react/cjs/react-jsx-runtime.production.min.js
+var require_react_jsx_runtime_production_min = __commonJS({
+  "node_modules/react/cjs/react-jsx-runtime.production.min.js"(exports) {
+    "use strict";
+    var f = require_react();
+    var k = Symbol.for("react.element");
+    var l = Symbol.for("react.fragment");
+    var m = Object.prototype.hasOwnProperty;
+    var n = f.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED.ReactCurrentOwner;
+    var p = { key: true, ref: true, __self: true, __source: true };
+    function q(c, a, g) {
+      var b, d = {}, e = null, h = null;
+      void 0 !== g && (e = "" + g);
+      void 0 !== a.key && (e = "" + a.key);
+      void 0 !== a.ref && (h = a.ref);
+      for (b in a) m.call(a, b) && !p.hasOwnProperty(b) && (d[b] = a[b]);
+      if (c && c.defaultProps) for (b in a = c.defaultProps, a) void 0 === d[b] && (d[b] = a[b]);
+      return { $$typeof: k, type: c, key: e, ref: h, props: d, _owner: n.current };
+    }
+    exports.Fragment = l;
+    exports.jsx = q;
+    exports.jsxs = q;
+  }
+});
+
+// node_modules/react/jsx-runtime.js
+var require_jsx_runtime = __commonJS({
+  "node_modules/react/jsx-runtime.js"(exports, module) {
+    "use strict";
+    if (true) {
+      module.exports = require_react_jsx_runtime_production_min();
+    } else {
+      module.exports = null;
+    }
+  }
+});
+
 // node_modules/scheduler/cjs/scheduler.production.min.js
 var require_scheduler_production_min = __commonJS({
   "node_modules/scheduler/cjs/scheduler.production.min.js"(exports) {
@@ -7220,50 +7257,61 @@ var require_client = __commonJS({
   }
 });
 
-// node_modules/react/cjs/react-jsx-runtime.production.min.js
-var require_react_jsx_runtime_production_min = __commonJS({
-  "node_modules/react/cjs/react-jsx-runtime.production.min.js"(exports) {
-    "use strict";
-    var f = require_react();
-    var k = Symbol.for("react.element");
-    var l = Symbol.for("react.fragment");
-    var m = Object.prototype.hasOwnProperty;
-    var n = f.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED.ReactCurrentOwner;
-    var p = { key: true, ref: true, __self: true, __source: true };
-    function q(c, a, g) {
-      var b, d = {}, e = null, h = null;
-      void 0 !== g && (e = "" + g);
-      void 0 !== a.key && (e = "" + a.key);
-      void 0 !== a.ref && (h = a.ref);
-      for (b in a) m.call(a, b) && !p.hasOwnProperty(b) && (d[b] = a[b]);
-      if (c && c.defaultProps) for (b in a = c.defaultProps, a) void 0 === d[b] && (d[b] = a[b]);
-      return { $$typeof: k, type: c, key: e, ref: h, props: d, _owner: n.current };
-    }
-    exports.Fragment = l;
-    exports.jsx = q;
-    exports.jsxs = q;
-  }
-});
-
-// node_modules/react/jsx-runtime.js
-var require_jsx_runtime = __commonJS({
-  "node_modules/react/jsx-runtime.js"(exports, module) {
-    "use strict";
-    if (true) {
-      module.exports = require_react_jsx_runtime_production_min();
-    } else {
-      module.exports = null;
-    }
-  }
-});
-
 // source/shared/transitions.ts
 var current;
 var updating = false;
+var contentSequence = 0;
+var contentAnimation;
+function transitionGameContent(update) {
+  const host = document.getElementById("main-content");
+  if (!host) {
+    update();
+    return;
+  }
+  const sequence = ++contentSequence;
+  const opacity = getComputedStyle(host).opacity;
+  contentAnimation?.cancel();
+  document.documentElement.dataset.transitioning = "true";
+  const out = host.animate([{ opacity }, { opacity: 0 }], {
+    duration: 110,
+    easing: "ease-out",
+    fill: "forwards"
+  });
+  contentAnimation = out;
+  void out.finished.catch(() => {
+  }).then(() => {
+    if (sequence !== contentSequence) return;
+    updating = true;
+    try {
+      update();
+    } catch (error) {
+      console.error("Workspace navigation failed", error);
+    } finally {
+      updating = false;
+      out.cancel();
+    }
+    const incoming = host.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: 220,
+      easing: "cubic-bezier(.2,.8,.2,1)"
+    });
+    contentAnimation = incoming;
+    return incoming.finished.catch(() => {
+    }).finally(() => {
+      if (sequence === contentSequence) {
+        contentAnimation = void 0;
+        delete document.documentElement.dataset.transitioning;
+      }
+    });
+  });
+}
 function transitionView(update) {
   const doc = document;
   if (updating || !doc.startViewTransition || document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) {
     update();
+    return;
+  }
+  if (document.body.classList.contains("game-shell")) {
+    transitionGameContent(update);
     return;
   }
   current?.skipTransition();
@@ -7352,13 +7400,13 @@ function usePageMotion() {
 
 export {
   require_react,
+  require_jsx_runtime,
   require_react_dom,
   require_client,
   transitionView,
   finishBoot,
   installPageMotion,
-  usePageMotion,
-  require_jsx_runtime
+  usePageMotion
 };
 /*! Bundled license information:
 
@@ -7366,6 +7414,17 @@ react/cjs/react.production.min.js:
   (**
    * @license React
    * react.production.min.js
+   *
+   * Copyright (c) Facebook, Inc. and its affiliates.
+   *
+   * This source code is licensed under the MIT license found in the
+   * LICENSE file in the root directory of this source tree.
+   *)
+
+react/cjs/react-jsx-runtime.production.min.js:
+  (**
+   * @license React
+   * react-jsx-runtime.production.min.js
    *
    * Copyright (c) Facebook, Inc. and its affiliates.
    *
@@ -7388,17 +7447,6 @@ react-dom/cjs/react-dom.production.min.js:
   (**
    * @license React
    * react-dom.production.min.js
-   *
-   * Copyright (c) Facebook, Inc. and its affiliates.
-   *
-   * This source code is licensed under the MIT license found in the
-   * LICENSE file in the root directory of this source tree.
-   *)
-
-react/cjs/react-jsx-runtime.production.min.js:
-  (**
-   * @license React
-   * react-jsx-runtime.production.min.js
    *
    * Copyright (c) Facebook, Inc. and its affiliates.
    *
