@@ -19,6 +19,14 @@ Add these exact Redirect URLs, keeping other intended existing entries:
 
 Save changes.
 
+After renaming the GitHub account, request a fresh reset email from the new site. Previously sent links retain their old redirect address and cannot be repaired. Expired or already-used links also require a fresh email.
+
+## Account directory
+
+The additive database update is in `supabase/admin-accounts.sql`. The hosted project has this update installed. The app uses `astari_admin_accounts()` to show email, confirmation and sign-in dates, role, characters and mission counts to authenticated campaign administrators only.
+
+Database operators can query `select * from astari_private.account_directory;` in the Supabase SQL Editor. This private view is not readable by ordinary app accounts. Password hashes and recovery/session tokens are not included. Supabase Authentication > Users provides account recovery tools; existing passwords cannot be displayed.
+
 ## 3. Supabase branded email
 
 Open https://supabase.com/dashboard/project/vhejcbmkpkfuclaemhmt/auth/templates

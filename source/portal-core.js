@@ -4,6 +4,7 @@ export function createPortalController(config = window.ASTARI_CONFIG) {
   let db, user = null, member = null, admin = false, workspace = null, board = emptyBoard(), accepted = [];
   let frame = null, timer = null, poll = null, booting = false, initialized = false;
   let recoveryUser = null;
+  let boardRequest = null;
   let revision = {
     view: "access",
     mode: "signin",
@@ -14,6 +15,8 @@ export function createPortalController(config = window.ASTARI_CONFIG) {
     authNotice: "",
     notice: "",
     syncStatus: "",
+    missionStatus: "Connecting missions…",
+    missionError: false,
     authBusy: false,
     connected: false,
     waitingTitle: "Waiting for account access",
@@ -63,6 +66,9 @@ export function createPortalController(config = window.ASTARI_CONFIG) {
     const url = new URL(location.href);
     url.searchParams.delete("recovery");
     url.searchParams.delete("code");
+    url.searchParams.delete("error");
+    url.searchParams.delete("error_code");
+    url.searchParams.delete("error_description");
     url.hash = "";
     history.replaceState(null, "", url.pathname + url.search);
   }
@@ -154,6 +160,8 @@ export function createPortalController(config = window.ASTARI_CONFIG) {
       authNotice,
       notice: "",
       syncStatus: "",
+      missionStatus: "Connecting missions…",
+      missionError: false,
       workspace: null,
       frameSrc: "about:blank",
       frameReady: false,
@@ -198,14 +206,33 @@ export function createPortalController(config = window.ASTARI_CONFIG) {
       if (!await refreshBoard(false)) return;
       await loadWorkspace(user.id, member.display_name);
       stopPolling();
-      poll = setInterval(() => refreshBoard(true).catch((error) => notice("Could not refresh missions: " + errorText(error))), 3e4);
+      poll = setInterval(() => {
+        if (typeof document !== "undefined" && document.hidden) return;
+        refreshBoard(true).catch(() => {});
+      }, 3e4);
     } catch (error) {
       update({ view: "waiting", waitingTitle: "Account setup or connection required", waitingText: errorText(error), syncStatus: "Disconnected" });
     } finally {
       booting = false;
     }
   }
-  async function refreshBoard(updateFrame = true) {
+  function refreshBoard(updateFrame = true) {
+    if (boardRequest) return boardRequest;
+    boardRequest = readBoard(updateFrame).then((loaded) => {
+      if (loaded) {
+        if (revision.missionError) notice("Mission connection restored.");
+        update({ missionStatus: "Missions connected", missionError: false });
+      }
+      return loaded;
+    }).catch((error) => {
+      const firstFailure = !revision.missionError;
+      update({ missionStatus: "Missions offline · showing last loaded board", missionError: true });
+      if (firstFailure) notice("Mission refresh failed. Showing the last loaded board; retry from Workspace → Refresh contracts.");
+      throw error;
+    }).finally(() => { boardRequest = null; });
+    return boardRequest;
+  }
+  async function readBoard(updateFrame = true) {
     if (!user) return false;
     if (!result(await db.rpc("astari_is_active"))) {
       member = result(await db.from("astari_members").select("user_id,display_name,status").eq("user_id", user.id).single());
@@ -385,7 +412,7 @@ export function createPortalController(config = window.ASTARI_CONFIG) {
     update({ adminLoading: true });
     try {
       const [members, saves, acceptances] = await Promise.all([
-        db.from("astari_members").select("user_id,display_name,status,created_at").order("created_at"),
+        db.rpc("astari_admin_accounts"),
         db.from("astari_player_saves").select("user_id,revision,updated_at"),
         db.from("astari_contract_acceptances").select("user_id,mission_id,accepted_at").order("accepted_at", { ascending: false })
       ]).then((responses) => responses.map(result));
@@ -414,6 +441,7 @@ export function createPortalController(config = window.ASTARI_CONFIG) {
     const url = new URL(location.href), fragment = new URLSearchParams(url.hash.slice(1));
     const recoveryLink = url.searchParams.get("recovery") === "1" || fragment.get("type") === "recovery";
     const recoveryToken = fragment.get("type") === "recovery" ? fragment.get("access_token") : null;
+    const recoveryFailure = fragment.get("error_code") || url.searchParams.get("error_code") || fragment.get("error") || url.searchParams.get("error");
     if (recoveryLink) update({ mode: "recovery", authNotice: "Checking your recovery link...", recoveryReady: false });
     db = window.supabase.createClient(config.url, config.publishableKey);
     update({ connected: true });
@@ -443,7 +471,10 @@ export function createPortalController(config = window.ASTARI_CONFIG) {
         event.returnValue = "";
       }
     });
-    if (recoveryLink) {
+    if (recoveryFailure) {
+      clearRecoveryUrl();
+      update({ mode: "reset", view: "access", recoveryReady: false, authNotice: "This reset link has expired, was already used, or is invalid. Request a new email from this page and open only the newest link." });
+    } else if (recoveryLink) {
       db.auth.getSession().then((response) => {
         if (revision.mode !== "recovery" || revision.recoveryReady) return;
         const session = response.data?.session;
@@ -480,7 +511,11 @@ export function createPortalController(config = window.ASTARI_CONFIG) {
     attachFrame,
     frameLoaded,
     refreshContracts: async () => {
-      if (await refreshBoard(true)) notice("Contracts refreshed.");
+      try {
+        if (await refreshBoard(true)) notice("Contracts refreshed.");
+      } catch {
+        notice("Mission refresh failed. Check your connection and retry from Workspace → Refresh contracts. Your last loaded board is still available.");
+      }
     },
     notice,
     run: run2
