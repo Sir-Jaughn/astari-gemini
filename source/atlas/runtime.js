@@ -3,6 +3,7 @@ import {initializeDock} from './dock.js';
 import {completeAntariSector} from './antari.js';
 import {initializeAtlasChrome} from './chrome.js';
 import {transitionView} from '../shared/transitions';
+import {loadSpaceView} from './load-space-view';
 // Imperative renderer: owns only dynamic chart and dossier descendants.
 export function initializeAtlas(){
 let {fronts,systems,lanes,factions,syndicates,secret,voidSeal}=createCatalogue();
@@ -67,7 +68,7 @@ $('depth-view').onclick=async()=>{
  if(depthMode){depthMode=false;syncSpaceView();refreshMotion();return;}
  const btn=$('depth-view');depthLoading=true;btn.disabled=true;btn.textContent='Loading 3D…';$('space-status').hidden=true;$('space-loading').hidden=false;
  try{
-  if(!depthView){const {createSpaceView}=await import('./space-view');depthView=createSpaceView($('space-view'),{onSystem:id=>choose(number(id)),onPlanet:i=>action('planet',i),onError:depthFallback});}
+  if(!depthView){const {createSpaceView}=await loadSpaceView();depthView=createSpaceView($('space-view'),{onSystem:id=>choose(number(id)),onPlanet:i=>action('planet',i),onError:depthFallback});}
   depthMode=true;syncSpaceView();
  }catch(error){console.warn('3D atlas could not start',error);depthFallback(error);}
  finally{depthLoading=false;btn.disabled=false;requestAnimationFrame(()=>$('space-loading').hidden=true);}

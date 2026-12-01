@@ -1,11 +1,11 @@
 const esbuild = require('esbuild');
 const fs = require('node:fs');
 const path = require('node:path');
-const {options, copyStyles} = require('../build.cjs');
+const {options, copyStyles, writeAtlasManifest} = require('../build.cjs');
 
 process.chdir(path.join(__dirname, '..'));
 (async () => {
-  const context = await esbuild.context(options);
+  const context = await esbuild.context({...options,plugins:[{name:'atlas-manifest',setup(build){build.onEnd(result=>{if(!result.errors.length)writeAtlasManifest(result.metafile)})}}]});
   await context.rebuild();
   copyStyles();
   await context.watch();

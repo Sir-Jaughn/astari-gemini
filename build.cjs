@@ -4,6 +4,7 @@ const options = {
   entryPoints: {portal:'source/portal.tsx', game:'source/game/main.tsx', 'atlas/app':'source/atlas/main.tsx'},
   bundle: true,
   splitting: true,
+  metafile: true,
   format: 'esm',
   target: 'es2021',
   jsx: 'automatic',
@@ -13,6 +14,11 @@ const options = {
   legalComments: 'eof',
   minify: false
 };
+function writeAtlasManifest(metafile) {
+  const entry = Object.entries(metafile.outputs).find(([, output]) => output.entryPoint === 'source/atlas/space-view.ts')?.[0];
+  if (!entry || !/^assets\/chunks\/space-view-[A-Z0-9]{8}\.js$/.test(entry)) throw new Error('The build did not emit the 3D atlas entry.');
+  fs.writeFileSync('assets/atlas-3d.json', JSON.stringify({entry:entry.slice('assets/'.length)})+'\n');
+}
 function copyStyles() {
   fs.mkdirSync('assets', {recursive: true});
   fs.writeFileSync('assets/game.css', fs.readFileSync('source/game/game.css','utf8').replaceAll('assets/images/', 'images/'));
@@ -22,14 +28,10 @@ function copyStyles() {
   fs.copyFileSync('source/atlas/immersive.css','atlas/immersive.css');
 }
 if (require.main === module) {
-  // Only remove obsolete generated shared chunks; all source and image assets remain.
-  if (fs.existsSync('assets/chunks')) {
-    for (const file of fs.readdirSync('assets/chunks')) {
-      if (/^(?:chunk|space-view)-[A-Z0-9]{8}\.js$/.test(file)) fs.unlinkSync('assets/chunks/'+file);
-    }
-  }
-  esbuild.buildSync(options);
+  // Keep immutable chunks: cached pages and open tabs may still import older versions.
+  const result = esbuild.buildSync(options);
+  writeAtlasManifest(result.metafile);
   copyStyles();
   console.log('Built React portal, game, atlas, shared chunks and styles.');
 }
-module.exports = {options, copyStyles};
+module.exports = {options, copyStyles, writeAtlasManifest};
