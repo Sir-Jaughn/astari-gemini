@@ -1,7 +1,14 @@
 {
-  "name": "astari-gemini-portal",
-  "version": "0.35.7",
+  "name": "astari-gemini",
+  "version": "0.35.9",
   "private": true,
-  "scripts": {"build": "node build.cjs"},
-  "devDependencies": {"esbuild": "0.25.4"}
+  "type": "module",
+  "scripts": {
+    "dev": "node dev-server.cjs",
+    "build": "node build.cjs",
+    "test": "node tests/atlas.test.cjs && node tests/portal.test.cjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.4"
+  }
 }
