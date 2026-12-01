@@ -556,6 +556,28 @@ function initializeAtlasChrome() {
   update();
 }
 
+// source/atlas/load-space-view.ts
+async function loadSpaceView() {
+  try {
+    return await import("../assets/chunks/space-view-ZX3DSOUX.js");
+  } catch {
+    const manifestUrl = new URL("../assets/atlas-3d.json", import.meta.url);
+    manifestUrl.searchParams.set("refresh", String(Date.now()));
+    const response = await fetch(manifestUrl, { cache: "no-store" });
+    if (!response.ok) throw new Error("ATLAS_MODULE_LOAD_FAILED");
+    const manifest = await response.json();
+    const entry = manifest?.entry;
+    if (typeof entry !== "string" || !/^chunks\/space-view-[A-Z0-9]{8}\.js$/.test(entry))
+      throw new Error("ATLAS_MODULE_LOAD_FAILED");
+    const moduleUrl = new URL(entry, manifestUrl);
+    moduleUrl.searchParams.set("retry", crypto.randomUUID());
+    const module = await import(moduleUrl.href);
+    if (typeof module.createSpaceView !== "function")
+      throw new Error("ATLAS_MODULE_LOAD_FAILED");
+    return module;
+  }
+}
+
 // source/atlas/runtime.js
 function initializeAtlas() {
   let { fronts, systems, lanes, factions, syndicates, secret, voidSeal } = createCatalogue();
@@ -644,7 +666,7 @@ function initializeAtlas() {
     $("space-loading").hidden = false;
     try {
       if (!depthView) {
-        const { createSpaceView } = await import("../assets/chunks/space-view-ZX3DSOUX.js");
+        const { createSpaceView } = await loadSpaceView();
         depthView = createSpaceView($("space-view"), { onSystem: (id) => choose(number(id)), onPlanet: (i) => action("planet", i), onError: depthFallback });
       }
       depthMode = true;

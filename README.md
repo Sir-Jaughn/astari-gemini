@@ -81,4 +81,6 @@ Run `npm ci`, `npm run build`, and the verification commands above. Publish thes
 
 All browser paths are relative, including shared chunks, so the existing GitHub Pages repository subpath remains supported. Existing `/game.html` and `/atlas/` links remain valid. Build output is committed alongside source for the existing static hosting workflow. `npm run preview` serves the built site locally.
 
+Publish `assets/atlas-3d.json` together with the generated bundles. It points to the current 3D entry so an older Atlas page can recover from a missing or failed module download. Builds retain previous hashed chunks for cached pages and open tabs; do not remove those chunks during deployment. **Retry 3D** fetches the current manifest and uses a fresh module URL to avoid the browser caching an earlier failed import.
+
 No database or authentication changes are part of this migration. Keep existing backend configuration and redirect settings. Recovery email templates remain HTML because email clients do not run React or JavaScript. Keep secret keys, passwords and SMTP credentials out of this public repository.

@@ -172,3 +172,7 @@ body.atlas-shell{height:100dvh;overflow:hidden;background:#040a12}
 .void-accretion{transform-box:fill-box;transform-origin:center;animation:void-accretion 16s linear infinite}
 @keyframes void-accretion{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.void-accretion{animation:none}}
+
+/* Keep recovery actions clear of the chart title and bottom camera dock. */
+.atlas-shell .space-status{bottom:176px;z-index:8}
+@media(max-width:800px){.atlas-shell .space-status{bottom:208px}}
