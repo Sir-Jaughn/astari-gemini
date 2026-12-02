@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { asteroidBelt, fracturedWorld, stellarHeight, voidScenery } from "./space-scenery";
+import { createGravityLens } from "./gravity-lens";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { createAtlasRenderer } from "./renderer";
 import {
@@ -81,6 +82,8 @@ export function createSpaceView(host: HTMLElement, hooks: Hooks) {
   scene.add(fillLight);
 
   const environment = createGalaxyEnvironment();
+  let gravityLens: ReturnType<typeof createGravityLens> | null = null;
+  let inVoid = false;
   scene.add(environment.root);
 
   const glowCanvas = document.createElement("canvas");
@@ -313,7 +316,10 @@ export function createSpaceView(host: HTMLElement, hooks: Hooks) {
       if (progress === 1) flight = null;
     }
     controls.update();
-    renderer.render(scene, camera);
+    if (inVoid) {
+      gravityLens ??= createGravityLens(renderer);
+      gravityLens.render(scene, camera, sceneryTime);
+    } else renderer.render(scene, camera);
     const width = host.clientWidth,
       height = host.clientHeight;
     const occupied: { x: number; y: number; w: number }[] = [];
@@ -377,6 +383,8 @@ export function createSpaceView(host: HTMLElement, hooks: Hooks) {
     schedule();
   }
   function setScene(snapshot: SpaceSnapshot) {
+    inVoid = !!snapshot.void;
+    if (!inVoid && gravityLens) { gravityLens.dispose(); gravityLens = null; }
     motion = snapshot.motion;
     const key = snapshot.void ? "void" : snapshot.local
       ? "system:" + snapshot.local.id
@@ -665,6 +673,7 @@ export function createSpaceView(host: HTMLElement, hooks: Hooks) {
       sphere.dispose();
       glowTexture.dispose();
       environment.dispose();
+      gravityLens?.dispose();
       renderer.dispose();
       document.removeEventListener("visibilitychange", visibility);
       reducedMotion.removeEventListener("change", schedule);
