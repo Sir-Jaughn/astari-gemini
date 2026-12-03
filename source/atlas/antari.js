@@ -22,6 +22,13 @@ export function completeAntariSector(payload) {
   // Abode and a previously positioned Atos must not pull the cluster's center off-axis.
   const x = (minX + maxX) / 2,
     y = (minY + maxY) / 2;
+  const radius = Math.max(300, (maxX - minX) / 2, (maxY - minY) / 2);
+  const phase = record => (Math.atan2(record.y - y, record.x - x) + Math.PI * 2 / 3 + Math.PI * 2 + 1e-8) % (Math.PI * 2);
+  const ordered = [...cluster].sort((a, b) => phase(a) - phase(b));
+  const formation = new Map(ordered.map((record, index) => {
+    const angle = -Math.PI * 2 / 3 + index * Math.PI * 2 / ordered.length;
+    return [record.id, { x: Math.round((x + Math.cos(angle) * radius) * 1e6) / 1e6, y: Math.round((y + Math.sin(angle) * radius) * 1e6) / 1e6 }];
+  }));
   const system = existing || {
     id: "Atos",
     x,
@@ -75,6 +82,7 @@ export function completeAntariSector(payload) {
         ? {
             ...record,
             cap: false,
+            ...formation.get(record.id),
             ...(isAbode(record)
               ? { x: maxX + Math.max(300, (maxX - minX) * 0.65), y }
               : {}),

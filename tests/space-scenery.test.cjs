@@ -23,6 +23,8 @@ const disk = root.getObjectByName('Central black hole').children.find(object=>ob
 const remnant = root.getObjectByName('Tidal remnant 1');
 const before = remnant.position.clone();
 animate(12);
+assert.ok(root.getObjectByName('Central black hole').position.length()>10,'singularity drifts through the tidal field');
+assert.notEqual(root.getObjectByName('Precessing photon ring 1').rotation.y,0);
 assert.equal(disk.material.uniforms.time.value,12);
 assert.ok(remnant.position.distanceTo(before)>1,'broken worlds drift under the tidal pull');
 for(const name of ['Inward spacetime ripples','Tidal light trails','Matter falling into the horizon']) {

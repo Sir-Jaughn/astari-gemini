@@ -27,8 +27,8 @@ export function createGravityLens(renderer: THREE.WebGLRenderer) {
         float reach=1.-smoothstep(h*2.,h*8.,r);
         float innerFade=smoothstep(h*1.15,h*2.5,r);
         float pull=h*h*.85/max(r,h*.6)*reach*innerFade;
-        float ripple=sin(r/h*5.+time*1.25)*h*.065*reach*innerFade;
-        float twist=pow(h/max(r,h),1.7)*(.48+.12*sin(time*.32));
+        float ripple=(sin(r/h*5.-time*1.8)+.4*sin(atan(p.y,p.x)*6.+time*.7))*h*.12*reach*innerFade;
+        float twist=pow(h/max(r,h),1.7)*(.7+.2*sin(time*.42));
         float angle=atan(p.y,p.x)+twist*reach;
         vec2 ray=vec2(cos(angle),sin(angle));
         vec2 warped=center+ray*(r+pull+ripple)/metric;
@@ -51,13 +51,13 @@ export function createGravityLens(renderer: THREE.WebGLRenderer) {
   const screenCamera = new THREE.Camera();
   const size = new THREE.Vector2(), center = new THREE.Vector3(), rim = new THREE.Vector3();
   return {
-    render(scene: THREE.Scene, camera: THREE.PerspectiveCamera, time: number) {
-      center.set(0, 0, 0).project(camera);
+    render(scene: THREE.Scene, camera: THREE.PerspectiveCamera, time: number, origin = new THREE.Vector3()) {
+      center.copy(origin).project(camera);
       if (center.z < -1 || center.z > 1) { renderer.render(scene, camera); return; }
       renderer.getDrawingBufferSize(size);
       if (target.width !== size.x || target.height !== size.y) target.setSize(size.x, size.y);
       // Project a camera-facing radius so the effect follows orbit, pan, zoom and panel offsets.
-      rim.setFromMatrixColumn(camera.matrixWorld, 1).multiplyScalar(90).project(camera);
+      rim.setFromMatrixColumn(camera.matrixWorld, 1).multiplyScalar(90).add(origin).project(camera);
       material.uniforms.center.value.set(center.x * .5 + .5, center.y * .5 + .5);
       material.uniforms.horizon.value = Math.abs(rim.y - center.y) * .5;
       material.uniforms.aspect.value = size.x / size.y;

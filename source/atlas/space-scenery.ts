@@ -62,6 +62,16 @@ export function voidScenery(parent: THREE.Group) {
   const disk = new THREE.Mesh(new THREE.PlaneGeometry(620, 620), material);
   disk.rotation.x = -Math.PI / 2;
   hole.add(disk);
+  const photonRings: THREE.Mesh[] = [];
+  for (let i = 0; i < 3; i++) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(94 + i * 6, .6 + i * .2, 8, 128), new THREE.MeshBasicMaterial({
+      color: i === 1 ? "#c9a5ff" : "#ffcf90", transparent: true, opacity: .65 - i * .14,
+      blending: THREE.AdditiveBlending, depthWrite: false,
+    }));
+    ring.name = "Precessing photon ring " + (i + 1);
+    photonRings.push(ring);
+    hole.add(ring);
+  }
   // A plunging, curved coordinate field makes the inward drag legible at any camera angle.
   const fabricMaterial = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
@@ -142,6 +152,12 @@ export function voidScenery(parent: THREE.Group) {
   parent.add(debris);
   return (elapsed: number) => {
     clock.value = elapsed;
+    hole.position.set(Math.sin(elapsed * .16) * 20, Math.sin(elapsed * .21) * 12, Math.cos(elapsed * .16) * 14);
+    hole.rotation.z = .16 + Math.sin(elapsed * .12) * .1;
+    disk.rotation.z = elapsed * .055;
+    photonRings.forEach((ring, i) => {
+      ring.rotation.set(.55 + i * .48 + Math.sin(elapsed * .17 + i) * .12, elapsed * .09 + i, elapsed * .04);
+    });
     debris.rotation.y = elapsed * 0.035;
     for (const [index, world] of worlds.entries()) {
       const angle = world.angle + elapsed * .018 / (1 + index * .13);

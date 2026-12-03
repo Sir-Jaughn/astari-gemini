@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { asteroidBelt, fracturedWorld, stellarHeight, voidScenery } from "./space-scenery";
 import { createGravityLens } from "./gravity-lens";
+import { dimensionScenery } from "./dimension-scenery";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { createAtlasRenderer } from "./renderer";
 import {
@@ -17,6 +18,7 @@ export interface SpaceSystem {
   capital: boolean;
   selected: boolean;
   dim: boolean;
+  faction?: number;
 }
 export interface SpacePlanet {
   name: string;
@@ -30,6 +32,7 @@ export interface SpaceSnapshot {
   nebulae: NebulaRecord[];
   galactic: boolean;
   void?: boolean;
+  antari?: boolean;
   systems: SpaceSystem[];
   lanes: [string, string, boolean][];
   local: {
@@ -318,7 +321,7 @@ export function createSpaceView(host: HTMLElement, hooks: Hooks) {
     controls.update();
     if (inVoid) {
       gravityLens ??= createGravityLens(renderer);
-      gravityLens.render(scene, camera, sceneryTime);
+      gravityLens.render(scene, camera, sceneryTime, content.getObjectByName("Central black hole")?.position);
     } else renderer.render(scene, camera);
     const width = host.clientWidth,
       height = host.clientHeight;
@@ -534,7 +537,7 @@ export function createSpaceView(host: HTMLElement, hooks: Hooks) {
         : 0;
       const positions = new Map<string, THREE.Vector3>();
       for (const system of systems) {
-        const position = new THREE.Vector3(system.x - midX, stellarHeight(system.id), system.y - midY);
+        const position = new THREE.Vector3(system.x - midX, system.faction === 4 ? 0 : stellarHeight(system.id), system.y - midY);
         positions.set(system.id, position);
         const mesh = star(
           position,
@@ -575,6 +578,14 @@ export function createSpaceView(host: HTMLElement, hooks: Hooks) {
         180,
         ...[...positions.values()].map((position) => position.length() + 50),
       );
+    }
+    if (snapshot.antari && !snapshot.void) {
+      const home = snapshot.systems.find(system => system.id === "Atos");
+      const center = !local && home ? new THREE.Vector3(home.x - midX, 0, home.y - midY) : new THREE.Vector3();
+      const ring = snapshot.systems.filter(system => system.faction === 4 && system.id !== "Atos" && !/\babode\b/i.test(system.id));
+      const extent = !local && home && ring.length ? Math.max(...ring.map(system => Math.hypot(system.x - home.x, system.y - home.y))) : radius * .75;
+      animateScenery = dimensionScenery(content, center, extent);
+      animateScenery(sceneryTime);
     }
     environment.configure(
       key,
