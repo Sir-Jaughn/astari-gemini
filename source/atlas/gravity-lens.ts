@@ -38,6 +38,14 @@ export function createGravityLens(renderer: THREE.WebGLRenderer) {
                         texture2D(sky,clamp(warped-split,.001,.999)).b);
         float photon=exp(-abs(r-h*1.045)/max(h*.018,.00025));
         color+=vec3(1.,.77,.43)*photon*.85;
+        // The far side of the accretion flow appears as a luminous arc above the shadow.
+        float azimuth=atan(p.y,p.x);
+        float bend=length(vec2(p.x,p.y*.94));
+        float halo=exp(-pow((bend-h*1.22)/max(h*.15,.0003),2.));
+        float upper=smoothstep(-h*.15,h*.55,p.y);
+        float thread=.55+.28*sin(bend/h*180.+sin(azimuth*9.-time*1.7)*1.8)+.17*sin(azimuth*43.-time*3.);
+        float flare=pow(.5+.5*sin(azimuth*3.-time*1.6),16.);
+        color+=mix(vec3(1.,.43,.12),vec3(1.,.9,.65),thread)*halo*upper*(.3+thread*.8+flare*.4);
         // The horizon stays an opaque void, even as the surrounding light bends.
         color*=smoothstep(h*.96,h*1.005,r);
         gl_FragColor=vec4(color,1.);

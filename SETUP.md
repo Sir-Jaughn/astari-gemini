@@ -27,6 +27,18 @@ The additive database update is in `supabase/admin-accounts.sql`. The hosted pro
 
 Database operators can query `select * from astari_private.account_directory;` in the Supabase SQL Editor. This private view is not readable by ordinary app accounts. Password hashes and recovery/session tokens are not included. Supabase Authentication > Users provides account recovery tools; existing passwords cannot be displayed.
 
+## Admin account management
+
+The new **Admin → Manage account** panel lets administrators save a user's display name and sign-in email, set a replacement password directly, download account details as JSON, and permanently delete ordinary accounts. Passwords are never read back or included in downloads. Character backups remain available through **Open characters → Workspace → Download save**. Deletion removes the Auth account, campaign membership, character saves and mission acceptances; the existing live foreign keys were checked for `ON DELETE CASCADE`. The mission board is retained.
+
+The browser changes are built in `portal.js` and `assets/workspace.css`. Publish them with the usual site deployment. Backend source is in `supabase/functions/admin-accounts/`; **production deployment is pending explicit approval**. Until that function is deployed, the new controls cannot save account changes.
+
+Deploy the `admin-accounts` Supabase Edge Function from the checked-in `index.ts` and `handler.ts`. It uses Supabase's built-in `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` environment variables; never copy that service credential into the website. Gateway JWT verification is disabled for this function because the handler verifies every POST bearer token itself using `auth.getUser(token)` and checks the caller's current `app_metadata.astari_admin`. Missing/invalid/anonymous sessions and nonadmins are rejected before target account access. This supports current signing keys while permitting browser CORS preflights. Do not remove those in-handler authentication checks.
+
+The server accepts only allowlisted fields. It protects all administrator accounts from deletion and other administrators from edits. Deletion requires the account's exact current email (or ID for accounts without an email). Email changes take effect immediately through the Auth Admin API. A membership sync failure after an Auth update is reported explicitly so saving can be retried. No database migration is required. Existing frontend status controls and character editing are retained.
+
+Verification: `npm test` includes server-handler authorization, validation, metadata preservation, partial failures and deletion protection. `npx playwright test tests/browser/admin-accounts.spec.ts tests/browser/account-recovery.spec.ts` covers the UI with mocked account data, including mobile deletion confirmation and password recovery. No real account passwords or records were changed by these tests. After deployment, verify an unauthenticated POST returns 401, a signed-in ordinary account receives 403, and test authorized edits only against a designated test account.
+
 ## 3. Supabase branded email
 
 Open https://supabase.com/dashboard/project/vhejcbmkpkfuclaemhmt/auth/templates

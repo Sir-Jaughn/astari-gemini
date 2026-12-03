@@ -1,0 +1,65 @@
+import { test, expect } from '@playwright/test';
+
+test('dashboard explains roles and the compendium and shop show step-by-step effects',async({page})=>{
+  const errors:string[]=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto('/game.html#rulebook');
+  await expect(page.getByRole('heading',{name:'Know your role. Know your next step.'})).toBeVisible();
+  await page.locator('.play-guide').getByText('Overseer',{exact:true}).click();
+  await expect(page.locator('.play-guide')).toContainText('not an extra body');
+  await page.locator('.top-nav [data-view-link="compendium"]').click();
+  await page.locator('[data-shelf="Stims"]').click();
+  await expect(page.locator('#compendium-count')).toContainText('28 entries');
+  await page.locator('#compendium-search').fill('Needle Stim');
+  const card=page.locator('#compendium-entries .compendium-entry');
+  await expect(card).toHaveCount(1);
+  await expect(card).toContainText('+15 Reflex');
+  await card.getByText('Use at the table',{exact:true}).click();
+  await expect(card).toContainText('One active stim at a time');
+  await expect(card).toContainText('automatically');
+  await page.locator('[data-shelf="ability"]').click();
+  await page.locator('#compendium-search').fill('Driving Strike');
+  await expect(card.locator('.rules-effect')).toContainText('push the target');
+  await card.getByText('Use at the table',{exact:true}).click();
+  await expect(card).toContainText('1 Focus');
+  await page.locator('.top-nav [data-view-link="shop"]').click();
+  await page.locator('#store-search').fill('Focus Recovery Pack');
+  await expect(page.locator('#store-items')).toContainText('Restore 2 HP');
+  await page.screenshot({path:'test-results/rules-overhaul-shop.png'});
+  expect(errors).toEqual([]);
+});
+
+test('medical supplies apply HP, stims work and invalid uses do not consume stock',async({page})=>{
+  await page.goto('/game.html#characters');
+  await page.locator('#new-crew').click();
+  await page.evaluate(()=>{
+    const key='astari-gemini-d100-sheets-v1',state=JSON.parse(localStorage.getItem(key)!);
+    const c=state.characters[0];
+    c.resources.vitality=1;c.resources.focus=0;
+    c.supplies=[{name:'Pulse wrap',quality:'Regular',qty:2,unit:35},{name:'Focus Recovery Pack',quality:'Regular',qty:1,unit:55},{name:'Needle Stim',quality:'Regular',qty:2,unit:60}];
+    localStorage.setItem(key,JSON.stringify(state));
+  });
+  await page.reload();
+  const row=(name:string)=>page.locator('.role-inventory li[data-bag-key]').filter({has:page.getByText(name,{exact:true})});
+  const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('astari-gemini-d100-sheets-v1')!).characters[0]);
+  await row('Pulse wrap').getByRole('button',{name:'Use',exact:true}).click();
+  expect((await saved()).resources.vitality).toBe(5);
+  expect((await saved()).supplies.find((i:any)=>i.name==='Pulse wrap').qty).toBe(1);
+  await row('Focus Recovery Pack').getByRole('button',{name:'Use',exact:true}).click();
+  expect((await saved()).resources.vitality).toBe(7);
+  expect((await saved()).resources.focus).toBe(3);
+  await row('Needle Stim').getByRole('button',{name:'Use',exact:true}).click();
+  expect((await saved()).activeStim).toBe('Needle Stim');
+  expect((await saved()).activeStimRounds).toBe(3);
+  await row('Needle Stim').getByRole('button',{name:'Use',exact:true}).click();
+  expect((await saved()).supplies.find((i:any)=>i.name==='Needle Stim').qty).toBe(1);
+  await page.locator('[data-ag="field-tick"]').click();
+  expect((await saved()).activeStimRounds).toBe(2);
+  await page.locator('[data-ag="field-end"]').click();
+  expect((await saved()).activeStim).toBe('');
+  await page.setViewportSize({width:390,height:844});
+  await page.evaluate(async()=>{await Promise.all(document.getAnimations().filter(animation=>animation.effect?.getComputedTiming().iterations!==Infinity).map(animation=>animation.finished.catch(()=>{})));});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
+  await page.locator('.role-inventory').scrollIntoViewIfNeeded();
+  await page.screenshot({path:'test-results/medical-overhaul-mobile.png'});
+});

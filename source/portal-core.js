@@ -428,6 +428,44 @@ export function createPortalController(config = window.ASTARI_CONFIG) {
     await renderAdmin();
     notice("Updated access for " + item.display_name + ".");
   }
+  async function manageAccount(item, changes) {
+    if (!admin || !user) throw Error("Administrator access required.");
+    if (changes.action === "delete" && (item.user_id === user.id || item.is_admin)) throw Error("Administrator accounts cannot be deleted here.");
+    if (changes.action === "delete" && workspace?.id === item.user_id) {
+      if (!await flush()) throw Error("Save or download this account's unsaved character changes before deleting it.");
+    }
+    const response = await db.functions.invoke("admin-accounts", { body: { ...changes, userId: item.user_id } });
+    if (response.error) {
+      let message = response.error.message || "Account update failed.";
+      try { message = (await response.error.context?.json())?.error || message; } catch {}
+      throw Error(message);
+    }
+    if (!response.data?.ok) throw Error(response.data?.error || "Account update failed.");
+    let workspaceWarning = "";
+    if (changes.action === "delete" && workspace?.id === item.user_id) {
+      clearTimeout(timer);
+      workspace = null;
+      update({ workspace: null, frameSrc: "about:blank", frameReady: false });
+      try { await loadWorkspace(user.id, member.display_name); }
+      catch { workspaceWarning = " Your own character workspace could not reload. Refresh before returning to the game."; }
+      update({ view: "admin" });
+    }
+    if (changes.action === "details" && item.user_id === user.id) {
+      member.display_name = changes.displayName.trim();
+      update({ userDisplay: member.display_name + " · Admin" });
+    }
+    if (changes.action === "details" && workspace?.id === item.user_id) {
+      workspace.display = changes.displayName.trim();
+      update({ workspace: { id: workspace.id, display: workspace.display, isOwn: workspace.id === user.id } });
+    }
+    const message = (response.data.warning || response.data.message || "Account updated.") + workspaceWarning;
+    try { await renderAdmin(); } catch { return message + " Refresh the account list to see the latest details."; }
+    return message;
+  }
+  function exportAccount(item) {
+    if (!admin) throw Error("Administrator access required.");
+    download("Astari-Gemini-account-" + item.user_id + ".json", { exportedAt: new Date().toISOString(), account: item });
+  }
   function closeAdmin() {
     update({ view: "workspace" });
   }
@@ -503,6 +541,8 @@ export function createPortalController(config = window.ASTARI_CONFIG) {
     closeAdmin,
     renderAdmin,
     changeMemberStatus,
+    manageAccount,
+    exportAccount,
     loadWorkspace,
     openOwn,
     reloadSave,

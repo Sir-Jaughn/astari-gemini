@@ -7,14 +7,15 @@ export default function CompendiumView() {
       hidden
     >
       {"\n      "}
-      <div className={"tool-heading"}>
-        <div>
-          <p className="eyebrow">REFERENCE ARCHIVE</p>
+      <div className="archive-hero">
+        <div><span className="archive-kicker">OSIRIS / REFERENCE CODEX</span>
           <h1 id="compendium-title">Compendium</h1>
-          <p className="page-description">
-            Equipment, adversaries, and rules. One searchable archive.
-          </p>
+          <h2 className="archive-subtitle">Every tool. Every technique.<br /><em>One field advantage.</em></h2>
+          <p>Explore equipment, recovery technology, operator disciplines and AI systems. Open any record for its effect, requirements and steps.</p>
+          <div className="archive-shortcuts">{[['Medical','Field medicine'],['ability','Operator abilities'],['program','AI programs']].map(([key,label])=><button key={key} type="button" onClick={()=>document.querySelector<HTMLButtonElement>('#collection-list [data-shelf="'+key+'"]')?.click()}>{label}<span aria-hidden="true">↗</span></button>)}</div>
         </div>
+        <div className="archive-orbit" aria-hidden="true"><span /><span /><span /><b>AG<br /><small>FIELD CODEX</small></b></div>
+        <div className="archive-index-status"><span id="archive-active">All entries</span><strong id="archive-total">Connecting archive</strong><small>SEARCHABLE / FIELD READY</small></div>
       </div>
       {"\n      "}
       <div className={"ag-library"}>

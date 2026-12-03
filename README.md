@@ -2,6 +2,16 @@
 
 Current release: **v0.36.0** — redesigned campaign workspace and immersive Galaxy Atlas.
 
+Portable recovery now includes **Trauma-30 Auto-injector**, **Rescue-30 Handheld Med-device**, **Phoenix-100 Nanite Injector** and **Regen-100 Field Cartridge**. These heal up to 30 or 100 Vitality on a conscious Operator without stationary equipment, capped at maximum HP. AI cores have matching 30/100 Integrity repair supplies. Each inventory unit is one single-use dose or preloaded treatment, consumed only on a valid use.
+
+**Aegis-30 Buffer Cell** grants 30 temporary HP and loses 5 at the end of each own turn. **Bastion-100 Buffer Cell** grants 100 and loses 20. Temporary HP is separate from Vitality/Integrity, does not stack, and absorbs final damage after Armor first. The sheet's **Damage & temporary protection** console applies absorption and overflow; health-track minus buttons also use the buffer. Direct edits to health fields set the resource value for bookkeeping. Mission **Next turn** decays only the outgoing character's effects; outside combat, **Advance own turn** advances both the buffer and any active stim. Encounter end clears participant buffers. Buffers persist through save/reload and JSON exports. Failed or conflicting uses do not spend a dose.
+
+Operator, AI and Overseer sheets now have distinct status consoles with health, temporary protection, role resources and quick actions. The compendium adds a codex header, category accents, medicine/ability/program shortcuts and portable-healing or buffer stat panels. `tests/temporary-health.test.mjs` and `tests/browser/portable-recovery.spec.ts` cover healing caps, absorption/overflow, persistence, decay, encounter cleanup and the new screens.
+
+The rules and equipment update adds 20 playable stims (28 total), six working single-use treatment dressings and clearer medical support roles. The Focus Recovery Pack now restores 2 Vitality and 3 Focus. New stims trade bonus strength for duration; only one can be active, attributes remain capped at 100, and they grant no extra actions or maximum HP. Dressing prices and recovery values are authored in `source/game/field-supplies.js`. Existing inventory names continue to resolve to the updated items. Reusable rescue, diagnostic, air-supply and treatment-support equipment does not become an instant healing consumable.
+
+The dashboard includes role walkthroughs and a glossary. Shop, compendium, character abilities, AI programs, path features, skill references, inventory previews and shipyard components now separate effects from requirements and usage steps. `source/game/rules-guide.js` derives those explanations from the current catalogue. Personal field supplies apply their listed effects automatically; most other effects still require resolving checks and recording damage, conditions or scene limits. The Void now uses orbiting warm plasma filaments, blue-white hot spots, a moving upper lens arc and a lower default camera angle inspired by the supplied black-hole reference. It is a schematic visual effect.
+
 The portal, game and Galaxy Atlas now render from React components. The three HTML files are small entry documents; edit the source in `source/` and rebuild instead of editing generated browser bundles.
 
 ## Develop
@@ -88,3 +98,5 @@ All browser paths are relative, including shared chunks, so the existing GitHub 
 Publish `assets/atlas-3d.json` together with the generated bundles. It points to the current 3D entry so an older Atlas page can recover from a missing or failed module download. Builds retain previous hashed chunks for cached pages and open tabs; do not remove those chunks during deployment. **Retry 3D** fetches the current manifest and uses a fresh module URL to avoid the browser caching an earlier failed import.
 
 No database or authentication changes are part of this migration. Keep existing backend configuration and redirect settings. Recovery email templates remain HTML because email clients do not run React or JavaScript. Keep secret keys, passwords and SMTP credentials out of this public repository.
+
+Admin account management now has a separate server component: see **Admin account management** in SETUP.md. The prepared `admin-accounts` Edge Function supports saved name/email edits, direct password replacement and confirmed account deletion. Production function deployment is pending approval; the browser alone cannot perform these actions. Account details can be downloaded without passwords or tokens. No additional schema migration is required.

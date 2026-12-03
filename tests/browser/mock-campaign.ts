@@ -7,9 +7,13 @@ export async function mockCampaign(page: Page, admin = false) {
     window.testMissionOffline=false;
     window.testResetRequests=[];
     window.testPasswordUpdates=[];
+    window.testAccountRequests=[];
+    window.testAccountFailure=false;
+    window.testAccountDirectory=[{...member,email:user.email,created_at:'2026-12-01T00:00:00Z',last_sign_in_at:'2026-12-01T00:00:00Z',email_confirmed_at:'2026-12-01T00:00:00Z',is_admin:${admin},has_membership:true,character_count:2,accepted_missions:1}];
     window.supabase={createClient:()=>({
       auth:{getSession:async()=>ok({session:{user,access_token:'browser-test-token'}}),getUser:async()=>ok({user}),onAuthStateChange(){},signOut:async()=>ok({}),resetPasswordForEmail:async(email,options)=>{window.testResetRequests.push({email,...options});return ok({})},updateUser:async(data)=>{window.testPasswordUpdates.push(data);return ok({user})}},
-      rpc:async name=>ok(name==='astari_admin_accounts'?[{...member,email:user.email,created_at:'2026-12-01T00:00:00Z',last_sign_in_at:'2026-12-01T00:00:00Z',email_confirmed_at:'2026-12-01T00:00:00Z',is_admin:${admin},has_membership:true,character_count:2,accepted_missions:1}]:name==='astari_is_admin'?${admin}:true),
+      functions:{invoke:async(name,{body})=>{window.testAccountRequests.push(body);if(window.testAccountFailure)return {data:null,error:{message:'Request failed',context:{json:async()=>({error:'Email already registered.'})}}};if(body.action==='details')window.testAccountDirectory=window.testAccountDirectory.map(account=>account.user_id===body.userId?{...account,display_name:body.displayName.trim(),email:body.email.trim()}:account);if(body.action==='delete')window.testAccountDirectory=window.testAccountDirectory.filter(account=>account.user_id!==body.userId);return ok({ok:true,message:body.action==='delete'?'Account deleted.':body.action==='password'?'New password saved.':'Account details saved.'})}},
+      rpc:async name=>ok(name==='astari_admin_accounts'?window.testAccountDirectory:name==='astari_is_admin'?${admin}:true),
       from(table){const query={select(){return query},eq(){return query},order(){return query},limit(){return query},maybeSingle:async()=>ok(table==='astari_members'?member:null),single:async()=>table==='astari_contract_board'&&window.testMissionOffline?{data:null,error:{message:'TypeError: Failed to fetch'}}:ok(table==='astari_contract_board'?{revision:0,payload:{missions:[],art:{}}}:member),then(resolve,reject){return Promise.resolve(ok([])).then(resolve,reject)}};return query;}
     })};`;
   await page.route("**/npm/@supabase/**", (route) =>

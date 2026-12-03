@@ -380,7 +380,7 @@ export function createSpaceView(host: HTMLElement, hooks: Hooks) {
         Math.min(1, usableAspect)) *
       1.08;
     moveCamera(
-      new THREE.Vector3(distance * 0.12, distance * 0.68, distance * 0.74),
+      new THREE.Vector3(distance * 0.12, distance * (inVoid ? 0.24 : 0.68), distance * (inVoid ? 0.97 : 0.74)),
     );
     fitted = true;
     schedule();
@@ -407,7 +407,7 @@ export function createSpaceView(host: HTMLElement, hooks: Hooks) {
     let midX = 0,
       midY = 0;
     if (snapshot.void) {
-      radius = 850;
+      radius = 700;
       animateScenery = voidScenery(content);
       animateScenery(sceneryTime);
     } else if (snapshot.local) {

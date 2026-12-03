@@ -33,13 +33,15 @@ for (const realm of ["void", "antari"] as const) {
       (window as any).realmView = view;
     }, realm);
     const canvas = page.locator("#realm-preview canvas");
+    await page.bringToFront();
     await expect(canvas).toBeVisible();
     if (realm === "antari") {
       await expect(page.getByRole("button", { name: "Open Atos orbital chart", exact: true })).toBeVisible();
       await expect(page.getByRole("button", { name: "Open Abode Sector orbital chart", exact: true })).toBeVisible();
     }
     const before = await canvas.screenshot();
-    await expect.poll(async () => Buffer.compare(before, await canvas.screenshot())).not.toBe(0);
+    expect(errors).toEqual([]);
+    await expect.poll(async () => Buffer.compare(before, await canvas.screenshot()), {timeout:15000}).not.toBe(0);
     await page.screenshot({ path: `test-results/${realm}-dimensional-scenery.png` });
     await page.evaluate(() => (window as any).realmView.dispose());
     expect(errors).toEqual([]);
