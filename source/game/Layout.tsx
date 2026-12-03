@@ -12,6 +12,7 @@ import Footer from "./components/Footer";
 import ContractBrief from "./components/ContractBrief";
 import ContractAuth from "./components/ContractAuth";
 import ContractMapDialog from "./components/ContractMapDialog";
+import BackToTop from "../shared/BackToTop";
 export default function Layout() {
   return (
     <>
@@ -28,6 +29,7 @@ export default function Layout() {
       <ContractBrief />
       <ContractAuth />
       <ContractMapDialog />
+      <BackToTop />
     </>
   );
 }

@@ -1,3 +1,5 @@
+import SessionControls from "./shared/SessionControls";
+import BackToTop from "./shared/BackToTop";
 import Icon from "./shared/Icon";
 import ProfileEditor from "./shared/ProfileEditor";
 import * as React from "react";
@@ -123,6 +125,7 @@ function Header({ state }: { state: PortalState }) {
       <div className="portal-identity" hidden={state.view === "workspace"}>
         <Brand />
       </div>
+      <SessionControls />
       <div className="session-context" hidden={state.view !== "workspace"}>
         <span className="session-orbit" aria-hidden="true" />
         <strong>OSIRIS</strong>
@@ -965,8 +968,9 @@ function App() {
   }, []);
   return (
     <>
+      <a className="skip" href="#portal-main">Skip to content</a>
       <Header state={state} />
-      <main>
+      <main id="portal-main" tabIndex={-1}>
         <Access state={state} />
         <Waiting state={state} />
         <Workspace state={state} />
@@ -986,6 +990,7 @@ function App() {
           </button>
         </div>
       </main>
+      <BackToTop />
     </>
   );
 }

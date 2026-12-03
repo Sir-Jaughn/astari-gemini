@@ -19,6 +19,16 @@ export default function ShopView() {
           {"Wallet & Bank"}
         </a>
       </div>
+      <div className="recovery-selection" aria-label="Quick recovery supplies">
+        <div><strong>Field recovery</strong><p>Portable treatment, from a quick patch to a full recovery dose.</p></div>
+        {[[30,'Trauma-30 Auto-injector'],[50,'Regen-50 Trauma Injector'],[100,'Phoenix-100 Nanite Injector']].map(([hp,name]) => <button type="button" key={hp} onClick={() => {
+          document.querySelector<HTMLButtonElement>('#store-shelves [data-store-shelf="Medical"]')?.click();
+          const input=document.getElementById('store-search') as HTMLInputElement;
+          const department=document.getElementById('store-dept') as HTMLSelectElement;
+          department.value='';department.dispatchEvent(new Event('change',{bubbles:true}));
+          input.value=String(name);input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();
+        }}>+{hp} HP</button>)}
+      </div>
       <div className={"ag-library"}>
         <aside className={"ag-collections"}>
           <h2>{"Collections"}</h2>
@@ -50,6 +60,14 @@ export default function ShopView() {
               </select>
             </label>
             <label>
+              Sort by
+              <select id="store-sort">
+                <option value="name">Name · A–Z</option>
+                <option value="price-asc">Price · low to high</option>
+                <option value="price-desc">Price · high to low</option>
+              </select>
+            </label>
+            <label>
               {"Purchase with"}
               <select id={"shop-payment"}>
                 <option value={"cash"}>{"Wallet"}</option>
@@ -58,7 +76,10 @@ export default function ShopView() {
             </label>
           </div>
           <p id={"shop-status"} role={"status"}></p>
-          <p id={"store-count"}></p>
+          <div className="results-toolbar">
+            <p id="store-count" role="status" aria-live="polite" aria-atomic="true"></p>
+            <button id="store-reset" type="button" hidden>Clear filters</button>
+          </div>
           <div id={"store-items"} className={"compendium-grid"}></div>
           <div className={"ag-pages"}>
             <button type={"button"} id={"store-prev"}>

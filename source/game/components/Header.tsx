@@ -1,4 +1,5 @@
-﻿import Icon, { type IconName } from "../../shared/Icon";
+import SessionControls from "../../shared/SessionControls";
+import Icon, { type IconName } from "../../shared/Icon";
 const groups: {
   label: string;
   items: { id: string; name: string; icon: IconName }[];
@@ -58,7 +59,8 @@ export default function Header() {
           <button
             type="button"
             id="search-open"
-            aria-label="Search rules"
+            aria-label="Search campaign"
+            aria-keyshortcuts="/ Control+k Meta+k"
             className="search-button"
           >
             <Icon name="search" size={16} />
@@ -129,6 +131,7 @@ export default function Header() {
           <span aria-hidden="true">/</span>
           <strong id="current-section">Rulebook</strong>
         </div>
+        <SessionControls />
         <span className="workspace-session">
           <i aria-hidden="true" />
           <span id="workspace-session">Local workspace</span>

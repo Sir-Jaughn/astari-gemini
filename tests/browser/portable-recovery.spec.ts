@@ -1,6 +1,32 @@
 import {test,expect} from '@playwright/test';
 const key='astari-gemini-d100-sheets-v1';
 
+test('shop treatments list positive healing and apply it from inventory',async({page})=>{
+  await page.goto('/game.html#characters');await page.locator('#new-crew').click();
+  await page.evaluate(key=>{
+    const state=JSON.parse(localStorage.getItem(key)!);const c=state.characters[0];
+    c.resources.vitality=1;
+    c.supplies=['Triage cuff','Field splint','Shock blanket'].map(name=>({name,qty:1,quality:'Regular',unit:1}));
+    localStorage.setItem(key,JSON.stringify(state));
+  },key);await page.reload();
+  let hp=1;
+  for(const [name,amount] of [['Triage cuff',2],['Field splint',3],['Shock blanket',4]] as const){
+    await page.locator('.role-inventory li[data-bag-key]').filter({has:page.getByText(name,{exact:true})}).getByRole('button',{name:'Use',exact:true}).click();
+    hp+=amount;
+    const c=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!).characters[0],key);
+    expect(c.resources.vitality).toBe(hp);
+    expect(c.supplies.find((item:any)=>item.name===name)?.qty||0).toBe(0);
+  }
+  await page.goto('/game.html#shop');
+  for(const [name,amount] of [['Triage cuff',2],['Field splint',3],['Shock blanket',4]] as const){
+    await page.locator('#store-search').fill(name);
+    await expect(page.locator('#store-items')).toContainText('Restore '+amount+' HP');
+    await expect(page.locator('#store-items')).not.toContainText('0 HP');
+  }
+  // Ship modules are excluded from the personal equipment shop.
+  expect(await page.evaluate(()=> (window as any).AstariGemini.catalog.find((item:any)=>item.name==='Trauma berth').system.recoveryText)).toBe('3 HP on a successful check; record it on the patient’s sheet.');
+});
+
 test('portable 30/100 heals and temporary protection persist, absorb damage, and decay on own turns',async({page})=>{
   await page.goto('/game.html#characters');await page.locator('#new-crew').click();
   await page.evaluate(key=>{
