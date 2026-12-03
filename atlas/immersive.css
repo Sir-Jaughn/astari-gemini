@@ -171,6 +171,13 @@ body.atlas-shell{height:100dvh;overflow:hidden;background:#040a12}
 .space-label.is-selected{box-shadow:0 0 22px #9e7bff66;border-color:#bdabff}
 .void-accretion{transform-box:fill-box;transform-origin:center;animation:void-accretion 16s linear infinite}
 @keyframes void-accretion{to{transform:rotate(360deg)}}
+.void-drift{animation:void-drift 24s ease-in-out infinite;transform-origin:0 0}
+.void-reality-wave{animation:void-reality-wave 12s ease-in-out infinite;transform-origin:0 0}
+.antari-seal{animation:antari-seal 160s linear infinite;transform-origin:0 0}
+@keyframes void-drift{0%,100%{transform:translate(-9px,0) rotate(-3deg)}50%{transform:translate(12px,-9px) rotate(4deg)}}
+@keyframes void-reality-wave{0%,100%{transform:scale(1) rotate(-8deg);opacity:.1}50%{transform:scale(1.13,.92) rotate(8deg);opacity:.3}}
+@keyframes antari-seal{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.void-drift,.void-reality-wave,.antari-seal{animation:none}}
 @media(prefers-reduced-motion:reduce){.void-accretion{animation:none}}
 
 /* Keep recovery actions clear of the chart title and bottom camera dock. */

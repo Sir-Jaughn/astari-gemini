@@ -39,9 +39,10 @@ function syncSpaceView(){
  const local=page==='system'&&orbitOpen,s=systems[selected];
  depthView.setScene({
   void:page==='void'&&!!voidRecord,
+  antari:hiddenDeck,
   galactic:page!=='void'&&!hiddenDeck&&galaxy===0,
   nebulae:hiddenDeck||galaxy?[]:skySites.filter(s=>/nebula|nursery|remnant/i.test(s[1])).map(s=>({name:s[0],x:s[2],y:s[3],color:s[4]})),
-  systems:(page==='void'?[]:sector()).map(v=>({id:v.id,x:v.x,y:v.y,color:factions[v.f].color,starColor:star(v).color,capital:!!v.cap,selected:page==='system'&&v===s,dim:!matches(v)})),
+  systems:(page==='void'?[]:sector()).map(v=>({id:v.id,x:v.x,y:v.y,faction:v.f,color:factions[v.f].color,starColor:star(v).color,capital:!!v.cap,selected:page==='system'&&v===s,dim:!matches(v)})),
   lanes,
   local:local?{id:s.id,star:star(s).name,color:star(s).color,belt:s.belt||null,port:s.port?.[0]||null,stars:s.stars?.map(([name,,color])=>({name,color})),planets:s.worlds.map((p,i)=>({name:p[0],climate:p[1],kind:p[5],selected:i===planet,ring:!!p[8]?.ring,moons:p[8]?.moons||[]}))}:null,
   motion:playOrbits&&atlasShown&&!document.hidden,
@@ -148,7 +149,12 @@ function navigationSymbol(s){
 function largeOrbit(s){return '<g transform="translate(487 304)">'+diagram(s,false)+(s.port?'<g transform="translate(240 -180)">'+portIcon(0,0)+'<text text-anchor="middle" y="32">'+esc(s.port[0])+'</text></g>':'')+'</g>'}
 function voidChart(){
  const shards=Array.from({length:9},(_,i)=>{const a=i*2.399,r=175+(i%3)*38,x=500+Math.cos(a)*r*1.6,y=310+Math.sin(a)*r;return '<g transform="translate('+x+' '+y+') rotate('+i*41+')"><path d="M-24 -13L-8 -28L12 -24L3 -4L-18 7Z" fill="#725a78" stroke="#d3a0bb"/><path d="M11 -8L32 -15L38 10L18 24L7 13Z" fill="#403d63" stroke="#8fa6d4"/><path d="M-5 12L9 26L-11 36L-23 21Z" fill="#80586a"/><circle cx="8" cy="2" r="4" fill="#ffc2a0"/></g>'}).join('');
- return '<image href="'+voidRecord.plate+'" width="1000" height="620" opacity=".4" preserveAspectRatio="xMidYMid slice"/>'+shards+'<g transform="translate(500 310)"><g class="void-accretion"><ellipse rx="144" ry="53" fill="none" stroke="#9e67ff" stroke-width="26" opacity=".28"/><ellipse rx="134" ry="42" fill="none" stroke="#ffae6a" stroke-width="9"/><ellipse rx="119" ry="34" fill="none" stroke="#fff0bf" stroke-width="3" stroke-dasharray="90 18 35 9"/></g><circle r="60" fill="#010107" stroke="#d8c4ff" stroke-width="3"/><path d="M-145 0Q0 100 145 0" fill="none" stroke="#ffc88c" stroke-width="8"/><text text-anchor="middle" y="104" fill="#d6bbf8">CENTRAL SINGULARITY</text></g>';
+ const ripples=Array.from({length:6},(_,i)=>'<ellipse class="void-reality-wave" style="animation-delay:-'+i*2+'s" rx="'+(85+i*27)+'" ry="'+(65+i*23)+'" fill="none" stroke="#b6a2ff" stroke-width="1.5" opacity=".22"/>').join('');
+ return '<image href="'+voidRecord.plate+'" width="1000" height="620" opacity=".4" preserveAspectRatio="xMidYMid slice"/>'+shards+'<g transform="translate(500 310)"><g class="void-drift">'+ripples+'<g class="void-accretion"><ellipse rx="144" ry="53" fill="none" stroke="#9e67ff" stroke-width="26" opacity=".28"/><ellipse rx="134" ry="42" fill="none" stroke="#ffae6a" stroke-width="9"/><ellipse rx="119" ry="34" fill="none" stroke="#fff0bf" stroke-width="3" stroke-dasharray="90 18 35 9"/></g><circle r="60" fill="#010107" stroke="#d8c4ff" stroke-width="3"/><path d="M-145 0Q0 100 145 0" fill="none" stroke="#ffc88c" stroke-width="8"/></g><text text-anchor="middle" y="146" fill="#d6bbf8">CENTRAL SINGULARITY</text></g>';
+}
+function antariVeil(){
+ const home=sector().find(s=>s.id==='Atos');if(!home)return '';
+ return '<defs><radialGradient id="antari-veil"><stop stop-color="#63e4df" stop-opacity=".15"/><stop offset=".55" stop-color="#9d50df" stop-opacity=".22"/><stop offset="1" stop-color="#391356" stop-opacity="0"/></radialGradient></defs><g pointer-events="none" transform="translate('+home.x+' '+home.y+')"><ellipse rx="680" ry="570" fill="url(#antari-veil)"/>'+[355,410,465].map((r,i)=>'<g class="antari-seal" style="animation-direction:'+(i===1?'reverse':'normal')+'"><circle r="'+r+'" fill="none" stroke="'+(i===1?'#77d7db':'#b68cf6')+'" stroke-width="1" stroke-opacity=".28" stroke-dasharray="2 12 30 12"/></g>').join('')+'</g>';
 }
 skySites.push(...[["Vesper Arc","Emission nebula",-445,-220,"#e8a2ca","A rose-colored shell curves around an open cavity. Pilots following the Marrow Quay approach use the break in its blue rim to check their heading.","../assets/images/de9375015e4f905702dd.jpg"],["The Lantern Pillars","Stellar nursery",1190,-490,"#edc687","Three columns of cold dust turn gold along their eastern edges. Young stars shine through the narrow gap between the two tallest columns.","../assets/images/71d4c30288b3d3768f4c.jpg"],["Cinder Spire","Dark nebula",925,930,"#ccabc6","A hooked column cuts across a field of violet light. From the southern lanes its amber edge appears first, hours before the silhouette clears the dust.","../assets/images/2ac32f61face2d4b5642.jpg"]]);
 function skyPanel(){const s=skySites[skyIndex];return (page==='skyobject'?section(tag(s[1])+'<h2>'+esc(s[0])+'</h2>'+(s[6]?'<img class="nebula-plate" alt="'+esc(s[0])+'" src="'+s[6]+'">':'')+'<p>'+esc(s[5])+'</p>'):'')+section(tag('Deep sky')+'<h2>Survey catalogue</h2>'+skySites.map((a,i)=>button(esc(a[0])+'<small>'+esc(a[1])+'</small>','skyobject',i,'listbtn')).join(''))}
@@ -219,7 +225,7 @@ function renderMap(){
  $('chartTitle').textContent=hiddenDeck?'Off-galaxy · Antari sector':galaxy?galaxyList[galaxy][0]:'Known galaxy';
  $('layer').hidden=!unlocked;$('layer').textContent=hiddenDeck?'Known galaxy':'Antari sector';
  const names=new Set(here.map(s=>s.id));
- let marks=hiddenDeck?'':galaxy?outerMarks():'<defs><radialGradient id="cloud-fade"><stop offset="0.3" stop-color="white"/><stop offset="0.7" stop-color="#bbb"/><stop offset="1" stop-color="black"/></radialGradient><mask id="cloud-edge" maskUnits="userSpaceOnUse" x="-155" y="-136" width="310" height="272"><ellipse rx="155" ry="136" fill="url(#cloud-fade)"/></mask></defs>'+diffuseClouds()+skyMarks();
+ let marks=hiddenDeck?antariVeil():galaxy?outerMarks():'<defs><radialGradient id="cloud-fade"><stop offset="0.3" stop-color="white"/><stop offset="0.7" stop-color="#bbb"/><stop offset="1" stop-color="black"/></radialGradient><mask id="cloud-edge" maskUnits="userSpaceOnUse" x="-155" y="-136" width="310" height="272"><ellipse rx="155" ry="136" fill="url(#cloud-fade)"/></mask></defs>'+diffuseClouds()+skyMarks();
  for(let i=0;i<factions.length;i++){
   if(galaxy||(i===4)!==hiddenDeck)continue;
   const loc=clearHeading(coords[i],factions[i].name,here);marks+='<text class="region" text-anchor="middle" x="'+loc[0]+'" y="'+loc[1]+'" fill="'+factions[i].color+'" opacity="'+(filter<0||filter===i?1:.35)+'">'+esc(factions[i].name)+'</text>';

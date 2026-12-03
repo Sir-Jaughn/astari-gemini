@@ -53,6 +53,12 @@ const home = result.systems.find((system) => system.id === "Atos");
 const abode = result.systems.find((system) => system.id === "Abode Sector");
 assert.equal(home.x, 450);
 assert.equal(home.y, 360);
+const vertices = result.systems.filter(system => ring.some(([id]) => id === system.id));
+for (const vertex of vertices) {
+  assert.ok(Math.abs(Math.hypot(vertex.x - home.x, vertex.y - home.y) - 300) < 1e-5, 'six equal-radius hexagon vertices');
+  const neighbors = vertices.filter(other => other !== vertex && Math.abs(Math.hypot(other.x - vertex.x, other.y - vertex.y) - 300) < 1e-5);
+  assert.equal(neighbors.length, 2, 'each vertex has two equal-length hexagon sides');
+}
 assert.ok(abode.x > 750 + 250);
 assert.equal(
   result.lanes.filter(([a, b]) => a === abode.id || b === abode.id).length,
