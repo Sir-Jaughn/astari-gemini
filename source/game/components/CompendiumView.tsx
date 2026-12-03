@@ -144,7 +144,7 @@ export default function CompendiumView() {
             </p>
           </details>
           <div className={"catalog-count-row"}>
-            <p id={"compendium-count"} className={"hint"} role={"status"}></p>
+            <p id={"compendium-count"} className={"hint"} role={"status"} aria-live="polite" aria-atomic="true"></p>
             <button
               id={"catalog-reset"}
               type={"button"}

@@ -1,6 +1,8 @@
 import {
-  Icon
-} from "./assets/chunks/chunk-MAE7C7IG.js";
+  BackToTop,
+  Icon,
+  SessionControls
+} from "./assets/chunks/chunk-D6SWGIRZ.js";
 import {
   finishBoot,
   require_client,
@@ -791,6 +793,7 @@ function Header({ state }) {
   const initials = name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
   return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("header", { className: "portal-header", children: [
     /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "portal-identity", hidden: state.view === "workspace", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Brand, {}) }),
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(SessionControls, {}),
     /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "session-context", hidden: state.view !== "workspace", children: [
       /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "session-orbit", "aria-hidden": "true" }),
       /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("strong", { children: "OSIRIS" }),
@@ -1581,8 +1584,9 @@ function App() {
     };
   }, []);
   return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(import_jsx_runtime2.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("a", { className: "skip", href: "#portal-main", children: "Skip to content" }),
     /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Header, { state }),
-    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("main", { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("main", { id: "portal-main", tabIndex: -1, children: [
       /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Access, { state }),
       /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Waiting, { state }),
       /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Workspace, { state }),
@@ -1607,7 +1611,8 @@ function App() {
           ]
         }
       )
-    ] })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(BackToTop, {})
   ] });
 }
 document.body.classList.add("portal-shell");

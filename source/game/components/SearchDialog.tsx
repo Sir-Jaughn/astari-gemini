@@ -3,20 +3,20 @@ export default function SearchDialog() {
     <dialog id={"search-dialog"} aria-labelledby={"search-title"}>
       {"\n    "}
       <div className={"dialog-head"}>
-        <h2 id={"search-title"}>{"Search the rulebook"}</h2>
+        <h2 id={"search-title"}>{"Search the campaign"}</h2>
         <button id={"search-close"} className={"button small"} type={"button"}>
           {"Close"}
         </button>
       </div>
       {"\n    "}
       <label className={"visually-hidden"} htmlFor={"search-query"}>
-        {"Search rules"}
+        {"Search rules, equipment and abilities"}
       </label>
       {"\n    "}
       <input
         id={"search-query"}
         type={"search"}
-        placeholder={"Try Seize, Technomancer or Confidence"}
+        placeholder={"Try Regen-50, Technomancer or First Aid"}
         autoComplete={"off"}
       />
       {"\n    "}

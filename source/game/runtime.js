@@ -1,3 +1,4 @@
+import { refreshItemDescriptions } from './item-descriptions.js';
 import catalogue from './catalogue.js';
 import {transitionView} from '../shared/transitions';
 import {emptyStateHtml} from './empty-state';
@@ -336,7 +337,7 @@ const roster = supplies.map(item => ({
       department:item.attribute ? 'Stims' : 'Medical', stockGrade:'Regular', quality:'Regular',
       tags:'Personal field supply', cost:item.cost, uses:1, quantity:1, timing:item.role==='ai'?'Operation':item.role==='any'?'Action / Operation':'Action', fieldSupply:true,
       recoveryAmount:item.vitality||0,recoveryTrack:item.role==='ai'?'integrity':'vitality',temporaryAmount:item.temporaryHP||0,decayPerTurn:item.decay||0,
-      recoveryText:item.attribute?'0 HP. Temporary check bonus only.':item.temporaryHP?effectText(item)+'. Absorbs damage first; does not heal. Cannot stack. Expires when the encounter ends.':effectText(item)+'. Applied immediately by Use; never exceeds maximum.',
+      recoveryText:item.attribute?'Temporary attribute bonus; see the listed bonus and duration.':item.temporaryHP?effectText(item)+'. Absorbs damage first; does not heal. Cannot stack. Expires when the encounter ends.':effectText(item)+'. Applied immediately by Use; never exceeds maximum.',
       requirement:item.role==='ai'?'Operative, powered AI core with accessible maintenance hardware':item.role==='any'?'Conscious Operator or operative AI with a powered emitter mount':'Conscious Operator, including a person on Overseer duty',
       description:item.attribute
         ? (item.purpose?item.purpose+' ':'')+'Use 1 Action. '+effectText(item)+'. Duration: '+duration(item.rounds)+', or until the scene ends. Effective attribute maximum 100. One active stim per Operator. Does not increase maximum HP or grant extra actions.'
@@ -786,10 +787,10 @@ var AstariCampaign = (() => {
     if(item.name==='Medkit'){st.department='Medical';st.description='HP restored: 2 + degrees of success (Medicine). Use 1 Action at Engaged range and spend one of 3 kit uses. Once per recipient per scene.';}
     else if(medicalSupport[item.name]){
       const [kind,description]=medicalSupport[item.name];
-      st.description=description;st.recoveryText=kind==='Recovery station'?'4 HP after a successful Medicine check during a rest; adjust the patient’s sheet.':'0 HP directly. '+kind+'; use with a treatment or First Aid.';
+      st.description=description;st.recoveryText=kind==='Recovery station'?'4 HP after a successful Medicine check during a rest; adjust the patient’s sheet.':kind+'; use with a treatment or First Aid.';
     } else if(st.department==='Medical'&&!AstariField.byName.has(item.name)){
-      const hp=st.description.match(/restore (\d+) Vitality/i);
-      st.recoveryText=hp?hp[1]+' HP on a successful check; record it on the patient’s sheet.':'0 HP directly. Rescue, life support or treatment support; its benefit is listed in the effect.';
+      const hp=st.description.match(/restores? (\d+) Vitality/i);
+      st.recoveryText=hp?hp[1]+' HP on a successful check; record it on the patient’s sheet.':'Rescue, life support or treatment support; see the effect for its benefit. No direct healing.';
       st.description=(hp?'HP restored: '+hp[1]+' on a successful check. ':'Medical support. ')+st.description;
     }
   }
@@ -1097,6 +1098,8 @@ const game = GeminiGame;
   });
 
   const plain = (text) => text.toLocaleLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  refreshItemDescriptions(model.catalog);
+  const itemSearchIndex=model.catalog.map(item=>({item,name:plain(item.name),text:plain([item.name,item.system.department,item.system.description].filter(Boolean).join(' '))}));
   const index = model.pages.map((entry) => {
     const blocks = [...chapterNodes.get(entry.id).querySelectorAll('.prose p, .prose li, .prose tbody tr, .prose blockquote, .prose h2')]
       .map((node) => (node.tagName === 'TR' ? [...node.cells].map((cell) => cell.textContent).join(' · ') : node.textContent)
@@ -1115,8 +1118,10 @@ const game = GeminiGame;
   byId('search-close').addEventListener('click',() => dialog.close());
   byId('search-query').addEventListener('input',renderSearch);
   document.addEventListener('keydown', (event) => {
-    if (event.key === '/' && !dialog.open && !event.altKey && !event.ctrlKey && !event.metaKey &&
-        !event.target.closest('input, textarea, select, [contenteditable]')) {
+    const commandSearch=(event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'&&!event.altKey;
+    const slashSearch=event.key==='/'&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&
+        !event.target.closest('input, textarea, select, [contenteditable]');
+    if (!dialog.open && !document.querySelector('dialog[open]') && (commandSearch||slashSearch)) {
       event.preventDefault();
       openSearch();
     }
@@ -1126,7 +1131,7 @@ const game = GeminiGame;
     const target = byId('search-results');
     target.replaceChildren();
     if (!query) {
-      byId('search-count').textContent = 'Type a title, class or rule.';
+      byId('search-count').textContent = 'Search rules, equipment, abilities and AI programs. Shortcut: Ctrl/⌘ K.';
       return;
     }
     const words = query.split(' ');
@@ -1143,10 +1148,25 @@ const game = GeminiGame;
       results.push({chapter, best, weight:weight + 10 * chapter.heading.includes(query)});
     }
     results.sort((a,b) => b.weight-a.weight);
-    byId('search-count').textContent = results.length > 12
-      ? 'Showing 12 of ' + results.length + ' matching chapters.'
-      : results.length ? results.length + (results.length === 1 ? ' matching chapter.' : ' matching chapters.')
-        : 'No matching chapters.';
+    const items=itemSearchIndex.filter(record=>words.every(word=>record.text.includes(word)))
+      .sort((a,b)=>Number(b.name.includes(query))-Number(a.name.includes(query))||a.name.localeCompare(b.name)).map(record=>record.item);
+    const total=results.length+items.length;
+    byId('search-count').textContent=total ? results.length+' chapters · '+items.length+' catalogue records. Showing up to 12 of each.' : 'No matches. Try a shorter name or a different keyword.';
+    // Put direct catalogue name matches first, then preserve ranked chapter results.
+    for(const item of items.slice(0,12)) {
+      const link=document.createElement('a');link.className='search-result';link.href='#compendium';
+      link.innerHTML='<small>'+escape(item.system.department||(item.type==='program'?'AI program':item.type==='ability'?'Operator ability':'Catalogue'))+'</small><strong>'+escape(item.name)+'</strong><p>'+escape(item.system.description.slice(0,154))+'</p>';
+      link.addEventListener('click',event=>{
+        if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+        event.preventDefault();dialog.close();
+        const category=item.system.tags?.startsWith('Ship module,')?'ship-module':['ability','program'].includes(item.type)?item.type:'equipment';
+        const shelf=document.querySelector('[data-shelf="'+category+'"]');if(shelf)shelf.click();
+        byId('compendium-category').value=category;
+        for(const id of ['compendium-department','compendium-grade','compendium-intent','compendium-facet','enemy-faction','enemy-kind'])byId(id).value='';
+        byId('compendium-native').checked=false;byId('compendium-search').value=item.name;
+        location.hash='compendium';setRoute();renderCompendium();byId('compendium-search').focus();
+      });target.append(link);
+    }
     for (const {chapter,best} of results.slice(0,12)) {
       const link = document.createElement('a');
       link.className = 'search-result';
@@ -2398,7 +2418,7 @@ function clockLabel(origin,now=Date.now()){
     }
     if(!it)return '<article class="panel compendium-entry"><div class="stock-heading"><i class="stock-illustration stock-'+(art[e.category]||'book')+'" aria-hidden="true"></i><div><small>'+escape(compendiumCategories[e.category])+'</small><h2>'+escape(e.name)+'</h2></div></div>'+effectMarkup(e.description)+guideMarkup(skillGuide(e.sourceSkill,e.role),'When and how to roll')+'</article>';
     return '<article class="panel compendium-entry"><div class="stock-heading">'+stockIllustration(it.system.department,it.type,it.system.tags?.startsWith('Ship module,'))+'<div><small>'+escape(s.department)+' · '+q+'</small><h2>'+escape(it.name)+'</h2></div></div>'+effectMarkup(s.description)+guideMarkup(equipmentGuide(it,market.detail(it,q)))+(s.tags?'<p><b>Traits</b> · '+escape(s.tags)+'</p>'+(it.type==='weapon'&&weaponTraits(s.tags)?'<p>'+escape(weaponTraits(s.tags))+'</p>':''):'')+'<dl class="market-spec"><dt>Performance</dt><dd>'+escape(market.detail(it,q))+'</dd><dt>Requires</dt><dd>'+escape(s.requirement)+'</dd></dl>'+((s.damageType)?'<p class="damage-note">'+escape(damageEffects[s.damageType]||'')+'</p>':'')+'</article>';
-   }).join('')||'<p>No entries match these filters.</p>';
+   }).join('')||'<div class="filter-empty"><h2>No matching records</h2><p>Try a shorter keyword or clear the filters to explore this collection.</p><button type="button" data-reset-catalog>Clear filters</button></div>';
    byId('compendium-entries').querySelectorAll('article.compendium-entry').forEach((card,index)=>{const entry=matches[start+index];card.dataset.kind=entry.category;card.dataset.department=entry.source?.system.department||entry.category;card.insertAdjacentHTML('afterbegin',cardRibbon(entry,start+index));});
    byId('archive-active').textContent=collections.find(([key])=>key===cat)?.[1]||'All entries';
    byId('archive-total').textContent=matches.length+' records';
@@ -2417,6 +2437,7 @@ function clockLabel(origin,now=Date.now()){
     byId('compendium-native').checked=false;marketLimit=48;renderCompendium();byId('compendium-search').focus();
   });
   for(const id of ['enemy-faction','enemy-kind'])byId(id).addEventListener('change',renderCompendium);
+  byId('compendium-entries').addEventListener('click',event=>{if(event.target.closest('[data-reset-catalog]'))byId('catalog-reset').click()});
   for(const [id,step] of [['market-more',1],['library-prev',-1]])byId(id).addEventListener('click',()=>{currentPage+=step;renderCompendium();byId('compendium-count').scrollIntoView({block:'center'})});
   byId('compendium-department').addEventListener('change',renderCompendium);
     let shopLimit=36;
@@ -2433,15 +2454,24 @@ function clockLabel(origin,now=Date.now()){
     const dept=byId('store-dept').value,grade=byId('store-grade').value,c=chosen()||saved[0];
     const stock=saleItems.filter(it=>inStoreShelf(it,storeShelf)&&(!dept||it.system.department===dept)&&(!grade||market.allowed(it).includes(grade))&&search.every(t=>plain(it.name+' '+it.system.department+' '+it.system.description).includes(t))).sort((a,b)=>a.name.localeCompare(b.name));
     byId('store-account').textContent=c?displayName(c)+' · Wallet '+(c.credits||0)+' Cr · Bank '+(c.bank?.balance||0)+' Cr':'Select a character to make purchases.';
-    byId('store-count').textContent=stock.length+' items';
+    const sort=byId('store-sort').value;
+    if(sort!=='name')stock.sort((a,b)=>(market.price(a,grade||a.system.stockGrade)-market.price(b,grade||b.system.stockGrade))*(sort==='price-desc'?-1:1)||a.name.localeCompare(b.name));
+    const pages=Math.max(1,Math.ceil(stock.length/24));storePage=Math.max(0,Math.min(storePage,pages-1));
+    byId('store-reset').hidden=!(search.length||dept||grade||storeShelf);
+    byId('store-count').textContent=stock.length+' items'+(stock.length?' · Showing '+(storePage*24+1)+'–'+Math.min((storePage+1)*24,stock.length):'');
     byId('store-items').innerHTML=stock.slice(storePage*24,(storePage+1)*24).map(it=>{
       const q=market.quality(it,grade||it.system.stockGrade),price=market.price(it,q);
       return '<article class="panel compendium-entry"><div class="stock-heading">'+stockIllustration(it.system.department,it.type,it.system.tags?.startsWith('Ship module,'))+'<div><small>'+escape(it.system.department)+' · '+escape(q)+'</small><h2>'+escape(it.name)+'</h2></div></div>'+effectMarkup(it.system.description)+guideMarkup(equipmentGuide(it,market.detail(it,q)))+'<p class="store-stat">'+escape(market.detail(it,q))+'</p><button class="button" type="button" data-shop-name="'+escape(it.name)+'" data-shop-grade="'+escape(q)+'" '+(c?'':'disabled')+'>Buy · '+price+' Cr</button></article>';
-    }).join('')||'<p>No matching equipment.</p>';
-    const pages=Math.ceil(stock.length/24);byId('store-more').parentElement.hidden=pages<=1;byId('store-more').disabled=storePage+1>=pages;byId('store-prev').disabled=!storePage;byId('store-page').textContent='Page '+(storePage+1)+' of '+pages;
+    }).join('')||'<div class="filter-empty"><h2>No matching equipment</h2><p>Try a shorter item name or clear the filters to browse all supplies.</p><button type="button" data-reset-store>Clear filters</button></div>';
+    byId('store-more').parentElement.hidden=pages<=1;byId('store-more').disabled=storePage+1>=pages;byId('store-prev').disabled=!storePage;byId('store-page').textContent='Page '+(storePage+1)+' of '+pages;
   }
   byId('store-dept').innerHTML='<option value="">All departments</option>'+[...new Set(equipment.filter(it=>it.system.stockGrade!==market.relic&&!it.system.tags?.startsWith('Ship module,')).map(it=>it.system.department))].sort().map(x=>'<option>'+escape(x)+'</option>').join('');
-  for(const id of ['store-search','store-dept','store-grade'])byId(id).addEventListener(id==='store-search'?'input':'change',()=>{storePage=0;renderShop()});
+  for(const id of ['store-search','store-dept','store-grade','store-sort'])byId(id).addEventListener(id==='store-search'?'input':'change',()=>{storePage=0;renderShop()});
+  byId('store-reset').addEventListener('click',()=>{
+    for(const id of ['store-search','store-dept','store-grade'])byId(id).value='';
+    storeShelf='';storePage=0;renderShop();byId('store-search').focus();
+  });
+  byId('store-items').addEventListener('click',event=>{if(event.target.closest('[data-reset-store]'))byId('store-reset').click()});
   for(const [id,step] of [['store-prev',-1],['store-more',1]])byId(id).onclick=()=>{storePage+=step;renderShop();byId('store-count').scrollIntoView({block:'center'})};
 
   byId('shop-view').addEventListener('click',e=>{const btn=e.target.closest('[data-shop-name]');if(!btn)return;

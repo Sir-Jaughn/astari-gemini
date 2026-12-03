@@ -4,6 +4,8 @@ import vm from 'node:vm';
 import { extraStims, recoverySupplies } from '../source/game/field-supplies.js';
 import { effectMarkup, powerGuide, equipmentGuide, skillGuide, roleGuides } from '../source/game/rules-guide.js';
 import { grantBuffer } from '../source/game/temporary-health.js';
+import { refreshItemDescriptions } from '../source/game/item-descriptions.js';
+import catalogue from '../source/game/catalogue.js';
 
 const source=fs.readFileSync('source/game/runtime.js','utf8');
 const field=vm.runInNewContext(source.slice(source.indexOf('globalThis.AstariField ='),source.indexOf('globalThis.AstariMarket='))+'\nAstariField;', { extraStims, recoverySupplies, grantBuffer });
@@ -26,6 +28,14 @@ for (const supply of recoverySupplies.filter(item=>!item.role)) {
 }
 assert.equal(field.apply('Focus Recovery Pack','crew','',3,0,{vitality:15,focus:4}).vitality,5);
 assert.equal(field.apply('Focus Recovery Pack','crew','',3,0,{vitality:15,focus:4}).focus,3);
+for (const [name, hp] of [['Triage cuff',2],['Field splint',3],['Shock blanket',4]]) {
+  assert.equal(field.apply(name,'crew','',1,0,{vitality:15,focus:4}).vitality,1+hp);
+  const item=field.roster.find(item=>item.name===name);
+  assert.equal(item.system.recoveryAmount,hp);
+  assert.ok(item.system.description.includes('Restore '+hp+' HP'));
+  assert.ok(!item.system.recoveryText.includes('0 HP'));
+  assert.throws(()=>field.apply(name,'crew','',15,4,{vitality:15,focus:4}),/already full/);
+}
 assert.throws(()=>field.apply('Pulse wrap','crew','',15,4,{vitality:15,focus:4}),/already full/);
 assert.ok(!effectMarkup('At Engaged, earn 2 degrees of success.').includes('of success of success'));
 assert.ok(effectMarkup('Reduce the duration by 0.5 seconds. Then stop.').includes('0.5 seconds.'),'decimal values stay in the same instruction');
@@ -36,6 +46,20 @@ assert.ok(equipmentGuide(field.roster.find(item=>item.name==='Pulse wrap')).some
 assert.ok(skillGuide({attribute:'Mind',use:'Treat an injury.',example:'Stabilize a casualty.'},'crew').some(([,value])=>value.includes('Stabilize a casualty.')));
 assert.ok(roleGuides.overseer.some(([,value])=>value.includes('not an extra body')));
 assert.equal(field.apply('Trauma-30 Auto-injector','crew','',1,0,{vitality:150,focus:4}).vitality,31);
+assert.equal(field.apply('Regen-50 Trauma Injector','crew','',1,0,{vitality:150,focus:4}).vitality,51);
+assert.equal(field.apply('Regen-50 Trauma Injector','crew','',140,0,{vitality:150,focus:4}).vitality,150);
+const described=structuredClone(catalogue.catalog);
+refreshItemDescriptions(described);
+assert.ok(described.every(item=>item.system.description?.trim()),'every catalogue item has a description');
+for (let i=0;i<described.length;i++) {
+  // The editorial pass must retain all numbers from the original rules text.
+  for (const value of catalogue.catalog[i].system.description.match(/\d+(?:\.\d+)?/g)||[]) {
+    assert.ok(described[i].system.description.includes(value),described[i].name+' retains '+value);
+  }
+}
+const once=JSON.stringify(described);
+refreshItemDescriptions(described);
+assert.equal(JSON.stringify(described),once,'description refresh is idempotent');
 assert.equal(field.apply('Phoenix-100 Nanite Injector','crew','',1,0,{vitality:150,focus:4}).vitality,101);
 assert.equal(field.apply('Integrity-100 Recovery Module','ai','',1,0,{integrity:150}).integrity,101);
 assert.equal(field.apply('Aegis-30 Buffer Cell','crew','',1,0,{vitality:150,focus:4}).temporaryHP.value,30);

@@ -1,6 +1,8 @@
 import {
-  Icon
-} from "./assets/chunks/chunk-MAE7C7IG.js";
+  BackToTop,
+  Icon,
+  SessionControls
+} from "./assets/chunks/chunk-D6SWGIRZ.js";
 import {
   mountControllerPage
 } from "./assets/chunks/chunk-WGBAGKGJ.js";
@@ -95,7 +97,8 @@ function Header() {
         {
           type: "button",
           id: "search-open",
-          "aria-label": "Search rules",
+          "aria-label": "Search campaign",
+          "aria-keyshortcuts": "/ Control+k Meta+k",
           className: "search-button",
           children: [
             /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Icon, { name: "search", size: 16 }),
@@ -161,6 +164,7 @@ function Header() {
         /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: "/" }),
         /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("strong", { id: "current-section", children: "Rulebook" })
       ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(SessionControls, {}),
       /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: "workspace-session", children: [
         /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("i", { "aria-hidden": "true" }),
         /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { id: "workspace-session", children: "Local workspace" })
@@ -8352,7 +8356,7 @@ function CompendiumView() {
               /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { children: "Battleships and transports use ship combat. One band of movement changes relative range by one step (Engaged, Near, Far, Distant). Their attack dice measure damage to ship Hull. For a boarding party, use personal-scale enemies aboard the vessel." })
             ] }),
             /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "catalog-count-row", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { id: "compendium-count", className: "hint", role: "status" }),
+              /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { id: "compendium-count", className: "hint", role: "status", "aria-live": "polite", "aria-atomic": "true" }),
               /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
                 "button",
                 {
@@ -8399,6 +8403,26 @@ function ShopView() {
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("a", { href: "#bank", className: "button", children: "Wallet & Bank" })
         ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "recovery-selection", "aria-label": "Quick recovery supplies", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("strong", { children: "Field recovery" }),
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { children: "Portable treatment, from a quick patch to a full recovery dose." })
+          ] }),
+          [[30, "Trauma-30 Auto-injector"], [50, "Regen-50 Trauma Injector"], [100, "Phoenix-100 Nanite Injector"]].map(([hp, name]) => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("button", { type: "button", onClick: () => {
+            document.querySelector('#store-shelves [data-store-shelf="Medical"]')?.click();
+            const input = document.getElementById("store-search");
+            const department = document.getElementById("store-dept");
+            department.value = "";
+            department.dispatchEvent(new Event("change", { bubbles: true }));
+            input.value = String(name);
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+            input.focus();
+          }, children: [
+            "+",
+            hp,
+            " HP"
+          ] }, hp))
+        ] }),
         /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "ag-library", children: [
           /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("aside", { className: "ag-collections", children: [
             /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("h2", { children: "Collections" }),
@@ -8433,6 +8457,14 @@ function ShopView() {
                 ] })
               ] }),
               /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("label", { children: [
+                "Sort by",
+                /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("select", { id: "store-sort", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "name", children: "Name \xB7 A\u2013Z" }),
+                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "price-asc", children: "Price \xB7 low to high" }),
+                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "price-desc", children: "Price \xB7 high to low" })
+                ] })
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("label", { children: [
                 "Purchase with",
                 /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("select", { id: "shop-payment", children: [
                   /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "cash", children: "Wallet" }),
@@ -8441,7 +8473,10 @@ function ShopView() {
               ] })
             ] }),
             /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { id: "shop-status", role: "status" }),
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { id: "store-count" }),
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "results-toolbar", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { id: "store-count", role: "status", "aria-live": "polite", "aria-atomic": "true" }),
+              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { id: "store-reset", type: "button", hidden: true, children: "Clear filters" })
+            ] }),
             /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { id: "store-items", className: "compendium-grid" }),
             /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "ag-pages", children: [
               /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { type: "button", id: "store-prev", children: "Previous" }),
@@ -9052,18 +9087,18 @@ function SearchDialog() {
   return /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("dialog", { id: "search-dialog", "aria-labelledby": "search-title", children: [
     "\n    ",
     /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "dialog-head", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("h2", { id: "search-title", children: "Search the rulebook" }),
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("h2", { id: "search-title", children: "Search the campaign" }),
       /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("button", { id: "search-close", className: "button small", type: "button", children: "Close" })
     ] }),
     "\n    ",
-    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("label", { className: "visually-hidden", htmlFor: "search-query", children: "Search rules" }),
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("label", { className: "visually-hidden", htmlFor: "search-query", children: "Search rules, equipment and abilities" }),
     "\n    ",
     /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
       "input",
       {
         id: "search-query",
         type: "search",
-        placeholder: "Try Seize, Technomancer or Confidence",
+        placeholder: "Try Regen-50, Technomancer or First Aid",
         autoComplete: "off"
       }
     ),
@@ -9479,8 +9514,53 @@ function Layout() {
     /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(Footer, {}),
     /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(ContractBrief, {}),
     /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(ContractAuth, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(ContractMapDialog, {})
+    /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(ContractMapDialog, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(BackToTop, {})
   ] });
+}
+
+// source/game/item-descriptions.js
+function cleanDescription(value = "") {
+  return String(value).replace(/\s+/g, " ").trim().replace(/\bHP \(Vitality\) \(Vitality\)/g, "HP (Vitality)").replace(/\s+([,.;:!?])/g, "$1").replace(
+    /\bOn a successful check during a rest, restore (\d+) Vitality to one injured ally\./g,
+    "During a rest, make a Medicine check to treat one injured ally. On success, restore $1 HP (Vitality)."
+  );
+}
+var purposes = {
+  "Tools": "Task equipment for field work and maintenance.",
+  "Cybernetics": "An installed augmentation for a physical Operator.",
+  "Implants": "An installed augmentation for a physical Operator.",
+  "Software": "A loadable software upgrade for a compatible core.",
+  "Medical": "Medical equipment for treatment, recovery or casualty support.",
+  "Survival": "Expedition equipment for working beyond a safe habitat.",
+  "Field utilities": "Portable equipment for a specific field task.",
+  "Components": "A component for repairs, fabrication or compatible equipment."
+};
+function refreshItemDescriptions(catalog) {
+  for (const item of catalog) {
+    const s = item.system;
+    if (!s) continue;
+    const text = cleanDescription(s.description);
+    let context = "";
+    if (s.fieldSupply) {
+      s.description = text;
+      continue;
+    }
+    if (item.type === "weapon") {
+      context = "Use " + (s.skill || (/melee/i.test(s.department || "") ? "Melee" : "Firearms")) + " to attack at " + (s.range || "the listed") + " range. " + (s.damageDice ? "On a hit, roll " + s.damageDice + (s.damageType ? " " + s.damageType + " damage" : " damage") + ". " : "") + "Pierce " + (s.pierce || 0) + " reduces applicable Armor before damage is applied.";
+    } else if (item.type === "armor") {
+      context = "Wear this suit for Armor " + (s.rating || 0) + ". " + (s.slots != null ? "It provides " + s.slots + " equipment slots. " : "") + "Use one worn suit\u2019s Armor rating at a time.";
+    } else if (s.tags?.startsWith("Ship module,")) {
+      context = "Install this module in the shipyard and meet its listed mounting and power requirements before using its effect.";
+    } else if (item.type === "ability" || item.type === "program") {
+      context = "Requires level " + (s.level || 1) + ". Spend " + (s.cost || 0) + " " + (item.type === "program" ? "Bandwidth" : "Focus") + " and use the listed " + (s.timing || (item.type === "program" ? "Operation" : "Action")) + ".";
+    } else {
+      context = purposes[s.department] || "Equipment for " + (s.department || "field operations").toLowerCase() + ".";
+      if (s.requirement) context += " Requires " + String(s.requirement).replace(/[.!]$/, "") + ".";
+    }
+    s.description = text.endsWith(context) ? text : [text, context].filter(Boolean).join(" ");
+  }
+  return catalog;
 }
 
 // source/game/catalogue.js
@@ -9530,6 +9610,7 @@ var extraStims = [
   { name: "Sovereign Stim", attribute: "Presence", bonus: 20, rounds: 1, cost: 55, purpose: "One decisive turn to deliver an order or make an appeal." }
 ];
 var recoverySupplies = [
+  { name: "Regen-50 Trauma Injector", vitality: 50, cost: 425, purpose: "A pocket-sized injector for substantial field recovery. Portable; no bed or powered medical station required." },
   { name: "Trauma-30 Auto-injector", vitality: 30, cost: 240, purpose: "A pocket-sized, single-dose medical injector. Portable; no bed or stationary equipment required." },
   { name: "Phoenix-100 Nanite Injector", vitality: 100, cost: 850, purpose: "A sealed, single-dose advanced recovery injection for severe field injuries. Portable; no stationary equipment required." },
   { name: "Rescue-30 Handheld Med-device", vitality: 30, cost: 280, purpose: "A palm-sized treatment device with one disposable sterile cartridge. One inventory unit is one preloaded treatment." },
@@ -9543,12 +9624,12 @@ var recoverySupplies = [
   { name: "Recovery mesh", vitality: 6, cost: 60, purpose: "A sterile mesh pack for a conscious injured Operator." },
   { name: "Stasis dressing", vitality: 5, cost: 50, purpose: "A sealed dressing that supports a damaged wound site." },
   { name: "Foam bandage", vitality: 4, cost: 30, purpose: "An expanding, single-use bandage for field treatment." },
-  { name: "Med spring", vitality: 3, focus: 1, cost: 45, purpose: "A disposable treatment cartridge that supports recovery and concentration." }
+  { name: "Med spring", vitality: 3, focus: 1, cost: 45, purpose: "A disposable treatment cartridge that supports recovery and concentration." },
+  { name: "Triage cuff", vitality: 2, cost: 25, purpose: "A single-use diagnostic cuff with an integrated treatment dose." },
+  { name: "Field splint", vitality: 3, cost: 30, purpose: "A single-use limb brace with a pain relief and tissue repair dose." },
+  { name: "Shock blanket", vitality: 4, cost: 35, purpose: "A disposable thermal wrap with an integrated trauma treatment dose." }
 ];
 var medicalSupport = {
-  "Triage cuff": ["Assessment tool", "Check one patient\u2019s pulse and injury signs with Medicine. On success, identify their most urgent visible injury and give the next First Aid check on that patient +10 equipment bonus this scene. Does not directly restore HP."],
-  "Field splint": ["Injury support", "Spend an Action at Engaged range to brace an injured limb. A successful Medicine check lets the patient be moved without worsening that limb injury. Does not remove the injury condition or restore HP."],
-  "Shock blanket": ["Stabilization support", "Spend an Action at Engaged range to wrap a casualty. Give one Medicine check to stabilize them +10 equipment bonus this scene. Does not restore HP or revive a Downed patient by itself."],
   "Trauma cradle": ["Recovery station", "During a rest, make one Medicine check for one injured passenger. On success, restore 4 Vitality. Once per patient per rest; record the check and adjust the patient\u2019s Vitality on their sheet. The cradle is reusable."]
 };
 
@@ -10126,7 +10207,7 @@ function initializeGame() {
         recoveryTrack: item.role === "ai" ? "integrity" : "vitality",
         temporaryAmount: item.temporaryHP || 0,
         decayPerTurn: item.decay || 0,
-        recoveryText: item.attribute ? "0 HP. Temporary check bonus only." : item.temporaryHP ? effectText(item) + ". Absorbs damage first; does not heal. Cannot stack. Expires when the encounter ends." : effectText(item) + ". Applied immediately by Use; never exceeds maximum.",
+        recoveryText: item.attribute ? "Temporary attribute bonus; see the listed bonus and duration." : item.temporaryHP ? effectText(item) + ". Absorbs damage first; does not heal. Cannot stack. Expires when the encounter ends." : effectText(item) + ". Applied immediately by Use; never exceeds maximum.",
         requirement: item.role === "ai" ? "Operative, powered AI core with accessible maintenance hardware" : item.role === "any" ? "Conscious Operator or operative AI with a powered emitter mount" : "Conscious Operator, including a person on Overseer duty",
         description: item.attribute ? (item.purpose ? item.purpose + " " : "") + "Use 1 Action. " + effectText(item) + ". Duration: " + duration(item.rounds) + ", or until the scene ends. Effective attribute maximum 100. One active stim per Operator. Does not increase maximum HP or grant extra actions." : item.temporaryHP ? item.purpose + " Use one Action (Operator) or Operation (AI) and consume one cell. Damage after Armor uses this buffer before Vitality or Integrity. Does not heal or stack. Next turn in the mission console applies decay automatically; outside combat use Advance own turn. Expires when the encounter ends." : (item.purpose ? item.purpose + " " : "") + "Use 1 " + (item.role === "ai" ? "Operation" : "Action") + " on yourself and consume one dose. Restore " + item.vitality + (item.role === "ai" ? " Integrity" : " HP (Vitality)") + (item.focus ? " and " + item.focus + " Focus" : "") + ". Immediate recovery, capped at resource maximum. Requires at least 1 " + (item.role === "ai" ? "Integrity" : "Vitality") + ". Does not remove Wounds or injury conditions."
       }
@@ -10691,10 +10772,10 @@ function initializeGame() {
       } else if (medicalSupport[item.name]) {
         const [kind, description] = medicalSupport[item.name];
         st.description = description;
-        st.recoveryText = kind === "Recovery station" ? "4 HP after a successful Medicine check during a rest; adjust the patient\u2019s sheet." : "0 HP directly. " + kind + "; use with a treatment or First Aid.";
+        st.recoveryText = kind === "Recovery station" ? "4 HP after a successful Medicine check during a rest; adjust the patient\u2019s sheet." : kind + "; use with a treatment or First Aid.";
       } else if (st.department === "Medical" && !AstariField.byName.has(item.name)) {
-        const hp = st.description.match(/restore (\d+) Vitality/i);
-        st.recoveryText = hp ? hp[1] + " HP on a successful check; record it on the patient\u2019s sheet." : "0 HP directly. Rescue, life support or treatment support; its benefit is listed in the effect.";
+        const hp = st.description.match(/restores? (\d+) Vitality/i);
+        st.recoveryText = hp ? hp[1] + " HP on a successful check; record it on the patient\u2019s sheet." : "Rescue, life support or treatment support; see the effect for its benefit. No direct healing.";
         st.description = (hp ? "HP restored: " + hp[1] + " on a successful check. " : "Medical support. ") + st.description;
       }
     }
@@ -11249,6 +11330,8 @@ function initializeGame() {
       }
     });
     const plain = (text) => text.toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    refreshItemDescriptions(model.catalog);
+    const itemSearchIndex = model.catalog.map((item) => ({ item, name: plain(item.name), text: plain([item.name, item.system.department, item.system.description].filter(Boolean).join(" ")) }));
     const index = model.pages.map((entry) => {
       const blocks = [...chapterNodes.get(entry.id).querySelectorAll(".prose p, .prose li, .prose tbody tr, .prose blockquote, .prose h2")].map((node) => (node.tagName === "TR" ? [...node.cells].map((cell) => cell.textContent).join(" \xB7 ") : node.textContent).replace(/\s+/g, " ").trim());
       return { ...entry, blocks, heading: plain(entry.title), text: plain([entry.title, entry.part, ...blocks].join(" ")) };
@@ -11265,7 +11348,9 @@ function initializeGame() {
     byId("search-close").addEventListener("click", () => dialog.close());
     byId("search-query").addEventListener("input", renderSearch);
     document.addEventListener("keydown", (event) => {
-      if (event.key === "/" && !dialog.open && !event.altKey && !event.ctrlKey && !event.metaKey && !event.target.closest("input, textarea, select, [contenteditable]")) {
+      const commandSearch = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k" && !event.altKey;
+      const slashSearch = event.key === "/" && !event.altKey && !event.ctrlKey && !event.metaKey && !event.target.closest("input, textarea, select, [contenteditable]");
+      if (!dialog.open && !document.querySelector("dialog[open]") && (commandSearch || slashSearch)) {
         event.preventDefault();
         openSearch();
       }
@@ -11275,7 +11360,7 @@ function initializeGame() {
       const target = byId("search-results");
       target.replaceChildren();
       if (!query) {
-        byId("search-count").textContent = "Type a title, class or rule.";
+        byId("search-count").textContent = "Search rules, equipment, abilities and AI programs. Shortcut: Ctrl/\u2318 K.";
         return;
       }
       const words = query.split(" ");
@@ -11295,7 +11380,32 @@ function initializeGame() {
         results.push({ chapter, best, weight: weight + 10 * chapter.heading.includes(query) });
       }
       results.sort((a, b) => b.weight - a.weight);
-      byId("search-count").textContent = results.length > 12 ? "Showing 12 of " + results.length + " matching chapters." : results.length ? results.length + (results.length === 1 ? " matching chapter." : " matching chapters.") : "No matching chapters.";
+      const items = itemSearchIndex.filter((record) => words.every((word) => record.text.includes(word))).sort((a, b) => Number(b.name.includes(query)) - Number(a.name.includes(query)) || a.name.localeCompare(b.name)).map((record) => record.item);
+      const total = results.length + items.length;
+      byId("search-count").textContent = total ? results.length + " chapters \xB7 " + items.length + " catalogue records. Showing up to 12 of each." : "No matches. Try a shorter name or a different keyword.";
+      for (const item of items.slice(0, 12)) {
+        const link = document.createElement("a");
+        link.className = "search-result";
+        link.href = "#compendium";
+        link.innerHTML = "<small>" + escape2(item.system.department || (item.type === "program" ? "AI program" : item.type === "ability" ? "Operator ability" : "Catalogue")) + "</small><strong>" + escape2(item.name) + "</strong><p>" + escape2(item.system.description.slice(0, 154)) + "</p>";
+        link.addEventListener("click", (event) => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          dialog.close();
+          const category = item.system.tags?.startsWith("Ship module,") ? "ship-module" : ["ability", "program"].includes(item.type) ? item.type : "equipment";
+          const shelf = document.querySelector('[data-shelf="' + category + '"]');
+          if (shelf) shelf.click();
+          byId("compendium-category").value = category;
+          for (const id of ["compendium-department", "compendium-grade", "compendium-intent", "compendium-facet", "enemy-faction", "enemy-kind"]) byId(id).value = "";
+          byId("compendium-native").checked = false;
+          byId("compendium-search").value = item.name;
+          location.hash = "compendium";
+          setRoute();
+          renderCompendium();
+          byId("compendium-search").focus();
+        });
+        target.append(link);
+      }
       for (const { chapter, best } of results.slice(0, 12)) {
         const link = document.createElement("a");
         link.className = "search-result";
@@ -12820,7 +12930,7 @@ function initializeGame() {
         }
         if (!it) return '<article class="panel compendium-entry"><div class="stock-heading"><i class="stock-illustration stock-' + (art[e.category] || "book") + '" aria-hidden="true"></i><div><small>' + escape2(compendiumCategories[e.category]) + "</small><h2>" + escape2(e.name) + "</h2></div></div>" + effectMarkup(e.description) + guideMarkup(skillGuide(e.sourceSkill, e.role), "When and how to roll") + "</article>";
         return '<article class="panel compendium-entry"><div class="stock-heading">' + stockIllustration(it.system.department, it.type, it.system.tags?.startsWith("Ship module,")) + "<div><small>" + escape2(s.department) + " \xB7 " + q + "</small><h2>" + escape2(it.name) + "</h2></div></div>" + effectMarkup(s.description) + guideMarkup(equipmentGuide(it, market.detail(it, q))) + (s.tags ? "<p><b>Traits</b> \xB7 " + escape2(s.tags) + "</p>" + (it.type === "weapon" && weaponTraits(s.tags) ? "<p>" + escape2(weaponTraits(s.tags)) + "</p>" : "") : "") + '<dl class="market-spec"><dt>Performance</dt><dd>' + escape2(market.detail(it, q)) + "</dd><dt>Requires</dt><dd>" + escape2(s.requirement) + "</dd></dl>" + (s.damageType ? '<p class="damage-note">' + escape2(damageEffects[s.damageType] || "") + "</p>" : "") + "</article>";
-      }).join("") || "<p>No entries match these filters.</p>";
+      }).join("") || '<div class="filter-empty"><h2>No matching records</h2><p>Try a shorter keyword or clear the filters to explore this collection.</p><button type="button" data-reset-catalog>Clear filters</button></div>';
       byId("compendium-entries").querySelectorAll("article.compendium-entry").forEach((card, index2) => {
         const entry = matches[start + index2];
         card.dataset.kind = entry.category;
@@ -12853,6 +12963,9 @@ function initializeGame() {
       byId("compendium-search").focus();
     });
     for (const id of ["enemy-faction", "enemy-kind"]) byId(id).addEventListener("change", renderCompendium);
+    byId("compendium-entries").addEventListener("click", (event) => {
+      if (event.target.closest("[data-reset-catalog]")) byId("catalog-reset").click();
+    });
     for (const [id, step] of [["market-more", 1], ["library-prev", -1]]) byId(id).addEventListener("click", () => {
       currentPage += step;
       renderCompendium();
@@ -12880,21 +12993,35 @@ function initializeGame() {
       const dept = byId("store-dept").value, grade = byId("store-grade").value, c = chosen() || saved[0];
       const stock = saleItems.filter((it) => inStoreShelf(it, storeShelf) && (!dept || it.system.department === dept) && (!grade || market.allowed(it).includes(grade)) && search.every((t) => plain(it.name + " " + it.system.department + " " + it.system.description).includes(t))).sort((a, b) => a.name.localeCompare(b.name));
       byId("store-account").textContent = c ? displayName(c) + " \xB7 Wallet " + (c.credits || 0) + " Cr \xB7 Bank " + (c.bank?.balance || 0) + " Cr" : "Select a character to make purchases.";
-      byId("store-count").textContent = stock.length + " items";
+      const sort = byId("store-sort").value;
+      if (sort !== "name") stock.sort((a, b) => (market.price(a, grade || a.system.stockGrade) - market.price(b, grade || b.system.stockGrade)) * (sort === "price-desc" ? -1 : 1) || a.name.localeCompare(b.name));
+      const pages2 = Math.max(1, Math.ceil(stock.length / 24));
+      storePage = Math.max(0, Math.min(storePage, pages2 - 1));
+      byId("store-reset").hidden = !(search.length || dept || grade || storeShelf);
+      byId("store-count").textContent = stock.length + " items" + (stock.length ? " \xB7 Showing " + (storePage * 24 + 1) + "\u2013" + Math.min((storePage + 1) * 24, stock.length) : "");
       byId("store-items").innerHTML = stock.slice(storePage * 24, (storePage + 1) * 24).map((it) => {
         const q = market.quality(it, grade || it.system.stockGrade), price = market.price(it, q);
         return '<article class="panel compendium-entry"><div class="stock-heading">' + stockIllustration(it.system.department, it.type, it.system.tags?.startsWith("Ship module,")) + "<div><small>" + escape2(it.system.department) + " \xB7 " + escape2(q) + "</small><h2>" + escape2(it.name) + "</h2></div></div>" + effectMarkup(it.system.description) + guideMarkup(equipmentGuide(it, market.detail(it, q))) + '<p class="store-stat">' + escape2(market.detail(it, q)) + '</p><button class="button" type="button" data-shop-name="' + escape2(it.name) + '" data-shop-grade="' + escape2(q) + '" ' + (c ? "" : "disabled") + ">Buy \xB7 " + price + " Cr</button></article>";
-      }).join("") || "<p>No matching equipment.</p>";
-      const pages2 = Math.ceil(stock.length / 24);
+      }).join("") || '<div class="filter-empty"><h2>No matching equipment</h2><p>Try a shorter item name or clear the filters to browse all supplies.</p><button type="button" data-reset-store>Clear filters</button></div>';
       byId("store-more").parentElement.hidden = pages2 <= 1;
       byId("store-more").disabled = storePage + 1 >= pages2;
       byId("store-prev").disabled = !storePage;
       byId("store-page").textContent = "Page " + (storePage + 1) + " of " + pages2;
     }
     byId("store-dept").innerHTML = '<option value="">All departments</option>' + [...new Set(equipment.filter((it) => it.system.stockGrade !== market.relic && !it.system.tags?.startsWith("Ship module,")).map((it) => it.system.department))].sort().map((x) => "<option>" + escape2(x) + "</option>").join("");
-    for (const id of ["store-search", "store-dept", "store-grade"]) byId(id).addEventListener(id === "store-search" ? "input" : "change", () => {
+    for (const id of ["store-search", "store-dept", "store-grade", "store-sort"]) byId(id).addEventListener(id === "store-search" ? "input" : "change", () => {
       storePage = 0;
       renderShop();
+    });
+    byId("store-reset").addEventListener("click", () => {
+      for (const id of ["store-search", "store-dept", "store-grade"]) byId(id).value = "";
+      storeShelf = "";
+      storePage = 0;
+      renderShop();
+      byId("store-search").focus();
+    });
+    byId("store-items").addEventListener("click", (event) => {
+      if (event.target.closest("[data-reset-store]")) byId("store-reset").click();
     });
     for (const [id, step] of [["store-prev", -1], ["store-more", 1]]) byId(id).onclick = () => {
       storePage += step;
@@ -14225,26 +14352,60 @@ function initializeGame() {
 function initializeGameChrome() {
   const nav = document.getElementById("app-navigation"), toggle = document.getElementById("app-nav-toggle");
   const media = matchMedia("(max-width: 900px)");
+  const main = document.getElementById("main-content");
+  const topLine = document.querySelector(".workspace-topline");
   let open = false;
   function drawer(value, focus = false) {
     open = value;
     document.body.classList.toggle("nav-expanded", value);
     toggle.setAttribute("aria-expanded", String(value));
     nav.inert = media.matches && !value;
+    main.inert = topLine.inert = media.matches && value;
     if (media.matches) nav.setAttribute("aria-hidden", String(!value));
     else nav.removeAttribute("aria-hidden");
     if (focus) toggle.focus();
+    else if (media.matches && value) requestAnimationFrame(() => {
+      void Promise.all(nav.getAnimations().map((animation) => animation.finished.catch(() => {
+      }))).then(() => {
+        if (open) document.getElementById("app-nav-close").focus();
+      });
+    });
   }
   function route() {
     document.getElementById("current-section").textContent = document.title.split(" | ")[0].replace(/ \|.*/, "");
-    if (media.matches) drawer(false);
+    if (media.matches) {
+      const wasOpen = open;
+      drawer(false);
+      if (wasOpen) {
+        const heading = main.querySelector(".tool-view:not([hidden]) h1, .article:not([hidden]) h1");
+        if (heading) {
+          heading.tabIndex = -1;
+          heading.focus({ preventScroll: true });
+        } else main.focus({ preventScroll: true });
+      }
+    }
   }
   toggle.onclick = () => drawer(!open);
   document.getElementById("app-nav-close").onclick = () => drawer(false, true);
   document.getElementById("nav-scrim").onclick = () => drawer(false, true);
+  nav.addEventListener("click", (event) => {
+    const link = event.target.closest("a[data-view-link]");
+    if (media.matches && open && link?.hash === location.hash) route();
+  });
   document.addEventListener(
     "keydown",
     (event) => {
+      if (event.key === "Tab" && open && media.matches) {
+        const controls = [...nav.querySelectorAll("a[href],button:not([disabled]),input,select,summary")].filter((element) => element.getClientRects().length > 0);
+        const first = controls[0], last = controls[controls.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last?.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first?.focus();
+        }
+      }
       if (event.key === "Escape" && open) {
         event.preventDefault();
         event.stopImmediatePropagation();

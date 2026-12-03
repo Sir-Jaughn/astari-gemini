@@ -1,0 +1,158 @@
+/* Osiris interface. Applied only to the campaign and portal, never the Galaxy document. */
+:is(body.game-shell,body.portal-shell){--console-bg:#080f19;--console-panel:#111e2c;--console-raised:#172738;--console-line:#2a3e50;--console-accent:#8ce5df;--console-ink:#e7f0f6;--console-muted:#a6b9c8;--app-accent:#8ce5df;color:var(--console-ink);font-family:Inter,"Segoe UI",system-ui,sans-serif;background:radial-gradient(ellipse at 90% 0,#17354655,transparent 48%),#080f19;color-scheme:dark}
+:is(.game-shell,.portal-shell) ::selection{background:#8ce5df40;color:#fff}
+:is(.game-shell,.portal-shell) :focus-visible{outline:2px solid #8ce5df;outline-offset:4px}
+:is(.game-shell,.portal-shell) button,:is(.game-shell,.portal-shell) .button,:is(.game-shell,.portal-shell) a{touch-action:manipulation}
+:is(.game-shell,.portal-shell) button,:is(.game-shell,.portal-shell) .button{transition:background .18s,border-color .18s,transform .18s}
+:is(.game-shell,.portal-shell) button:active:not(:disabled),:is(.game-shell,.portal-shell) .button:active{transform:translateY(1px)}
+:is(.game-shell,.portal-shell) button:disabled{opacity:.45;cursor:not-allowed}
+body.game-shell{--rail-width:236px;--surface:#111e2c;--surface-2:#172738;--line:#2a3e50;--muted:#a6b9c8;--aqua:#8ce5df}
+body.game-shell .topbar{background:#0c1622;border-color:#213849}
+body.game-shell .top-inner{padding:28px 16px 20px}
+body.game-shell .nav-brand-row{margin-bottom:26px}
+body.game-shell .topbar .brand strong{font-size:16px;letter-spacing:-.025em}
+body.game-shell .topbar .brand small{color:#8da8bb;font-size:9px;letter-spacing:.13em}
+body.game-shell .topbar .brand img{width:36px;height:40px}
+body.game-shell .topbar .search-button{background:#132231;border-color:#2c4355;min-height:44px;color:#afc4d3;font-size:12px;border-radius:10px;margin-bottom:24px}
+body.game-shell .top-nav{gap:25px;flex:1}
+body.game-shell .nav-group-label{font-size:10px;color:#7b97ac;letter-spacing:.16em}
+body.game-shell .top-nav a{font-size:13px;min-height:44px;padding:11px 13px;border-radius:9px;color:#a8bbca}
+body.game-shell .top-nav a:hover{background:#172b3b;color:#efffff}
+body.game-shell .top-nav a[aria-current=page]{background:linear-gradient(90deg,#214148,#19303a);border:1px solid #3c666b;color:#cafff4;box-shadow:inset 3px 0 #8ce5df}
+body.game-shell .top-nav a[aria-current=page] .ui-icon{color:#8ce5df}
+body.game-shell .nav-footer{color:#9cb5c5;border-color:#233b4c;padding-top:17px;margin-top:20px}
+body.game-shell .nav-footer strong{font-size:10px;color:#9ab2c5}.game-shell .nav-footer span:not(.session-orbit){color:#829bad;font-size:11px}
+body.game-shell .workspace-topline{min-height:64px;background:#0b1622ed;border-bottom:1px solid #294052;padding:12px 32px;backdrop-filter:blur(16px);gap:16px}
+body.game-shell .workspace-breadcrumb{font-size:13px;flex:1;color:#8da6b9}
+body.game-shell .workspace-breadcrumb strong{color:#e0eff5}
+body.game-shell .workspace-session{color:#9bb4c5;font-size:11px}
+body.game-shell #main-content.shell{padding:36px 32px 64px}
+body.game-shell .tool-view,body.game-shell .book-layout{max-width:1380px}
+body.game-shell .tool-heading{padding-bottom:24px;border-bottom:1px solid #233b4b;margin-bottom:26px;align-items:center}
+body.game-shell .tool-heading h1,body.game-shell .contract-banner h1{font-size:clamp(30px,3vw,42px);font-weight:550;letter-spacing:-.045em;color:#edf6fc}
+body.game-shell .eyebrow,body.game-shell .section-tag{color:#8ce5df;font-size:10px;letter-spacing:.17em}
+body.game-shell .page-description,body.game-shell .muted,body.game-shell .hint{font-size:13px;line-height:1.7;color:#a6b9c8}
+body.game-shell :is(.panel,.tool-view .panel,.sheet-section,.profiles,.compendium-entry,.contract-person){background:#111e2c;border:1px solid #2a3e50;border-radius:14px;box-shadow:0 8px 32px #00000016}
+body.game-shell :is(button,.button){border:1px solid #365064;background:#192c3c;color:#d8e8f2;font-size:13px;border-radius:9px;min-height:40px}
+body.game-shell :is(button,.button):hover:not(:disabled){background:#243f50;border-color:#639697;color:#eeffff}
+body.game-shell :is(button.primary,.button.primary,.roll-button){background:#8ce5df;border-color:#8ce5df;color:#082e35;font-weight:650}
+body.game-shell :is(button.primary,.button.primary,.roll-button):hover{background:#b5f7ec;border-color:#b5f7ec;color:#082e35}
+body.game-shell :is(input,select,textarea){background:#0c1825;color:#e5eff7;border:1px solid #365064;border-radius:9px;font-size:13px;min-height:42px;padding:10px 12px}
+body.game-shell label{color:#b1c6d4;font-size:12px}
+body.game-shell :is(input,select,textarea):focus{border-color:#8ce5df;box-shadow:0 0 0 3px #8ce5df12}
+body.game-shell :is(input[type=checkbox],input[type=radio]){min-height:0;accent-color:#8ce5df}
+body.game-shell .text-link{color:#9aeae0;font-size:13px}
+body.game-shell :is(.dice-panel,.history-panel,.profiles,.bank-card){padding:26px}
+body.game-shell .result-panel{background:radial-gradient(ellipse at 50% 25%,#23606a44,transparent 80%),#111e2c;border-color:#385767;min-height:350px}
+body.game-shell .result-panel .roll-number{color:#a6f5e9;font-size:100px}
+body.game-shell .history-panel h2{font-size:15px}
+body.game-shell .hero{border:1px solid #315364;border-radius:18px;background:radial-gradient(ellipse at 100% 0,#235e6755,transparent 65%),#101f2f;min-height:310px}
+body.game-shell .hero-inner{padding:40px;max-width:900px}
+body.game-shell .hero h1{font-size:clamp(36px,4vw,58px);letter-spacing:-.05em;line-height:1.08;max-width:16ch}
+body.game-shell .hero p{color:#afc5d2;font-size:15px;line-height:1.8;max-width:65ch}
+body.game-shell .hero-actions{gap:12px}
+body.game-shell .start-card{background:#111e2c;border:1px solid #2a4254;border-radius:12px;padding:24px;transition:border-color .2s,background .2s}
+body.game-shell .start-card:hover{border-color:#568e94;background:#162a39}
+body.game-shell .prose{color:#c2d1dc;font-size:15px;line-height:1.85}
+body.game-shell .article h1{font-size:38px;letter-spacing:-.035em}
+body.game-shell .article h2{font-size:23px;color:#edf6fc}
+body.game-shell .book-index a{font-size:12px;color:#b1c4d2;padding:10px}
+body.game-shell .book-index{border-color:#2b4557;top:84px}
+body.game-shell .book-index a[aria-current=page]{background:#1b3a43;color:#b9f4e8;box-shadow:inset 2px 0 #8ce5df}
+body.game-shell .ag-library{grid-template-columns:185px minmax(0,1fr);gap:24px}
+body.game-shell .ag-collections{background:#0e1b28;border:1px solid #263f51;border-radius:12px;padding:15px;align-self:start}
+body.game-shell .ag-collections h2{font-size:11px;text-transform:uppercase;letter-spacing:.15em;color:#8ba9bc;padding:8px;margin:0 0 10px}
+body.game-shell .ag-collections button{border:1px solid transparent;background:transparent;border-radius:7px;min-height:38px;color:#a9bfce;text-align:left;font-size:12px}
+body.game-shell .ag-collections button[aria-pressed=true]{border-color:#42646d;background:#1d3a43;color:#b7fff0}
+body.game-shell :is(#compendium-view,#shop-view) .compendium-tools{background:#0f1e2c;border:1px solid #30495c;border-radius:12px;padding:18px;gap:15px}
+body.game-shell :is(#compendium-view,#shop-view) .compendium-grid{gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+body.game-shell :is(#compendium-view,#shop-view) .compendium-entry{padding:22px;background:#111f2e;border:1px solid #2f4658;border-radius:14px;gap:12px;transition:border-color .2s,box-shadow .2s}
+body.game-shell :is(#compendium-view,#shop-view) .compendium-entry:hover{border-color:#54848e;box-shadow:0 8px 28px #0003}
+body.game-shell :is(#compendium-view,#shop-view) .compendium-entry h2{font-size:20px;letter-spacing:-.025em;line-height:1.3}
+body.game-shell :is(#compendium-view,#shop-view) .compendium-entry p{font-size:13px;line-height:1.75;color:#b8ccd9}
+body.game-shell :is(#compendium-view,#shop-view) .compendium-entry>small{font-size:10px;letter-spacing:.09em;color:#8ce5df}
+body.game-shell .rules-effect{background:#0c1926;border:1px solid #253f50;border-radius:9px;padding:15px}
+body.game-shell .rules-effect>strong{font-size:10px;color:#8ce5df;text-transform:uppercase;letter-spacing:.13em}
+body.game-shell .rules-effect ol{padding-left:18px;margin:10px 0 0;font-size:13px;line-height:1.8;color:#bdcfdb}
+body.game-shell .rules-guide{border-top:1px solid #2a4355;padding-top:12px;margin-top:6px}
+body.game-shell .rules-guide summary{font-size:12px;color:#a3e6de;cursor:pointer;padding:6px 0}
+body.game-shell .rules-guide dd{font-size:13px;line-height:1.8;color:#b8cbd9}
+body.game-shell .archive-hero{background:radial-gradient(ellipse at right,#1b52645c,transparent 70%),#102030;border:1px solid #2b4c60;border-radius:16px;padding:32px;margin-bottom:24px}
+body.game-shell .archive-subtitle{font-size:clamp(26px,3vw,40px);font-weight:500;letter-spacing:-.035em;line-height:1.2}
+body.game-shell .archive-subtitle em{color:#8ce5df;font-style:normal}
+body.game-shell .archive-hero p{font-size:14px;color:#afc6d5;line-height:1.8;max-width:70ch}
+body.game-shell .codex-quickstats{background:#0c1a27;border:1px solid #305060;border-radius:10px}
+body.game-shell .codex-quickstats strong{color:#b3f7e8}
+body.game-shell #sheet-content .sheet-header{background:radial-gradient(ellipse at top right,#26556844,transparent 70%),#102031;border:1px solid #365569;border-bottom:2px solid var(--character-accent,#8ce5df);border-radius:15px;padding:26px}
+body.game-shell #sheet-content .sheet-section{background:#111f2e;border:1px solid #2c4659;border-radius:12px!important}
+body.game-shell .sheet-cockpit{background:#0d1c29;border:1px solid #3b606b;border-radius:14px}
+body.game-shell .cockpit-metrics>div{background:#142b3a;border-color:#315160;border-radius:10px}
+body.game-shell .sheet-jumps button{background:#152838;border-color:#2c485a;color:#b9cfdd}
+body.game-shell .sheet-jumps button:hover{color:#bffff2;border-color:#6ba3a5}
+body.game-shell .contract-banner{background:radial-gradient(ellipse at right,#27495755,transparent 75%),#111f2e;border:1px solid #2f4d61;border-radius:14px;padding:28px}
+body.game-shell .contract-toolbar{background:#111e2c;border-color:#30495c;border-radius:12px;padding:20px}
+body.game-shell .contract-person{border-left:3px solid var(--contract-color,#8ce5df);padding:23px}
+body.game-shell #shipyard-mount :is(.sd-plate,fieldset,.sd-order,.sd-mods,.sd-market-grid article){background:#111f2e;border-color:#304c60;border-radius:12px}
+body.game-shell #shipyard-mount :is(h2,h3){color:#e4f3fa}
+body.game-shell #shipyard-mount .sd-tabs button[aria-pressed=true]{background:#24494f;border-color:#74b5b2;color:#b5fff0}
+body.game-shell :is(table){border-color:#30495c;border-radius:10px}
+body.game-shell :is(th){background:#182c3c;color:#bce8e3}
+body.game-shell :is(td){border-color:#263f50}
+body.game-shell dialog{background:#102132;border:1px solid #4f778a;border-radius:18px;box-shadow:0 30px 100px #0009;color:#e6f1f6}
+body.game-shell dialog::backdrop{background:#020911b8;backdrop-filter:blur(6px)}
+.recovery-selection{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:0 0 24px;padding:16px 20px;border:1px solid #34535e;background:#102732;border-radius:12px}
+.recovery-selection>div{margin-right:auto}.recovery-selection strong{font-size:13px;color:#d9fff5}.recovery-selection p{margin:3px 0 0;font-size:12px;color:#a2c0cc}
+body.game-shell .recovery-selection button{background:#1b3c43;border-color:#416e70;min-width:82px;color:#bbffeb}
+/* Portal access, account settings and administration share the same visual language. */
+body.portal-shell .portal-header{background:#0c1723f5;border-bottom:1px solid #2c4456;box-shadow:none;gap:18px;backdrop-filter:blur(14px)}
+body.portal-shell .portal-header .brand strong{letter-spacing:-.03em;color:#edf7fc}
+body.portal-shell .session-context{color:#a2c3d0}
+body.portal-shell .access{max-width:1240px;margin:auto;gap:80px;padding:64px 40px;background:none}
+body.portal-shell .access-copy h1{font-size:clamp(42px,5vw,70px);font-weight:500;line-height:1.05;letter-spacing:-.055em;color:#edfaff;max-width:10ch}
+body.portal-shell .access-copy>p{color:#afc4d3;font-size:16px;line-height:1.8;max-width:45ch}
+body.portal-shell .access-copy .eyebrow{color:#8ce5df;font-size:11px;letter-spacing:.19em}
+body.portal-shell .access-emblem{background:#152b3b;border:1px solid #456475;filter:none;padding:15px;border-radius:24px;width:94px;height:94px}
+body.portal-shell .access-features span{background:#122735;border-color:#35515f;color:#c2e4e5;border-radius:7px;padding:9px 12px}
+body.portal-shell :is(.auth-panel,.admin-card,.waiting-panel){background:#111f2e;border:1px solid #314c60;border-radius:18px;box-shadow:0 24px 80px #0003;padding:32px}
+body.portal-shell .auth-panel h2{font-size:26px;font-weight:550;letter-spacing:-.03em}
+body.portal-shell :is(input,select,textarea){background:#0c1825;border:1px solid #365369;color:#e2eff8;border-radius:9px;min-height:44px;font-size:14px}
+body.portal-shell :is(button,.button){background:#19313f;border:1px solid #3b596b;border-radius:9px;color:#d3e8ef}
+body.portal-shell :is(button,.button):hover{background:#234554;border-color:#6caaaa}
+body.portal-shell :is(.primary,button[type=submit]){background:#8ce5df;border-color:#8ce5df;color:#0a3038;font-weight:650}
+body.portal-shell label{color:#bbced9;font-size:13px}
+body.portal-shell .header-menu>summary{border-radius:9px;color:#c2d6e0}
+body.portal-shell :is(.account-menu-content,.workspace-menu-content){background:#122333;border:1px solid #3b596e;border-radius:13px;box-shadow:0 18px 60px #0008}
+body.portal-shell :is(.admin-filters,.member,.account-row){border-color:#304a5e}
+/* Audio remains mounted while navigating campaign tools. It never autoplays. */
+:is(.game-shell,.portal-shell) .session-audio{position:relative;flex:none;margin:0;border:0;padding:0;z-index:42;color:#c5e5e9}
+:is(.game-shell,.portal-shell) .session-audio>summary{display:flex;align-items:center;gap:9px;cursor:pointer;list-style:none;border:1px solid #365566;border-radius:9px;padding:8px 12px;background:#122936;font-size:12px;min-height:36px;white-space:nowrap}
+.session-audio>summary::-webkit-details-marker{display:none}.session-audio>summary small{color:#9db6c7;font-size:11px;margin-left:3px}
+.audio-signal{display:flex;align-items:center;gap:3px;height:16px;width:17px}.audio-signal i{display:block;width:3px;height:5px;border-radius:3px;background:#87a3b7}.audio-signal i:nth-child(2){height:12px}.audio-signal i:nth-child(3){height:8px}
+.audio-signal.is-playing i{background:#8ce5df;animation:audio-wave 1s ease-in-out infinite alternate}.audio-signal.is-playing i:nth-child(2){animation-delay:-.4s}.audio-signal.is-playing i:nth-child(3){animation-delay:-.7s}
+@keyframes audio-wave{to{transform:scaleY(.4)}}
+.results-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:16px 0;min-height:40px}.results-toolbar p{margin:0!important}.results-toolbar button{white-space:nowrap}
+.filter-empty{grid-column:1/-1;padding:40px 24px;border:1px dashed #426172;border-radius:14px;background:#10212c;text-align:center;color:#b6ceda}.filter-empty h2{margin:0 0 10px}.filter-empty p{max-width:52ch;margin:0 auto 20px;line-height:1.8}
+:is(.game-shell,.portal-shell) .back-to-top{position:fixed;right:22px;bottom:22px;z-index:32;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:10px 16px;border:1px solid #609594;border-radius:12px;background:#16353f;color:#c6fff0;box-shadow:0 8px 24px #0005;font-size:13px}
+:is(.game-shell,.portal-shell) .back-to-top[hidden],body.atlas-only .back-to-top{display:none!important}
+:is(.game-shell,.portal-shell) .skip{position:fixed;top:10px;left:16px;transform:translateY(-160%);z-index:200;padding:12px 20px;border-radius:9px;background:#baffed;color:#082d36;font-weight:600}
+:is(.game-shell,.portal-shell) .skip:focus{transform:none}
+.game-shell.nav-expanded{overflow:hidden}
+:is(.game-shell,.portal-shell) .audio-popover{max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain}
+:is(.game-shell,.portal-shell) .audio-mute{min-height:36px;padding:7px 12px;margin:0 0 16px;font-size:12px}
+body.game-shell #store-sort{min-width:0}
+@media(min-width:1201px){body.game-shell #shop-view .compendium-tools{grid-template-columns:minmax(220px,1.6fr) repeat(4,minmax(110px,1fr))}body.game-shell #shop-view .compendium-tools label:first-child{grid-column:auto}}
+@media(max-width:1200px){body.game-shell #shop-view .compendium-tools{grid-template-columns:repeat(2,minmax(0,1fr))}body.game-shell #shop-view .compendium-tools label:first-child{grid-column:1/-1}}
+@media(max-width:650px){.results-toolbar{gap:8px}.results-toolbar button{font-size:12px}body.game-shell .back-to-top{right:16px;bottom:16px}.game-shell .back-to-top span{display:none}}
+:is(.game-shell,.portal-shell) .audio-popover{position:absolute;top:calc(100% + 12px);right:0;width:290px;max-width:calc(100vw - 32px);padding:23px;border:1px solid #42677a;border-radius:15px;background:#102332;box-shadow:0 24px 70px #0008;color:#daedf5}
+:is(.game-shell,.portal-shell) .audio-popover .eyebrow{font-size:9px;letter-spacing:.15em;color:#8ce5df;margin:0 0 12px}
+.audio-popover>strong{font-size:23px;letter-spacing:-.03em}.audio-popover>p{font-size:12px;line-height:1.7;color:#adc6d5;margin:8px 0 17px}
+:is(.game-shell,.portal-shell) .audio-toggle{width:100%;padding:11px;background:#8ce5df;color:#0a3038;border-color:#8ce5df;font-weight:650;margin-bottom:20px;min-height:42px}
+:is(.game-shell,.portal-shell) .audio-popover label{display:block;font-size:12px;color:#bbd2df}.audio-popover output{float:right;color:#8ce5df}
+:is(.game-shell,.portal-shell) .audio-popover input[type=range]{display:block;accent-color:#8ce5df;width:100%;padding:0;min-height:30px;background:transparent;box-shadow:none;border:0;margin:6px 0 12px}
+:is(.game-shell,.portal-shell) .audio-popover .audio-loop{display:flex;align-items:center;gap:8px}.audio-loop input{accent-color:#8ce5df;min-height:0;width:15px;height:15px;margin:0}
+:is(.game-shell,.portal-shell) .audio-popover .audio-status{font-size:11px;margin-bottom:0;color:#9fbaca}
+@media(min-width:901px){body.game-shell{--rail-width:236px}}
+@media(max-width:1100px){body.game-shell .ag-library{grid-template-columns:155px minmax(0,1fr)}body.portal-shell .session-context{display:none}}
+@media(max-width:900px){body.game-shell{--rail-width:236px}body.game-shell #main-content.shell{padding:26px 22px 50px}.game-shell .workspace-topline{padding:10px 20px}.game-shell .workspace-session{display:none}body.portal-shell .access{gap:36px;padding:40px 26px}.portal-shell .portal-header{gap:10px}}
+@media(max-width:650px){body.game-shell #main-content.shell{padding:24px 16px 44px}body.game-shell .workspace-topline{padding:10px 16px;min-height:62px;gap:10px}body.game-shell .workspace-breadcrumb{font-size:12px}body.game-shell .tool-heading{flex-wrap:wrap;padding-bottom:18px;margin-bottom:20px}body.game-shell .tool-heading h1{font-size:32px}body.game-shell .page-description{font-size:13px}body.game-shell .ag-library{display:block}.game-shell .ag-collections{margin-bottom:18px}.game-shell .ag-collections nav{display:flex;overflow:auto;gap:5px;max-height:140px;flex-wrap:wrap}.game-shell .ag-collections button{flex:none;width:auto}body.game-shell .hero-inner{padding:28px 24px}body.game-shell .hero p{font-size:14px}body.game-shell .archive-hero{padding:24px}body.game-shell .prose{font-size:14px}body.game-shell .article h1{font-size:30px}body.game-shell :is(#compendium-view,#shop-view) .compendium-entry{padding:20px}body.game-shell #sheet-content .sheet-header{padding:20px}body.game-shell .cockpit-metrics{gap:8px}body.portal-shell .access{display:grid;grid-template-columns:1fr;padding:30px 20px;gap:24px}body.portal-shell .access-copy h1{font-size:45px;max-width:14ch}body.portal-shell .access-copy>p{font-size:14px}body.portal-shell .auth-panel{padding:24px}.portal-shell .access-emblem{display:none}body.portal-shell .portal-header{padding:8px 12px;gap:8px}body.portal-shell .portal-header .brand small{display:none}body.portal-shell .session-audio>summary{padding:7px 9px}body.portal-shell .session-audio>summary small{display:none}body.portal-shell .portal-header>.session-audio{margin-left:auto}body.portal-shell .audio-popover{position:fixed;top:65px;right:16px}.recovery-selection{padding:14px;gap:8px}.recovery-selection>div{width:100%;margin-bottom:4px}body.game-shell .recovery-selection button{flex:1;min-width:60px}.session-audio .audio-popover{right:0}}
+@media(prefers-reduced-motion:reduce){:is(.game-shell,.portal-shell) *, :is(.game-shell,.portal-shell) *::before, :is(.game-shell,.portal-shell) *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

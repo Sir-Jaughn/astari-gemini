@@ -23,6 +23,7 @@ export const extraStims = [
 ];
 
 export const recoverySupplies = [
+  {name:'Regen-50 Trauma Injector',vitality:50,cost:425,purpose:'A pocket-sized injector for substantial field recovery. Portable; no bed or powered medical station required.'},
   {name:'Trauma-30 Auto-injector',vitality:30,cost:240,purpose:'A pocket-sized, single-dose medical injector. Portable; no bed or stationary equipment required.'},
   {name:'Phoenix-100 Nanite Injector',vitality:100,cost:850,purpose:'A sealed, single-dose advanced recovery injection for severe field injuries. Portable; no stationary equipment required.'},
   {name:'Rescue-30 Handheld Med-device',vitality:30,cost:280,purpose:'A palm-sized treatment device with one disposable sterile cartridge. One inventory unit is one preloaded treatment.'},
@@ -37,11 +38,11 @@ export const recoverySupplies = [
   {name:'Stasis dressing',vitality:5,cost:50,purpose:'A sealed dressing that supports a damaged wound site.'},
   {name:'Foam bandage',vitality:4,cost:30,purpose:'An expanding, single-use bandage for field treatment.'},
   {name:'Med spring',vitality:3,focus:1,cost:45,purpose:'A disposable treatment cartridge that supports recovery and concentration.'},
+  {name:'Triage cuff',vitality:2,cost:25,purpose:'A single-use diagnostic cuff with an integrated treatment dose.'},
+  {name:'Field splint',vitality:3,cost:30,purpose:'A single-use limb brace with a pain relief and tissue repair dose.'},
+  {name:'Shock blanket',vitality:4,cost:35,purpose:'A disposable thermal wrap with an integrated trauma treatment dose.'},
 ];
 
 export const medicalSupport = {
-  'Triage cuff': ['Assessment tool', 'Check one patient’s pulse and injury signs with Medicine. On success, identify their most urgent visible injury and give the next First Aid check on that patient +10 equipment bonus this scene. Does not directly restore HP.'],
-  'Field splint': ['Injury support', 'Spend an Action at Engaged range to brace an injured limb. A successful Medicine check lets the patient be moved without worsening that limb injury. Does not remove the injury condition or restore HP.'],
-  'Shock blanket': ['Stabilization support', 'Spend an Action at Engaged range to wrap a casualty. Give one Medicine check to stabilize them +10 equipment bonus this scene. Does not restore HP or revive a Downed patient by itself.'],
   'Trauma cradle': ['Recovery station', 'During a rest, make one Medicine check for one injured passenger. On success, restore 4 Vitality. Once per patient per rest; record the check and adjust the patient’s Vitality on their sheet. The cradle is reusable.'],
 };

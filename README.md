@@ -100,3 +100,14 @@ Publish `assets/atlas-3d.json` together with the generated bundles. It points to
 No database or authentication changes are part of this migration. Keep existing backend configuration and redirect settings. Recovery email templates remain HTML because email clients do not run React or JavaScript. Keep secret keys, passwords and SMTP credentials out of this public repository.
 
 Admin account management now has a separate server component: see **Admin account management** in SETUP.md. The prepared `admin-accounts` Edge Function supports saved name/email edits, direct password replacement and confirmed account deletion. Production function deployment is pending approval; the browser alone cannot perform these actions. Account details can be downloaded without passwords or tokens. No additional schema migration is required.
+
+### Campaign interface and audio
+
+The campaign portal and game use `source/shared/console.css`, copied to `assets/console.css` during the build. The Galaxy loads its own styles and is excluded from this interface theme.
+
+The Music menu plays `assets/audio/nebula.mp3` on request. It starts off, supports volume and looping, and remembers those settings without autoplaying after a reload. The portal owns playback when the game is embedded, so changing tools does not restart the track or create overlapping players.
+
+`source/game/field-supplies.js` defines portable treatments, including the Regen-50 Trauma Injector (50 HP, 425 Cr). `source/game/item-descriptions.js` refreshes catalogue instructions before inventory, shop and compendium records are created, preserving the original effects and numeric rules.
+Campaign search (`/` or `Ctrl`/`Cmd` + `K`) covers rulebook chapters and catalogue records; selecting a record opens its filtered compendium entry. The shop supports name and price sorting with clear-filter recovery from empty results. Mobile navigation contains keyboard focus and restores it to the selected view. Long pages provide Back to top controls, and the portal includes a keyboard skip link.
+
+Music supports mute, seeking and retry after a failed download. The preview server serves MP3 byte ranges so seeking behaves like production static hosting.
