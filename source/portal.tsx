@@ -175,7 +175,11 @@ function Header({ state }: { state: PortalState }) {
           </summary>
           <div className="account-menu-content">
             <span id="current-user">{state.userDisplay}</span>
-            <ProfileEditor key={state.currentUserId || name} userId={state.currentUserId || name} initials={initials} />
+            <ProfileEditor
+              key={state.currentUserId || name}
+              userId={state.currentUserId || name}
+              initials={initials}
+            />
             <button
               id="open-admin"
               hidden={!state.admin}
@@ -486,10 +490,12 @@ function MemberRow({
   member,
   save,
   currentUserId,
+  onManage,
 }: {
   member: Member;
   save?: Save;
   currentUserId?: string;
+  onManage: (member: Member) => void;
 }) {
   const dateLabel = (value?: string | null) =>
     value ? new Date(value).toLocaleString() : "Not yet";
@@ -529,8 +535,8 @@ function MemberRow({
             <p>Campaign membership is created on the first sign-in.</p>
           )}
           <p>
-            Passwords are private. Use Authentication → Users in Supabase to
-            manage account recovery.
+            Passwords are private. Manage account lets an admin set a
+            replacement.
           </p>
         </details>
       </div>
@@ -553,20 +559,246 @@ function MemberRow({
         <option value="active">Active</option>
         <option value="suspended">Suspended</option>
       </select>
-      <button
-        disabled={member.has_membership === false}
-        onClick={() =>
-          run(() =>
-            controller.loadWorkspace(member.user_id, member.display_name),
-          )
-        }
-      >
-        Open characters
-      </button>
+      <div className="member-actions">
+        <button
+          disabled={member.has_membership === false}
+          onClick={() =>
+            run(() =>
+              controller.loadWorkspace(member.user_id, member.display_name),
+            )
+          }
+        >
+          Open characters
+        </button>
+        <button onClick={() => onManage(member)}>Manage account</button>
+      </div>
     </div>
   );
 }
+function AccountManager({
+  member,
+  currentUserId,
+  onClose,
+}: {
+  member: Member;
+  currentUserId?: string;
+  onClose: () => void;
+}) {
+  const dialog = React.useRef<HTMLDialogElement>(null);
+  const [displayName, setDisplayName] = useState(member.display_name);
+  const [email, setEmail] = useState(member.email || "");
+  const [password, setPassword] = useState("");
+  const [confirmation, setConfirmation] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [failed, setFailed] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const canDelete = member.user_id !== currentUserId && !member.is_admin;
+  const canEdit = !member.is_admin || member.user_id === currentUserId;
+  useEffect(() => {
+    dialog.current?.showModal();
+  }, []);
+  async function submit(action: "details" | "password" | "delete") {
+    if (busy) return;
+    if (action === "password" && password !== confirmPassword) {
+      setFailed(true);
+      setMessage("The new passwords do not match.");
+      return;
+    }
+    setBusy(true);
+    setFailed(false);
+    setMessage("");
+    try {
+      const changes =
+        action === "details"
+          ? { action, displayName, email }
+          : action === "password"
+            ? { action, password }
+            : { action, confirmation };
+      const message = await controller.manageAccount(member, changes);
+      setPassword("");
+      setConfirmPassword("");
+      if (action === "delete") {
+        controller.notice(message);
+        onClose();
+      } else setMessage(message);
+    } catch (error) {
+      setFailed(true);
+      setMessage(
+        error instanceof Error ? error.message : "Account update failed.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <dialog
+      className="account-manager"
+      ref={dialog}
+      aria-labelledby="account-manager-title"
+      onCancel={(event) => {
+        event.preventDefault();
+        if (!busy) onClose();
+      }}
+    >
+      <div className="panel-heading">
+        <div>
+          <p className="eyebrow">ACCOUNT MANAGEMENT</p>
+          <h2 id="account-manager-title">{member.display_name}</h2>
+        </div>
+        <button type="button" disabled={busy} onClick={onClose}>
+          Close
+        </button>
+      </div>
+      <p className="account-manager-id">{member.user_id}</p>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          void submit("details");
+        }}
+      >
+        <fieldset disabled={busy || !canEdit}>
+          <legend>Account details</legend>
+          <label>
+            Display name
+            <input
+              required
+              maxLength={80}
+              value={displayName}
+              onChange={(e) => setDisplayName(e.target.value)}
+              autoComplete="off"
+            />
+          </label>
+          <label>
+            Email
+            <input
+              type="email"
+              required
+              maxLength={254}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="off"
+            />
+          </label>
+          <p>Email changes update the sign-in address immediately.</p>
+          <button className="primary" type="submit">
+            Save account details
+          </button>
+        </fieldset>
+      </form>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => controller.exportAccount(member)}
+      >
+        Download account details
+      </button>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          void submit("password");
+        }}
+      >
+        <fieldset disabled={busy || !canEdit}>
+          <legend>Set a new password</legend>
+          <p>
+            Existing passwords cannot be viewed. This sets a replacement
+            directly, without sending an email.
+          </p>
+          <label>
+            New password
+            <input
+              type="password"
+              required
+              minLength={8}
+              maxLength={128}
+              value={password}
+              autoComplete="new-password"
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </label>
+          <label>
+            Confirm new password
+            <input
+              type="password"
+              required
+              minLength={8}
+              maxLength={128}
+              value={confirmPassword}
+              autoComplete="new-password"
+              onChange={(e) => setConfirmPassword(e.target.value)}
+            />
+          </label>
+          <button type="submit">Update password</button>
+        </fieldset>
+      </form>
+      {canDelete ? (
+        <div className="account-delete-zone">
+          <button
+            type="button"
+            className="danger-action"
+            disabled={busy}
+            onClick={() => {
+              setDeleting((v) => !v);
+              setConfirmation("");
+            }}
+          >
+            Delete account
+          </button>
+          {deleting && (
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                void submit("delete");
+              }}
+            >
+              <p>
+                This permanently deletes this account, all its character saves,
+                and its mission acceptances. Download any needed character save
+                from Open characters first.
+              </p>
+              <label>
+                Type {member.email || member.user_id} to confirm
+                <input
+                  required
+                  value={confirmation}
+                  autoComplete="off"
+                  onChange={(e) => setConfirmation(e.target.value)}
+                  disabled={busy}
+                />
+              </label>
+              <button
+                className="danger-action"
+                type="submit"
+                disabled={
+                  busy || confirmation !== (member.email || member.user_id)
+                }
+              >
+                Permanently delete account
+              </button>
+            </form>
+          )}
+        </div>
+      ) : (
+        <p>Administrator accounts are protected from deletion.</p>
+      )}
+      {!canEdit && <p>Other administrator accounts cannot be edited here.</p>}
+      <p
+        className="notice"
+        role={failed ? "alert" : "status"}
+        aria-live="polite"
+      >
+        {busy ? "Saving account changes…" : message}
+      </p>
+    </dialog>
+  );
+}
 function AdminPanel({ state }: { state: PortalState }) {
+  const [managing, setManaging] = useState<Member | null>(null);
+  useEffect(() => {
+    if (state.view !== "admin") setManaging(null);
+  }, [state.view]);
   const [search, setSearch] = useState(""),
     [filter, setFilter] = useState("all");
   const counts = [
@@ -656,6 +888,7 @@ function AdminPanel({ state }: { state: PortalState }) {
               member={m}
               save={state.saves.find((s) => s.user_id === m.user_id)}
               currentUserId={state.currentUserId}
+              onManage={setManaging}
             />
           ))}
           {!visible.length && (
@@ -686,6 +919,17 @@ function AdminPanel({ state }: { state: PortalState }) {
           )}
         </div>
       </div>
+      {managing && state.view === "admin" && (
+        <AccountManager
+          key={managing.user_id}
+          member={
+            state.members.find((m) => m.user_id === managing.user_id) ||
+            managing
+          }
+          currentUserId={state.currentUserId}
+          onClose={() => setManaging(null)}
+        />
+      )}
     </section>
   );
 }

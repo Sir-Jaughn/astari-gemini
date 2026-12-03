@@ -1,3 +1,4 @@
+import PlayGuide from "./PlayGuide";
 export default function RulebookView() {
   return (
     <section
@@ -146,6 +147,7 @@ export default function RulebookView() {
             {"\n          "}
           </section>
           {"\n          "}
+          <PlayGuide />
           <section className={"start-grid"} aria-label={"Start playing"}>
             <a className={"start-card"} href={"#quickref"}>
               <strong>{"Your first session"}</strong>

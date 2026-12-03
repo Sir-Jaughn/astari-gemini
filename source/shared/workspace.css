@@ -289,6 +289,18 @@ body.game-shell .article>h1:focus{outline:none}
 .portal-shell .member-email{color:#a9c7d8;overflow-wrap:anywhere;margin:7px 0}
 .portal-shell .member-details{margin-top:12px;font-size:12px;max-width:620px}
 .portal-shell .member-details summary{color:#96cabc;cursor:pointer}
+.portal-shell .member-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.portal-shell .account-manager{width:min(620px,calc(100vw - 28px));max-height:calc(100dvh - 32px);overflow:auto;padding:26px;border:1px solid #48647a;border-radius:18px;background:#101e2e;color:#dbe8f5;box-shadow:0 30px 100px #000a}
+.portal-shell .account-manager::backdrop{background:#020611c9;backdrop-filter:blur(6px)}
+.portal-shell .account-manager h2{margin:6px 0;overflow-wrap:anywhere;font-size:24px}
+.portal-shell .account-manager-id{font-size:11px;overflow-wrap:anywhere;color:#91a9bc}
+.portal-shell .account-manager fieldset{border:1px solid #30465d;border-radius:12px;padding:18px;margin:20px 0;display:grid;gap:14px;min-width:0}
+.portal-shell .account-manager legend{font-size:15px;color:#a8d7d5;padding:0 7px}
+.portal-shell .account-manager p{font-size:13px;line-height:1.6}
+.portal-shell .account-manager label{gap:7px}
+.portal-shell .account-manager .danger-action{color:#ffd0cc;border-color:#b26a71;background:#431e2c}
+.portal-shell .account-delete-zone{margin-top:22px;border-top:1px solid #734454;padding-top:20px}
+.portal-shell .account-delete-zone form{display:grid;gap:14px}
 .portal-shell .member-details dl{display:grid;grid-template-columns:120px minmax(0,1fr);gap:9px 16px;margin:16px 0}
 .portal-shell .member-details dt{color:#859caf}.portal-shell .member-details dd{margin:0;color:#b7cbdb;overflow-wrap:anywhere}
 .portal-shell .member-details p{font-size:11px;color:#859caf;line-height:1.7}

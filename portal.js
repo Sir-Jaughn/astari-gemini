@@ -544,6 +544,54 @@ function createPortalController(config = window.ASTARI_CONFIG) {
     await renderAdmin();
     notice("Updated access for " + item.display_name + ".");
   }
+  async function manageAccount(item, changes) {
+    if (!admin || !user) throw Error("Administrator access required.");
+    if (changes.action === "delete" && (item.user_id === user.id || item.is_admin)) throw Error("Administrator accounts cannot be deleted here.");
+    if (changes.action === "delete" && workspace?.id === item.user_id) {
+      if (!await flush()) throw Error("Save or download this account's unsaved character changes before deleting it.");
+    }
+    const response = await db.functions.invoke("admin-accounts", { body: { ...changes, userId: item.user_id } });
+    if (response.error) {
+      let message2 = response.error.message || "Account update failed.";
+      try {
+        message2 = (await response.error.context?.json())?.error || message2;
+      } catch {
+      }
+      throw Error(message2);
+    }
+    if (!response.data?.ok) throw Error(response.data?.error || "Account update failed.");
+    let workspaceWarning = "";
+    if (changes.action === "delete" && workspace?.id === item.user_id) {
+      clearTimeout(timer);
+      workspace = null;
+      update({ workspace: null, frameSrc: "about:blank", frameReady: false });
+      try {
+        await loadWorkspace(user.id, member.display_name);
+      } catch {
+        workspaceWarning = " Your own character workspace could not reload. Refresh before returning to the game.";
+      }
+      update({ view: "admin" });
+    }
+    if (changes.action === "details" && item.user_id === user.id) {
+      member.display_name = changes.displayName.trim();
+      update({ userDisplay: member.display_name + " \xB7 Admin" });
+    }
+    if (changes.action === "details" && workspace?.id === item.user_id) {
+      workspace.display = changes.displayName.trim();
+      update({ workspace: { id: workspace.id, display: workspace.display, isOwn: workspace.id === user.id } });
+    }
+    const message = (response.data.warning || response.data.message || "Account updated.") + workspaceWarning;
+    try {
+      await renderAdmin();
+    } catch {
+      return message + " Refresh the account list to see the latest details.";
+    }
+    return message;
+  }
+  function exportAccount(item) {
+    if (!admin) throw Error("Administrator access required.");
+    download("Astari-Gemini-account-" + item.user_id + ".json", { exportedAt: (/* @__PURE__ */ new Date()).toISOString(), account: item });
+  }
   function closeAdmin() {
     update({ view: "workspace" });
   }
@@ -619,6 +667,8 @@ function createPortalController(config = window.ASTARI_CONFIG) {
     closeAdmin,
     renderAdmin,
     changeMemberStatus,
+    manageAccount,
+    exportAccount,
     loadWorkspace,
     openOwn,
     reloadSave,
@@ -807,7 +857,14 @@ function Header({ state }) {
             ] }),
             /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "account-menu-content", children: [
               /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { id: "current-user", children: state.userDisplay }),
-              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(ProfileEditor, { userId: state.currentUserId || name, initials }, state.currentUserId || name),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                ProfileEditor,
+                {
+                  userId: state.currentUserId || name,
+                  initials
+                },
+                state.currentUserId || name
+              ),
               /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
                 "button",
                 {
@@ -1080,7 +1137,8 @@ function Workspace({ state }) {
 function MemberRow({
   member,
   save,
-  currentUserId
+  currentUserId,
+  onManage
 }) {
   const dateLabel = (value) => value ? new Date(value).toLocaleString() : "Not yet";
   return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "member-row", children: [
@@ -1109,7 +1167,7 @@ function MemberRow({
           /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("dd", { children: member.accepted_missions ?? 0 })
         ] }),
         member.has_membership === false && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { children: "Campaign membership is created on the first sign-in." }),
-        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { children: "Passwords are private. Use Authentication \u2192 Users in Supabase to manage account recovery." })
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { children: "Passwords are private. Manage account lets an admin set a replacement." })
       ] })
     ] }),
     /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { children: [
@@ -1133,19 +1191,252 @@ function MemberRow({
         ]
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-      "button",
-      {
-        disabled: member.has_membership === false,
-        onClick: () => run(
-          () => controller.loadWorkspace(member.user_id, member.display_name)
-        ),
-        children: "Open characters"
-      }
-    )
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "member-actions", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+        "button",
+        {
+          disabled: member.has_membership === false,
+          onClick: () => run(
+            () => controller.loadWorkspace(member.user_id, member.display_name)
+          ),
+          children: "Open characters"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { onClick: () => onManage(member), children: "Manage account" })
+    ] })
   ] });
 }
+function AccountManager({
+  member,
+  currentUserId,
+  onClose
+}) {
+  const dialog = React.useRef(null);
+  const [displayName, setDisplayName] = useState2(member.display_name);
+  const [email, setEmail] = useState2(member.email || "");
+  const [password, setPassword] = useState2("");
+  const [confirmation, setConfirmation] = useState2("");
+  const [confirmPassword, setConfirmPassword] = useState2("");
+  const [busy, setBusy] = useState2(false);
+  const [message, setMessage] = useState2("");
+  const [failed, setFailed] = useState2(false);
+  const [deleting, setDeleting] = useState2(false);
+  const canDelete = member.user_id !== currentUserId && !member.is_admin;
+  const canEdit = !member.is_admin || member.user_id === currentUserId;
+  useEffect2(() => {
+    dialog.current?.showModal();
+  }, []);
+  async function submit(action) {
+    if (busy) return;
+    if (action === "password" && password !== confirmPassword) {
+      setFailed(true);
+      setMessage("The new passwords do not match.");
+      return;
+    }
+    setBusy(true);
+    setFailed(false);
+    setMessage("");
+    try {
+      const changes = action === "details" ? { action, displayName, email } : action === "password" ? { action, password } : { action, confirmation };
+      const message2 = await controller.manageAccount(member, changes);
+      setPassword("");
+      setConfirmPassword("");
+      if (action === "delete") {
+        controller.notice(message2);
+        onClose();
+      } else setMessage(message2);
+    } catch (error) {
+      setFailed(true);
+      setMessage(
+        error instanceof Error ? error.message : "Account update failed."
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
+    "dialog",
+    {
+      className: "account-manager",
+      ref: dialog,
+      "aria-labelledby": "account-manager-title",
+      onCancel: (event) => {
+        event.preventDefault();
+        if (!busy) onClose();
+      },
+      children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "panel-heading", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "eyebrow", children: "ACCOUNT MANAGEMENT" }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h2", { id: "account-manager-title", children: member.display_name })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { type: "button", disabled: busy, onClick: onClose, children: "Close" })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "account-manager-id", children: member.user_id }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+          "form",
+          {
+            onSubmit: (event) => {
+              event.preventDefault();
+              void submit("details");
+            },
+            children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("fieldset", { disabled: busy || !canEdit, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("legend", { children: "Account details" }),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("label", { children: [
+                "Display name",
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                  "input",
+                  {
+                    required: true,
+                    maxLength: 80,
+                    value: displayName,
+                    onChange: (e) => setDisplayName(e.target.value),
+                    autoComplete: "off"
+                  }
+                )
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("label", { children: [
+                "Email",
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                  "input",
+                  {
+                    type: "email",
+                    required: true,
+                    maxLength: 254,
+                    value: email,
+                    onChange: (e) => setEmail(e.target.value),
+                    autoComplete: "off"
+                  }
+                )
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { children: "Email changes update the sign-in address immediately." }),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { className: "primary", type: "submit", children: "Save account details" })
+            ] })
+          }
+        ),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+          "button",
+          {
+            type: "button",
+            disabled: busy,
+            onClick: () => controller.exportAccount(member),
+            children: "Download account details"
+          }
+        ),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+          "form",
+          {
+            onSubmit: (event) => {
+              event.preventDefault();
+              void submit("password");
+            },
+            children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("fieldset", { disabled: busy || !canEdit, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("legend", { children: "Set a new password" }),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { children: "Existing passwords cannot be viewed. This sets a replacement directly, without sending an email." }),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("label", { children: [
+                "New password",
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                  "input",
+                  {
+                    type: "password",
+                    required: true,
+                    minLength: 8,
+                    maxLength: 128,
+                    value: password,
+                    autoComplete: "new-password",
+                    onChange: (e) => setPassword(e.target.value)
+                  }
+                )
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("label", { children: [
+                "Confirm new password",
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                  "input",
+                  {
+                    type: "password",
+                    required: true,
+                    minLength: 8,
+                    maxLength: 128,
+                    value: confirmPassword,
+                    autoComplete: "new-password",
+                    onChange: (e) => setConfirmPassword(e.target.value)
+                  }
+                )
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { type: "submit", children: "Update password" })
+            ] })
+          }
+        ),
+        canDelete ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "account-delete-zone", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+            "button",
+            {
+              type: "button",
+              className: "danger-action",
+              disabled: busy,
+              onClick: () => {
+                setDeleting((v) => !v);
+                setConfirmation("");
+              },
+              children: "Delete account"
+            }
+          ),
+          deleting && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
+            "form",
+            {
+              onSubmit: (event) => {
+                event.preventDefault();
+                void submit("delete");
+              },
+              children: [
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { children: "This permanently deletes this account, all its character saves, and its mission acceptances. Download any needed character save from Open characters first." }),
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("label", { children: [
+                  "Type ",
+                  member.email || member.user_id,
+                  " to confirm",
+                  /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                    "input",
+                    {
+                      required: true,
+                      value: confirmation,
+                      autoComplete: "off",
+                      onChange: (e) => setConfirmation(e.target.value),
+                      disabled: busy
+                    }
+                  )
+                ] }),
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                  "button",
+                  {
+                    className: "danger-action",
+                    type: "submit",
+                    disabled: busy || confirmation !== (member.email || member.user_id),
+                    children: "Permanently delete account"
+                  }
+                )
+              ]
+            }
+          )
+        ] }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { children: "Administrator accounts are protected from deletion." }),
+        !canEdit && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { children: "Other administrator accounts cannot be edited here." }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+          "p",
+          {
+            className: "notice",
+            role: failed ? "alert" : "status",
+            "aria-live": "polite",
+            children: busy ? "Saving account changes\u2026" : message
+          }
+        )
+      ]
+    }
+  );
+}
 function AdminPanel({ state }) {
+  const [managing, setManaging] = useState2(null);
+  useEffect2(() => {
+    if (state.view !== "admin") setManaging(null);
+  }, [state.view]);
   const [search, setSearch] = useState2(""), [filter, setFilter] = useState2("all");
   const counts = [
     ["Registered accounts", state.members.length],
@@ -1231,7 +1522,8 @@ function AdminPanel({ state }) {
               {
                 member: m,
                 save: state.saves.find((s) => s.user_id === m.user_id),
-                currentUserId: state.currentUserId
+                currentUserId: state.currentUserId,
+                onManage: setManaging
               },
               m.user_id
             )),
@@ -1250,7 +1542,16 @@ function AdminPanel({ state }) {
             "\xB7 ",
             new Date(a.accepted_at).toLocaleString()
           ] }, a.user_id + "-" + a.mission_id)) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "acceptance", children: "No mission acceptances yet." }) })
-        ] })
+        ] }),
+        managing && state.view === "admin" && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+          AccountManager,
+          {
+            member: state.members.find((m) => m.user_id === managing.user_id) || managing,
+            currentUserId: state.currentUserId,
+            onClose: () => setManaging(null)
+          },
+          managing.user_id
+        )
       ]
     }
   );

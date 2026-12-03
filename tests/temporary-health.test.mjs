@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {normalizeBuffer,grantBuffer,decayBuffer,absorbDamage} from '../source/game/temporary-health.js';
+const character={role:'crew',resources:{vitality:80,focus:4},temporaryHP:grantBuffer(null,30,5,'Aegis-30')};
+let hit=absorbDamage(character,20);
+assert.equal(hit.resources.vitality,80);assert.equal(hit.temporaryHP.value,10);
+hit=absorbDamage({...character,...hit},15);
+assert.equal(hit.resources.vitality,75);assert.equal(hit.temporaryHP.value,0);
+assert.equal(decayBuffer(character.temporaryHP).value,25);
+assert.equal(decayBuffer({value:3,decay:5}).value,0);
+assert.equal(decayBuffer({value:100,decay:20}).value,80);
+assert.equal(absorbDamage({role:'ai',resources:{integrity:90,bandwidth:5},temporaryHP:{value:30,decay:5}},40).resources.integrity,80);
+assert.equal(absorbDamage(character,9999).resources.vitality,0);
+assert.throws(()=>absorbDamage(character,0),/Enter damage/);
+assert.throws(()=>absorbDamage(character,NaN),/Enter damage/);
+assert.throws(()=>grantBuffer(character.temporaryHP,100,20,'Bastion'),/cannot stack/);
+assert.deepEqual(normalizeBuffer(JSON.parse(JSON.stringify(character.temporaryHP))),character.temporaryHP);
+assert.equal(normalizeBuffer({value:'bad'}).value,0);
+console.log('PASS — damage absorption, overflow, per-turn decay, AI Integrity, persistence and non-stacking temporary HP.');

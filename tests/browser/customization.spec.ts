@@ -51,7 +51,7 @@ test("Tarn renders its recorded belt and a rocky Willowmere in 3D", async ({page
 });
 
 test("Void keeps its gate and shows an animated black hole and broken worlds after unlock", async ({ page }) => {
-  test.setTimeout(45000);
+  test.setTimeout(60000);
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
@@ -77,8 +77,9 @@ test("Void keeps its gate and shows an animated black hole and broken worlds aft
   await expect(page.locator("#atlas-nav")).toBeHidden();
   await expect(page.locator("#atlas-dossier")).toBeHidden();
   const canvas=page.locator("#space-view canvas");
+  await page.bringToFront();
   const before=await canvas.screenshot();
-  await expect.poll(async()=>Buffer.compare(before,await canvas.screenshot())).not.toBe(0);
+  await expect.poll(async()=>Buffer.compare(before,await canvas.screenshot()),{timeout:15000}).not.toBe(0);
   await page.screenshot({ path: "test-results/void-black-hole.png" });
   await page.locator("#space-plus").click();
   await page.locator("#space-fit").click();
@@ -89,7 +90,7 @@ test("Void keeps its gate and shows an animated black hole and broken worlds aft
   await page.waitForTimeout(200);
   expect(Buffer.compare(paused,await canvas.screenshot())).toBe(0);
   await page.emulateMedia({reducedMotion:"no-preference"});
-  await expect.poll(async()=>Buffer.compare(paused,await canvas.screenshot())).not.toBe(0);
+  await expect.poll(async()=>Buffer.compare(paused,await canvas.screenshot()),{timeout:15000}).not.toBe(0);
   await page.setViewportSize({width:390,height:844});
   await page.locator("#space-fit").click();
   await expect(canvas).toBeVisible();

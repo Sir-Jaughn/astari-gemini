@@ -52,12 +52,18 @@ export function voidScenery(parent: THREE.Group) {
     fragmentShader: `varying vec2 vUv; uniform float time;
       void main(){vec2 p=vUv*2.-1.;float r=length(p);float a=atan(p.y,p.x);
       float inner=smoothstep(.30,.34,r),outer=1.-smoothstep(.45,1.,r);
-      float flow=log(max(r,.2))*19.+time*1.3;
-      float turbulence=sin(a*17.+flow*1.4)*sin(a*7.-flow*.8);
-      float streak=.6+.22*sin(a*9.+flow+turbulence)+.15*sin(a*31.+flow*2.);
-      vec3 col=mix(vec3(.43,.22,.88),vec3(1.,.41,.12),1.-smoothstep(.36,.95,r));
-      col=mix(col,vec3(1.,.91,.66),exp(-abs(r-.35)*30.));
-      gl_FragColor=vec4(col,inner*outer*streak);}`,
+      float velocity=1.5/pow(max(r,.30),1.5);
+      float swirl=a-time*velocity;
+      float turbulence=sin(swirl*7.+r*39.)*.35+sin(swirl*19.-r*71.+time*.4)*.16;
+      float filaments=pow(.5+.5*sin(r*190.+turbulence*4.+swirl*2.),5.);
+      float threads=pow(.5+.5*sin(r*370.+swirl*13.+turbulence*9.),12.);
+      float streak=.35+filaments*.65+threads*.5;
+      float hot=pow(max(0.,cos(swirl*2.-r*13.)),24.)*exp(-pow((r-.43)/.10,2.));
+      vec3 col=mix(vec3(.62,.18,.035),vec3(1.,.73,.34),1.-smoothstep(.35,.85,r));
+      col=mix(col,vec3(1.,.94,.78),exp(-abs(r-.35)*35.)*.9);
+      col+=vec3(.43,.75,1.)*hot*1.7;
+      float glow=exp(-abs(r-.39)*13.)*.18;
+      gl_FragColor=vec4(col,inner*outer*min(1.,streak+hot+glow));}`,
   });
   const disk = new THREE.Mesh(new THREE.PlaneGeometry(620, 620), material);
   disk.rotation.x = -Math.PI / 2;
@@ -65,7 +71,7 @@ export function voidScenery(parent: THREE.Group) {
   const photonRings: THREE.Mesh[] = [];
   for (let i = 0; i < 3; i++) {
     const ring = new THREE.Mesh(new THREE.TorusGeometry(94 + i * 6, .6 + i * .2, 8, 128), new THREE.MeshBasicMaterial({
-      color: i === 1 ? "#c9a5ff" : "#ffcf90", transparent: true, opacity: .65 - i * .14,
+      color: i === 1 ? "#fff3d6" : "#ffb962", transparent: true, opacity: .65 - i * .14,
       blending: THREE.AdditiveBlending, depthWrite: false,
     }));
     ring.name = "Precessing photon ring " + (i + 1);
@@ -85,7 +91,7 @@ export function voidScenery(parent: THREE.Group) {
         float rings=pow(.5+.5*cos(log(max(r,1.))*31.+time*.9),32.);
         float spokes=pow(.5+.5*cos(a*24.+time*.08),96.);
         float fade=smoothstep(125.,260.,r)*(1.-smoothstep(550.,820.,r));
-        gl_FragColor=vec4(mix(vec3(.25,.48,.95),vec3(.63,.32,.94),rings),max(rings,spokes)*fade*.065);}`,
+        gl_FragColor=vec4(mix(vec3(.25,.48,.95),vec3(.63,.32,.94),rings),max(rings,spokes)*fade*.025);}`,
   });
   const fabric = new THREE.Mesh(new THREE.PlaneGeometry(1700, 1700, 80, 80), fabricMaterial);
   fabric.name = "Inward spacetime ripples";
