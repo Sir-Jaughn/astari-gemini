@@ -1,8 +1,9 @@
+import { completeCreator } from './creator-helper';
 import {test,expect} from '@playwright/test';
 const key='astari-gemini-d100-sheets-v1';
 
 test('shop treatments list positive healing and apply it from inventory',async({page})=>{
-  await page.goto('/game.html#characters');await page.locator('#new-crew').click();
+  await page.goto('/game.html#characters');await page.locator('#new-crew').click();await completeCreator(page);
   await page.evaluate(key=>{
     const state=JSON.parse(localStorage.getItem(key)!);const c=state.characters[0];
     c.resources.vitality=1;
@@ -28,7 +29,7 @@ test('shop treatments list positive healing and apply it from inventory',async({
 });
 
 test('portable 30/100 heals and temporary protection persist, absorb damage, and decay on own turns',async({page})=>{
-  await page.goto('/game.html#characters');await page.locator('#new-crew').click();
+  await page.goto('/game.html#characters');await page.locator('#new-crew').click();await completeCreator(page);
   await page.evaluate(key=>{
     const state=JSON.parse(localStorage.getItem(key)!);const c=state.characters[0];
     c.resourceOverrides={...c.resourceOverrides,health:150,healthAt:c.resources.vitality};c.resources.vitality=10;
@@ -65,13 +66,13 @@ test('portable 30/100 heals and temporary protection persist, absorb damage, and
 
 test('Operator, AI and Overseer sheets have distinct readable status consoles',async({page})=>{
   const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
-  await page.goto('/game.html#characters');await page.locator('#new-crew').click();
+  await page.goto('/game.html#characters');await page.locator('#new-crew').click();await completeCreator(page);
   await expect(page.locator('.sheet-cockpit')).toContainText('Field status');
   await page.screenshot({path:'test-results/operator-sheet-overhaul.png'});
-  await page.locator('#new-ai').click();await expect(page.locator('.sheet-cockpit')).toContainText('Core status');
+  await page.locator('#new-ai').click();await completeCreator(page);await expect(page.locator('.sheet-cockpit')).toContainText('Core status');
   await expect(page.locator('.cockpit-metrics')).toContainText('Bandwidth');
   await page.screenshot({path:'test-results/ai-sheet-overhaul.png'});
-  await page.locator('#new-overseer').click();await page.getByRole('button',{name:'Create Overseer',exact:true}).click();
+  await page.locator('#new-overseer').click();await completeCreator(page);
   await expect(page.locator('.sheet-cockpit')).toContainText('Command station');
   await page.screenshot({path:'test-results/overseer-sheet-overhaul.png'});
   await page.setViewportSize({width:390,height:844});

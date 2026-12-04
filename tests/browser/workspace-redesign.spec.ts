@@ -1,3 +1,4 @@
+import { completeCreator } from './creator-helper';
 import { test, expect } from "@playwright/test";
 import { mockCampaign } from "./mock-campaign";
 
@@ -100,7 +101,7 @@ test("redesigned tools have visible headings, consistent layouts and functional 
     animations: "disabled",
   });
   await game.locator('.top-nav [data-view-link="characters"]').click();
-  await game.locator("#new-crew").click();
+  await game.locator("#new-crew").click();await completeCreator(game);
   await expect(game.locator("#profile-name")).toBeVisible();
   await expect(game.locator("#profiles [aria-pressed=true]")).toBeVisible();
   await page.screenshot({

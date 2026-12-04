@@ -1,9 +1,10 @@
+import { completeCreator } from './creator-helper';
 import { test, expect } from '@playwright/test';
 import { mockCampaign } from './mock-campaign';
 const key='astari-gemini-d100-sheets-v1';
 
 test('50 HP treatment is discoverable and heals from inventory with a maximum cap',async({page})=>{
-  await page.goto('/game.html#characters');await page.locator('#new-crew').click();
+  await page.goto('/game.html#characters');await page.locator('#new-crew').click();await completeCreator(page);
   await page.evaluate(key=>{
     const state=JSON.parse(localStorage.getItem(key)!);const c=state.characters[0];
     c.resourceOverrides={...c.resourceOverrides,health:100,healthAt:c.resources.vitality};

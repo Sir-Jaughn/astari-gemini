@@ -1,3 +1,4 @@
+import { completeCreator } from './creator-helper';
 import { test, expect } from "@playwright/test";
 import { mockCampaign } from "./mock-campaign";
 
@@ -19,7 +20,7 @@ test("rulebook articles and tables fill a wide workspace", async ({ page }) => {
     animations: "disabled",
   });
   await page.locator('.top-nav [data-view-link="characters"]').click();
-  await page.locator("#new-crew").click();
+  await page.locator("#new-crew").click();await completeCreator(page);
   const header = (await page.locator(".sheet-header").boundingBox())!;
   const controls = (await page
     .locator(".sheet-header .sheet-head-actions")
