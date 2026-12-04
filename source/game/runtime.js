@@ -8,6 +8,9 @@ import { normalizeBuffer, grantBuffer, decayBuffer, absorbDamage } from './tempo
 import { sheetOverview, syncSheetOverview, cardRibbon } from './sheet-overview.js';
 import { commandDashboard, organizeSheet, shipDashboard, organizeShip } from './command-dashboard.js';
 import { openCharacterCreator, openShipCreator } from './character-creator.js';
+import { normalizeAppearance, normalizePresets } from './appearance-data.js';
+import { renderAppearance } from './appearance-visual.js';
+import { openAppearanceEditor } from './appearance-editor.js';
 // Preserved game engine. Initialize once after the React layout commits.
 export function initializeGame(){
 window.AstariGemini = catalogue;
@@ -675,7 +678,8 @@ var AstariCampaign = (() => {
       const character = {
         id:validId(raw.id) ? raw.id : newId(),
         name:shortText(raw.name,90),
-        appearance:{accent:['cyan','violet','rose','amber','mint'].includes(raw.appearance?.accent)?raw.appearance.accent:'cyan',frame:['hex','round','square'].includes(raw.appearance?.frame)?raw.appearance.frame:'hex'},
+        appearance:normalizeAppearance(raw.appearance,role),
+        appearancePresets:normalizePresets(raw.appearancePresets,role),
         ...(typeof raw.portrait==='string'&&embeddedArtwork(raw.portrait)?{portrait:raw.portrait}:{}),
         role, classId:klass.id, path:klass.paths.includes(raw.path) ? raw.path : klass.paths[0],
         rank:base.levelOf(raw.rank),...( ['field','overseer','auto'].includes(raw.duty)?{duty:raw.duty}:{} ),
@@ -691,7 +695,7 @@ var AstariCampaign = (() => {
         pins:Tactical.pins(raw.pins),shellBay:Tactical.bay(role==='ai'?raw.shellBay:null),
         wornRating:role==='crew'&&raw.wornRating!=null?base.clamp(base.integer(raw.wornRating),0,20):null,
         loadout:{armor:raw.loadout?.armor&&typeof raw.loadout.armor.name==='string'?{name:shortText(raw.loadout.armor.name,90),quality:base.qualities.includes(raw.loadout.armor.quality)?raw.loadout.armor.quality:'Regular'}:null},
-        augmentationSites:Object.fromEntries(Object.entries(raw.augmentationSites||{}).filter(([name,site])=>name.length<=90&&['Unassigned','Head','Torso','Arms','Legs'].includes(site))),
+        augmentationSites:Object.fromEntries(Object.entries(raw.augmentationSites||{}).filter(([name,site])=>name.length<=90&&['Unassigned','Head','Torso','Arms','Legs','Left arm','Right arm','Left leg','Right leg'].includes(site))),
         mode:modes.includes(raw.mode) ? raw.mode : 'Overwatch', weapons:[]
       };
       const ids = new Set();
@@ -1375,7 +1379,7 @@ function settleDefense(raw, type, options = {}) {
   }
   function profileList() {
     byId('profiles').innerHTML = saved.map((character) => '<button type="button" class="profile-choice" data-profile="' +
-      escape(character.id) + '" aria-pressed="' + (character.id === selectedId) + '">' +(character.portrait?'<span class="roster-rim" aria-hidden="true"><img src="'+escape(character.portrait)+'" alt=""></span>':'')+'<strong>' +
+      escape(character.id) + '" aria-pressed="' + (character.id === selectedId) + '">' +(character.portrait?'<span class="roster-rim" aria-hidden="true"><img src="'+escape(character.portrait)+'" alt=""></span>':'<span class="roster-form" aria-hidden="true">'+renderAppearance(character,{thumbnail:true,idPrefix:'roster-'+character.id})+'</span>')+'<strong>' +
       escape(displayName(character)) + '</strong><small>' + (overseer(character)?'Overseer · ':'')+escape(classes.get(character.classId).name+(classes.get(character.classId).legacy?' (legacy Operator)':'')) +
       ' · Level ' + character.rank + '</small></button>').join('');
     byId('export-button').disabled = !saved.length;
@@ -1648,7 +1652,7 @@ function makeRoleInventory(catalog) {
   });
   function identityFrame(c){
     const initials=displayName(c).trim().split(/\s+/).slice(0,2).map(v=>v[0]).join('');
-    return '<div class="character-customization"><label class="portrait-input"><span class="hex-rim"><span>'+(c.portrait?'<img alt="" src="'+escape(c.portrait)+'">':escape(initials))+'</span></span><span>'+(c.portrait?'Change portrait':'Add portrait')+'</span><input type="file" accept="image/png,image/jpeg,image/webp" data-profile-portrait aria-label="Upload character portrait"></label><details class="appearance-controls"><summary>Customize character</summary><label>Signature color<select data-character-accent>'+options(['cyan','violet','rose','amber','mint'].map(v=>[v,v[0].toUpperCase()+v.slice(1)]),c.appearance?.accent||'cyan')+'</select></label><label>Portrait frame<select data-character-frame>'+options([['hex','Hexagonal'],['round','Circular'],['square','Rounded square']],c.appearance?.frame||'hex')+'</select></label><button type="button" data-remove-portrait '+(!c.portrait?'disabled':'')+'>Remove portrait</button><small>Portraits and styles save with this character.</small></details></div>';
+    return '<div class="character-customization"><label class="portrait-input"><span class="hex-rim"><span>'+(c.portrait?'<img alt="" src="'+escape(c.portrait)+'">':renderAppearance(c,{thumbnail:true,idPrefix:'identity-'+c.id}))+'</span></span><span>'+(c.portrait?'Change portrait':'Add portrait')+'</span><input type="file" accept="image/png,image/jpeg,image/webp" data-profile-portrait aria-label="Upload character portrait"></label><details class="appearance-controls"><summary>Customize character</summary><label>Signature color<select data-character-accent>'+options(['cyan','violet','rose','amber','mint'].map(v=>[v,v[0].toUpperCase()+v.slice(1)]),c.appearance?.accent||'cyan')+'</select></label><label>Portrait frame<select data-character-frame>'+options([['hex','Hexagonal'],['round','Circular'],['square','Rounded square']],c.appearance?.frame||'hex')+'</select></label><button type="button" data-appearance-open>Open appearance studio</button><button type="button" data-remove-portrait '+(!c.portrait?'disabled':'')+'>Remove portrait</button><small>Portraits and styles save with this character.</small></details></div>';
   }
   byId('sheet-content').addEventListener('change',event=>{
     const field=event.target,c=chosen();if(!c)return;
@@ -1871,6 +1875,9 @@ function renderSheet() {
     const c = chosen();
     const button = event.target.closest('button');
     if (!button || !c) return;
+    if(button.hasAttribute('data-appearance-open')){
+      openAppearanceEditor({character:c,returnFocus:button,onApply:(appearance,appearancePresets)=>{financeCommit(c,{appearance,appearancePresets});renderProfiles();showStatus('Character appearance saved.');}});return;
+    }
     if(button.dataset.commandTab){byId('sheet-content')._activateCommandTab(button.dataset.commandTab);commandTabs.set(c.id,button.dataset.commandTab);return;}
     if(button.hasAttribute('data-command-unequip')){
       try{financeCommit(c,{wornRating:0,loadout:{...c.loadout,armor:null}});renderSheet();showStatus('Armor unequipped. The item remains in inventory.');}catch(error){showStatus(error.message,true)}return;
@@ -2739,7 +2746,7 @@ function clockLabel(origin,now=Date.now()){
       '<div class="player-stat"><span>'+resourceLabels[key]+'</span><b>'+character.resources[key]+' / '+limits[key]+'</b>'+
       '<progress value="'+character.resources[key]+'" max="'+Math.max(1,limits[key])+'" aria-label="'+resourceLabels[key]+'"></progress></div>').join('');
     panel.innerHTML = '<div class="player-identity"><p class="compendium-kind">'+(overseer(character)?'OVERSEER · '+(ai?'AI core':'Operator')+' · '+(game.deployment(character)==='field'?'Field':'Station'):(ai?'AI · '+escape(character.mode)+' link':'OPERATOR'))+'</p>'+
-      '<h2>'+escape(displayName(character))+'</h2><p class="compendium-detail">'+escape(klass.name)+' · Level '+character.rank+'</p></div>'+
+      '<span class="player-form-avatar" aria-hidden="true">'+renderAppearance(character,{thumbnail:true,idPrefix:'hud-'+character.id})+'</span><h2>'+escape(displayName(character))+'</h2><p class="compendium-detail">'+escape(klass.name)+' · Level '+character.rank+'</p></div>'+
       '<div class="player-stats">'+resources+'</div><div class="player-hud-actions">'+
       '<label class="player-pick">Skill <select id="player-skill">'+options(model.skills[character.role].map(skill=>[skill.name,skill.name]),previousSkill)+'</select></label>'+
       '<button class="button primary small" type="button" data-player-action="skill">Set roll</button>'+
