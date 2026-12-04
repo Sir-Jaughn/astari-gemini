@@ -13,7 +13,7 @@ test('creator transfers a reviewed appearance and sheet edits preserve mechanics
   await page.locator('[data-look-form=android]').click();
   await page.locator('[data-look-category=Energy]').click();await page.locator('[data-look=primary]').fill('#603b80');
   await page.locator('[data-look=emissive]').fill('#ff93df');await page.locator('[data-look=pattern]').selectOption('Circuit');
-  await page.locator('[data-look-category=Face]').click();await page.locator('[data-look=hair]').selectOption('Crest');
+  await page.locator('[data-look-category=Face]').click();await page.locator('[data-look=face]').selectOption('Visor');
   await page.locator('[data-look=facialAugment]').selectOption('Optic');
   await page.locator('[data-look-action=apply]').click();
   await expect(page.locator('.creator-preview .appearance-avatar')).toHaveAttribute('data-form','android');

@@ -1,13 +1,13 @@
 /** Cosmetic schema. This module deliberately has no dependency on game statistics. */
 export const bodyForms = [
-  {id:'human',name:'Standard Human',description:'Balanced organic proportions with personal facial details.',width:1,legs:1,mechanical:0},
+  {id:'human',name:'Standard Human',description:'Balanced anatomical blueprint with a smooth, featureless cranial shell.',width:1,legs:1,mechanical:0},
   {id:'athletic',name:'Athletic',description:'Defined shoulders, tapered torso and long, agile limbs.',width:1.08,legs:1.08,mechanical:0},
   {id:'heavy',name:'Heavy Build',description:'Broad shoulders, powerful arms and a substantial frame.',width:1.35,legs:.92,mechanical:0},
   {id:'light',name:'Lightweight',description:'Narrow silhouette and elongated, delicate proportions.',width:.8,legs:1.12,mechanical:0},
-  {id:'cybernetic',name:'Cybernetic',description:'Organic anatomy with exposed limb interfaces and cranial circuitry.',width:1.02,legs:1,mechanical:1},
+  {id:'cybernetic',name:'Cybernetic',description:'Anatomical blueprint with exposed limb interfaces and cranial circuitry.',width:1.02,legs:1,mechanical:1},
   {id:'synthetic',name:'Synthetic',description:'Segmented artificial anatomy and an illuminated chest lattice.',width:.94,legs:1.04,mechanical:2},
   {id:'soldier',name:'Augmented Soldier',description:'Reinforced shoulders, armored joints and a military chassis.',width:1.25,legs:.98,mechanical:2},
-  {id:'biomechanical',name:'Biomechanical',description:'Organic curves interlaced with mechanical tendons.',width:1.08,legs:1.05,mechanical:1},
+  {id:'biomechanical',name:'Biomechanical',description:'Curved structural plates interlaced with mechanical tendon lattices.',width:1.08,legs:1.05,mechanical:1},
   {id:'exoskeletal',name:'Exoskeletal',description:'An external load frame with visible struts and actuator rings.',width:1.32,legs:1.02,mechanical:2},
   {id:'android',name:'Advanced Android',description:'A precise humanoid shell with a seamless face and luminous seams.',width:.96,legs:1.1,mechanical:2},
 ];

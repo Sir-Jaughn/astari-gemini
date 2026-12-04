@@ -9,10 +9,13 @@ import { sheetOverview, syncSheetOverview, cardRibbon } from './sheet-overview.j
 import { commandDashboard, organizeSheet, shipDashboard, organizeShip } from './command-dashboard.js';
 import { openCharacterCreator, openShipCreator } from './character-creator.js';
 import { normalizeAppearance, normalizePresets } from './appearance-data.js';
+import { installDiagnosticInteractions } from './body-diagnostics.js';
 import { renderAppearance } from './appearance-visual.js';
 import { openAppearanceEditor } from './appearance-editor.js';
+import { createCompendiumArchive } from './archive-ui.js';
 // Preserved game engine. Initialize once after the React layout commits.
 export function initializeGame(){
+  installDiagnosticInteractions();
 window.AstariGemini = catalogue;
 ;
 const characterForms = ['Person','AI','Robot','Android','Cyborg','Synthetic organism'];
@@ -695,7 +698,7 @@ var AstariCampaign = (() => {
         pins:Tactical.pins(raw.pins),shellBay:Tactical.bay(role==='ai'?raw.shellBay:null),
         wornRating:role==='crew'&&raw.wornRating!=null?base.clamp(base.integer(raw.wornRating),0,20):null,
         loadout:{armor:raw.loadout?.armor&&typeof raw.loadout.armor.name==='string'?{name:shortText(raw.loadout.armor.name,90),quality:base.qualities.includes(raw.loadout.armor.quality)?raw.loadout.armor.quality:'Regular'}:null},
-        augmentationSites:Object.fromEntries(Object.entries(raw.augmentationSites||{}).filter(([name,site])=>name.length<=90&&['Unassigned','Head','Torso','Arms','Legs','Left arm','Right arm','Left leg','Right leg'].includes(site))),
+        augmentationSites:Object.fromEntries(Object.entries(raw.augmentationSites||{}).filter(([name,site])=>name.length<=90&&['Unassigned','Head','Torso','Arms','Legs','Left arm','Right arm','Left leg','Right leg','Spine'].includes(site))),
         mode:modes.includes(raw.mode) ? raw.mode : 'Overwatch', weapons:[]
       };
       const ids = new Set();
@@ -1005,12 +1008,14 @@ const game = GeminiGame;
   const {format:fmt,newId:makeId,hostedArtwork,maxArtworkLength} = AstariCampaign;
 
   let saved = [];
+  let archiveState={};
   let selectedId = '';
   let storageAvailable = true;let lastSheetWrite=null;
   try {
     const prior = profileStorage.getItem(storageKey);
     lastSheetWrite=prior??null;if (prior) {
       const parsed = JSON.parse(prior);
+      archiveState=parsed.archive&&typeof parsed.archive==='object'?parsed.archive:{};
       saved = decodeSheets(parsed);
       selectedId = shortText(parsed.selectedId,72);
     }
@@ -1026,7 +1031,7 @@ const game = GeminiGame;
       else{character.wornRating=0;character.loadout.armor=null;}
     }
     try {
-      const next=JSON.stringify({version:1,selectedId,characters:saved,mission:board});profileStorage.setItem(storageKey,next);lastSheetWrite=next;
+      const next=JSON.stringify({version:1,selectedId,characters:saved,mission:board,archive:archiveState});profileStorage.setItem(storageKey,next);lastSheetWrite=next;
       storageAvailable = true;
     } catch {
       storageAvailable = false;
@@ -1445,7 +1450,7 @@ function weaponTraits(tags){
       '</div><div class="weapon-card-copy"><strong>'+escape(weapon.name)+'</strong><p class="hint">'+
       escape([weapon.skill,weapon.range,weapon.damageDice+' '+weapon.damageType,weapon.pierce?'Pierce '+weapon.pierce:''].filter(Boolean).join(' · '))+
       '</p>'+weaponDetails(weapon)+'</div><div class="weapon-card-actions"><button type="button" class="button small" data-edit-weapon="'+weapon.id+
-      '" aria-label="Edit '+escape(weapon.name)+'">Edit</button>'+((character.supplies||[]).some(r=>r.name===weapon.name&&r.quality===weapon.quality)?'<button type="button" class="button small" data-command-unready="'+weapon.id+'" aria-label="Unready '+escape(weapon.name)+'">Unready</button>':'')+'<button type="button" class="button small" data-roll-weapon="'+weapon.id+
+      '" aria-label="Edit '+escape(weapon.name)+'">Edit</button><button type="button" data-archive-name="'+escape(weapon.name)+'">Archive</button>'+((character.supplies||[]).some(r=>r.name===weapon.name&&r.quality===weapon.quality)?'<button type="button" class="button small" data-command-unready="'+weapon.id+'" aria-label="Unready '+escape(weapon.name)+'">Unready</button>':'')+'<button type="button" class="button small" data-roll-weapon="'+weapon.id+
       '" aria-label="Set up an attack with '+escape(weapon.name)+'">Set attack</button></div></article>'
     ).join('') : '<p class="hint">No custom weapons yet.</p>';
   }
@@ -1476,7 +1481,7 @@ function weaponTraits(tags){
         escape(item.name)+' roll">Set roll</button>':'<button type="button" class="button small" data-catalog-action="'+index+'">Use</button>')+'</article>'];
     }).join('');
     return '<section class="sheet-section" tabindex="-1" data-sheet-stop="Actions"><h3>'+ (ai?'Core operations':'Standard actions')+'</h3><div class="sheet-actions-grid">'+
-      standard+'</div>'+(!ai?'<p class="hint">Learned abilities: '+learned+' / '+powerLimit+' slots. Forget an ability to free its slot.</p>':'')+((character.powers||[]).length?'<h3>'+ (ai?'Installed programs':'Learned techniques')+'</h3><div class="sheet-actions-grid">'+character.powers.map((p,i)=>'<article class="sheet-action-card"><strong>'+escape(p.name)+'</strong><p class="hint">'+escape([p.system.timing,'Level '+p.system.level,p.system.cost+(ai?' Bandwidth':' Focus'),p.system.skill,p.system.range,p.system.damageDice].filter(Boolean).join(' · '))+'</p>'+effectMarkup((model.catalog.find(item=>samePower(item,p))||p).system.description)+guideMarkup(powerGuide(model.catalog.find(item=>samePower(item,p))||p))+'<button type="button" class="button small" data-known-power="'+i+'" '+(p.system.level>character.rank||(p.type==='ability'&&p.system.classId&&p.system.classId!==character.classId)?'disabled title="Requires the listed level and class"':'')+'>Use '+escape(p.name)+'</button> <button type="button" class="button small" data-forget-power="'+i+'">'+(ai?'Uninstall':'Forget')+'</button></article>').join('')+'</div>':'')+'<details class="subclass-card"><summary>'+ (ai?'Available programs':'Available abilities')+
+      standard+'</div>'+(!ai?'<p class="hint">Learned abilities: '+learned+' / '+powerLimit+' slots. Forget an ability to free its slot.</p>':'')+((character.powers||[]).length?'<h3>'+ (ai?'Installed programs':'Learned techniques')+'</h3><div class="sheet-actions-grid">'+character.powers.map((p,i)=>'<article class="sheet-action-card"><strong>'+escape(p.name)+'</strong><p class="hint">'+escape([p.system.timing,'Level '+p.system.level,p.system.cost+(ai?' Bandwidth':' Focus'),p.system.skill,p.system.range,p.system.damageDice].filter(Boolean).join(' · '))+'</p>'+effectMarkup((model.catalog.find(item=>samePower(item,p))||p).system.description)+guideMarkup(powerGuide(model.catalog.find(item=>samePower(item,p))||p))+'<button type="button" data-archive-name="'+escape(p.name)+'" data-archive-category="'+(ai?'program':'ability')+'">Archive</button><button type="button" class="button small" data-known-power="'+i+'" '+(p.system.level>character.rank||(p.type==='ability'&&p.system.classId&&p.system.classId!==character.classId)?'disabled title="Requires the listed level and class"':'')+'>Use '+escape(p.name)+'</button> <button type="button" class="button small" data-forget-power="'+i+'">'+(ai?'Uninstall':'Forget')+'</button></article>').join('')+'</div>':'')+'<details class="subclass-card"><summary>'+ (ai?'Available programs':'Available abilities')+
       '</summary><div class="sheet-actions-grid">'+catalog+'</div></details></section>';
   }
 
@@ -1532,7 +1537,7 @@ function makeRoleInventory(catalog) {
     const item=stock.get(r.name),s=item?.system;
     const use = editable && AstariField.canUse(r.name,role)
       ? `<button type="button" data-ag="field-use" data-id="${r.index}" data-stack="${text(JSON.stringify([r.name,r.quality,r.unit]))}">Use</button>` : '';
-    const remove=editable?`${item&&['armor','weapon'].includes(item.type)?'<button type="button" data-command-equip="'+r.index+'">'+(item.type==='armor'?'Equip armor':'Ready weapon')+'</button>':''}<button type="button" data-ag="inventory-remove" data-id="${r.index}" data-stack="${text(JSON.stringify([r.name,r.quality,r.unit]))}" aria-label="Remove one ${text(r.name)}">Remove one</button>`:'';
+    const remove=editable?`<button type="button" data-archive-name="${text(r.name)}">Inspect in archive</button>${item&&['armor','weapon'].includes(item.type)?'<button type="button" data-command-equip="'+r.index+'">'+(item.type==='armor'?'Equip armor':'Ready weapon')+'</button>':''}<button type="button" data-ag="inventory-remove" data-id="${r.index}" data-stack="${text(JSON.stringify([r.name,r.quality,r.unit]))}" aria-label="Remove one ${text(r.name)}">Remove one</button>`:'';
     return `<li data-bag-key="${text([r.name,r.quality,s?.department].filter(Boolean).join(' ').toLowerCase())}"><div class="owned-line">${stockIllustration(s?.department,item?.type)}<div><strong>${text(r.name)}</strong><small>${text(r.quality)} · Qty ${r.qty} · ${r.unit?'Purchased':'Issued / recovered'}</small></div></div>${s?`<p class="ag-kit-facts">${text(AstariMarket.detail(item,r.quality))}</p><details><summary>Effect and requirements</summary>${effectMarkup(s.description)}${guideMarkup(equipmentGuide(item,AstariMarket.detail(item,r.quality)))}</details>`:''}${use}${remove}</li>`;
   }
   function draw(role,overseer,bag,editable,readied=[],character={}) {
@@ -1875,6 +1880,7 @@ function renderSheet() {
     const c = chosen();
     const button = event.target.closest('button');
     if (!button || !c) return;
+    if(button.dataset.archiveName){location.hash='compendium';setRoute();archiveEngine.open(button.dataset.archiveName,button.dataset.archiveCategory);return;}
     if(button.hasAttribute('data-appearance-open')){
       openAppearanceEditor({character:c,returnFocus:button,onApply:(appearance,appearancePresets)=>{financeCommit(c,{appearance,appearancePresets});renderProfiles();showStatus('Character appearance saved.');}});return;
     }
@@ -2236,7 +2242,7 @@ function renderSheet() {
   }
 
   byId('export-button').addEventListener('click',() => {
-    const url = URL.createObjectURL(new Blob([JSON.stringify({version:1,selectedId,characters:saved.map(c=>{const records=JSON.parse(localStorage.getItem('astari-party-ships')||'[]');return {...c,fleet:{...c.fleet,ships:(c.fleet?.ships??[]).map(s=>records.find(r=>r.source===c.id&&r.ship.id===s.id)?.ship??s)}};}),mission:board},(key,value)=>!byId('include-art').checked&&['portrait','img','art','profilePortrait'].includes(key)?undefined:value,2)],
+    const url = URL.createObjectURL(new Blob([JSON.stringify({version:1,selectedId,characters:saved.map(c=>{const records=JSON.parse(localStorage.getItem('astari-party-ships')||'[]');return {...c,fleet:{...c.fleet,ships:(c.fleet?.ships??[]).map(s=>records.find(r=>r.source===c.id&&r.ship.id===s.id)?.ship??s)}};}),mission:board,archive:archiveState},(key,value)=>!byId('include-art').checked&&['portrait','img','art','profilePortrait'].includes(key)?undefined:value,2)],
       {type:'application/json'}));
     const link = document.createElement('a');
     link.href = url;
@@ -2254,6 +2260,7 @@ function renderSheet() {
     try {
       const fileData=JSON.parse(await file.text());
       const restoreMission=!saved.length&&fileData.mission;
+      const restoreArchive=!saved.length&&fileData.archive;
       const imported=decodeSheets(fileData);
       if (!imported.length) throw new Error('The export contains no characters.');
       const ids = new Set(saved.map((c) => c.id));
@@ -2265,6 +2272,7 @@ function renderSheet() {
       for (const p of imported) if (p.role==='ai'&&remapped.has(p.host?.replace(/^Actor\./,''))) p.host=remapped.get(p.host.replace(/^Actor\./,''));
       for(const profile of imported)for(const chip of profile.fleet.chips)chip.to=remapped.get(chip.to)??chip.to;
       saved.push(...imported);
+      if(restoreArchive)archiveState=restoreArchive;
       if (restoreMission) board=readBoard(restoreMission);
       showRoster(false);selectedId = imported[0].id;
       save();
@@ -2388,112 +2396,28 @@ function clockLabel(origin,now=Date.now()){
     ledgerPage=0;bankStatus.textContent='Account updated.';showBank()
    }catch(err){bankStatus.textContent=err.message}
   });
-  const departments=[...new Set(equipment.map(i=>i.system.department))].filter(Boolean).sort();
-  byId('compendium-department').innerHTML='<option value="">All departments</option>'+departments.map(x=>'<option>'+escape(x)+'</option>').join('');
   const damageEffects={"Blunt": "Impact or crushing force. Apply Armor after Pierce.", "Piercing": "Punctures. Use the weapon’s listed Pierce to reduce Armor.", "Slashing": "Cuts. Apply Armor after Pierce.", "Acid": "Corrosion. Apply Armor. Ongoing corrosion requires an item effect.", "Burning": "Heat or flame. Ignition requires an explicit weapon or ability effect.", "Lightning": "Electrical discharge. The Shock tag can Daze on three degrees.", "Cold": "Freezing damage. Slowing a target requires a listed effect.", "Force": "Pressure or gravity. Forced movement uses the distance in the attack description.", "Neural": "Bypasses worn Armor. For innate mental protection, enter its rating in Target Armor and select the innate-protection checkbox.", "Digital": "Affects Integrity and bypasses physical Armor.", "Plasma": "Superheated matter. On a hit with three degrees, gain 1 additional Pierce for that hit.", "Ion": "Charged particles. On a three-degree hit against powered equipment, it loses its next Reaction this round.", "Gravitic": "Localized gravity. On a three-degree hit, pull a movable target 3 ft toward the attacker."};
-  const collections=[
-   ['','All entries'],['weapon','Weapons'],['armor','Armor'],['equipment','All equipment'],['Shields','Shields'],['Cybernetics','Cybernetics'],['Field utilities','Field utilities'],['Stims','Stims'],['Medical','Medical equipment'],['gear','Tools & other gear'],['ship-module','Ship modules'],['operator-skills','Operator skills'],['ability','Operator abilities'],['ai-skills','AI skills'],['program','AI programs'],['enemy','Enemies'],['creature','Creatures']
-  ];
-  function onShelf(e,key){
-   if(!key)return true; if(key==='creature')return e.category==='enemy'&&e.kind==='Creature';
-   if(['weapon','armor','gear'].includes(key))return e.category==='equipment'&&e.source?.type===key;
-   if(['Shields','Cybernetics','Field utilities','Stims','Medical'].includes(key))return e.category==='equipment'&&e.source?.system.department===key;
-   return e.category===key;
-  }
-  const categoryField=byId('compendium-category');
-  categoryField.replaceChildren(...collections.map(([key,label])=>new Option(label,key)));
-  const nav=byId('collection-list');
-  const art={'':'book','operator-skills':'skills',ability:'ability','ai-skills':'chip',program:'scanner',enemy:'enemy',weapon:'ranged',armor:'suit',equipment:'case',Shields:'shield',Cybernetics:'implant','Field utilities':'scanner',Stims:'stim',Medical:'medical',gear:'winch','ship-module':'turret'};
-  nav.innerHTML=collections.map(([key,label])=>'<button type="button" data-shelf="'+key+'" aria-label="'+label+'">'+(art[key]?'<i aria-hidden="true" class="stock-illustration stock-'+art[key]+'"></i>':'')+'<span>'+label+'</span><small>'+compendiumEntries.filter(e=>onShelf(e,key)).length+'</small></button>').join('');
-  const shelfButtons=[...nav.children];let currentPage=0,lastQuery='',lastShelf=null,lastFacet='';
-  const pageSize=24;
-  function renderCompendium(){
-   const cat=categoryField.value,enemies=cat==='enemy'||cat==='creature';
-   const stock=['equipment','weapon','gear','armor','ship-module','Shields','Cybernetics','Field utilities','Stims','Medical'].includes(cat),skills=cat.endsWith('-skills');
-   const records=compendiumEntries.filter(e=>onShelf(e,cat));
-   const department=byId('compendium-department');
-   if(lastShelf!==cat){
-    const values=[...new Set(records.map(e=>e.source?.system.department).filter(Boolean))].sort();
-    department.replaceChildren(new Option('All departments',''),...values.map(d=>new Option(d,d)));
-    lastShelf=cat;
-   }
-   const dept=stock?department.value:'',grade=stock?byId('compendium-grade').value:'',goal=skills?byId('compendium-intent').value:'';
-   byId('compendium-native-label').hidden=!stock||!grade;
-   const nativeOnly=stock&&grade&&byId('compendium-native').checked;
-   const facetSelect=byId('compendium-facet');
-   const facetKey=cat+'|'+dept;
-   const facetOf = item => {
-    const v=item?.system;
-    if (!v) return [];
-    if (v.department==='Shields') return [v.shieldCoverage,v.shieldMechanism,v.origin].filter(Boolean);
-    if (v.department==='Field utilities') return [v.timing];
-    return [v.damageType, v.construction].filter(Boolean);
-   };
-   if(facetKey!==lastFacet){
-    const relevant=stock?records.map(e=>e.source).filter(it=>it&&(!dept||it.system.department===dept)):[];
-    const facets=[...new Set(relevant.flatMap(facetOf))].sort();
-    facetSelect.innerHTML='<option value="">All specifications</option>'+facets.map(v=>'<option>'+escape(v)+'</option>').join('');
-    byId('facet-label').hidden=!stock||!facets.length;lastFacet=facetKey;
-   }
-   const facet=stock?facetSelect.value:'';
-   for(const btn of shelfButtons)btn.setAttribute('aria-pressed',String(btn.dataset.shelf===cat));
-   const terms=plain(byId('compendium-search').value).trim().split(/\s+/).filter(Boolean);
-   byId('enemy-faction-label').hidden=byId('enemy-kind-label').hidden=!enemies;
-   for(const [id,show] of [['compendium-grade',stock],['compendium-department',stock&&department.options.length>2],['compendium-intent',skills]]){
-    const label=byId(id).closest?.('label');if(label)label.hidden=!show;
-   }
-   byId('enemy-rules').hidden=!enemies;
-   if(cat==='creature'){byId('enemy-faction-label').hidden=true;byId('enemy-kind-label').hidden=true}const faction=cat==='creature'?'':byId('enemy-faction').value,kind=cat==='creature'?'Creature':byId('enemy-kind').value;
-   byId('catalog-reset').hidden=!(terms.length||dept||grade||goal||facet||(enemies&&(kind||faction)));
-   const matches=records.filter(e=>{
-    if(e.category==='enemy')return (!cat||enemies)&&(!enemies?(!dept&&!grade&&!goal&&!facet):((!faction||e.faction===faction)&&(!kind||e.kind===kind)))&&terms.every(t=>plain(e.name+' '+e.description).includes(t));
-
-    const it=e.source,d=it?.system.department;
-    return (!facet||facetOf(it).includes(facet))&&(!dept||d===dept)&&(!grade||it&&(nativeOnly?it.system.stockGrade===grade:market.allowed(it).includes(grade)))&&(!goal||e.category.endsWith('-skills')&&Tactical.goals(e.name).includes(goal))&&terms.every(t=>plain([e.name,e.description,e.detail,e.example,d,compendiumCategories[e.category],it?.type,it?.system.tags,it?.system.origin,it?.system.construction,it?.system.timing,it?.system.damageType,it?.system.requirement].join(' ')).includes(t));
-   });
-   visibleEnemies=enemies?matches.filter(e=>e.category==='enemy'):[];
-   byId('enemy-book-pdf').hidden=!enemies;byId('enemy-book-pdf').disabled=!visibleEnemies.length;
-   matches.sort((a,b)=>a.name.localeCompare(b.name));
-   const query=JSON.stringify([cat,dept,grade,goal,facet,nativeOnly,faction,kind,terms]);
-   if(query!==lastQuery){currentPage=0;lastQuery=query}
-   const pages=Math.max(1,Math.ceil(matches.length/pageSize));currentPage=Math.max(0,Math.min(currentPage,pages-1));
-   const start=currentPage*pageSize,end=Math.min(start+pageSize,matches.length);
-   byId('compendium-count').textContent=matches.length+' entries · '+(collections.find(([k])=>k===cat)?.[1]||'All entries')+(matches.length?' · Showing '+(start+1)+'–'+end:'');
-   byId('library-page').textContent='Page '+(currentPage+1)+' of '+pages;
-   byId('library-prev').disabled=currentPage===0;byId('market-more').disabled=currentPage>=pages-1;
-   byId('library-page').parentElement.hidden=pages<=1;
-   byId('compendium-entries').innerHTML=matches.slice(start,end).map(e=>{
-    if(e.category==='enemy')return enemyCard(e);
-    const it=['equipment','ship-module'].includes(e.category)?e.source:null,s=it?.system,q=it?market.quality(it,grade||s.stockGrade||'Regular'):'';
-    if(['ability','program'].includes(e.category)){
-      const power=e.source.system;
-      const facts=[['Class',classes.get(power.classId)?.name||'General'],['Level',power.level],['Timing',power.timing],['Cost',power.cost+(e.category==='program'?' Bandwidth':' Focus')],['Check',power.skill],['Range',power.range],['Damage',[power.damageDice,power.damageType].filter(Boolean).join(' ')]];
-      return '<article class="panel compendium-entry"><small>'+escape(compendiumCategories[e.category])+'</small><h2>'+escape(e.name)+'</h2><dl class="market-spec">'+facts.filter(([,v])=>v!==undefined&&v!=='').map(([k,v])=>'<dt>'+k+'</dt><dd>'+escape(String(v))+'</dd>').join('')+'</dl>'+effectMarkup(e.description)+guideMarkup(powerGuide(e.source))+'</article>';
-    }
-    if(!it)return '<article class="panel compendium-entry"><div class="stock-heading"><i class="stock-illustration stock-'+(art[e.category]||'book')+'" aria-hidden="true"></i><div><small>'+escape(compendiumCategories[e.category])+'</small><h2>'+escape(e.name)+'</h2></div></div>'+effectMarkup(e.description)+guideMarkup(skillGuide(e.sourceSkill,e.role),'When and how to roll')+'</article>';
-    return '<article class="panel compendium-entry"><div class="stock-heading">'+stockIllustration(it.system.department,it.type,it.system.tags?.startsWith('Ship module,'))+'<div><small>'+escape(s.department)+' · '+q+'</small><h2>'+escape(it.name)+'</h2></div></div>'+effectMarkup(s.description)+guideMarkup(equipmentGuide(it,market.detail(it,q)))+(s.tags?'<p><b>Traits</b> · '+escape(s.tags)+'</p>'+(it.type==='weapon'&&weaponTraits(s.tags)?'<p>'+escape(weaponTraits(s.tags))+'</p>':''):'')+'<dl class="market-spec"><dt>Performance</dt><dd>'+escape(market.detail(it,q))+'</dd><dt>Requires</dt><dd>'+escape(s.requirement)+'</dd></dl>'+((s.damageType)?'<p class="damage-note">'+escape(damageEffects[s.damageType]||'')+'</p>':'')+'</article>';
-   }).join('')||'<div class="filter-empty"><h2>No matching records</h2><p>Try a shorter keyword or clear the filters to explore this collection.</p><button type="button" data-reset-catalog>Clear filters</button></div>';
-   byId('compendium-entries').querySelectorAll('article.compendium-entry').forEach((card,index)=>{const entry=matches[start+index];card.dataset.kind=entry.category;card.dataset.department=entry.source?.system.department||entry.category;card.insertAdjacentHTML('afterbegin',cardRibbon(entry,start+index));});
-   byId('archive-active').textContent=collections.find(([key])=>key===cat)?.[1]||'All entries';
-   byId('archive-total').textContent=matches.length+' records';
-   byId('market-more').hidden=false;
-  }
-  for(const button of shelfButtons)button.addEventListener('click',()=>{
-   for(const id of ['compendium-search','compendium-grade','compendium-intent','enemy-faction','enemy-kind','compendium-facet'])byId(id).value='';
-   byId('compendium-native').checked=false;byId('compendium-category').value=button.dataset.shelf;
-   byId('compendium-department').value='';marketLimit=48;renderCompendium();
+  const archiveCloud=(()=>{try{return window.parent!==window?window.parent.AstariOnline:null}catch{return null}})();
+  function commitArchive(key,value){if((profileStorage.getItem(storageKey)??null)!==lastSheetWrite)throw Error('Another tab updated your workspace. Reload before saving archive preferences.');const previous=archiveState;archiveState={...archiveState,[key]:value};save();if(!storageAvailable){archiveState=previous;throw Error('Could not save archive changes. Export your draft and check browser storage.');}}
+  const archiveEngine=createCompendiumArchive({
+    entries:compendiumEntries,
+    extraEntries:[...model.pages.map(p=>({name:p.title,category:'rule',description:Array.from(byId(p.id)?.closest('article')?.querySelectorAll('h1,h2,h3,p,li,tr')||[]).map(n=>n.tagName==='TR'?Array.from(n.cells).map(cell=>cell.textContent).join(' | '):n.textContent).join('\n').slice(0,6000)||p.title+' reference in the Astari rulebook.',detail:p.part,link:p.id})),...overseerPrograms.map(p=>({name:p.name,category:'overseer-actions',description:p.effect,detail:p.timing||'Station action',facts:[['Operator skill',p.crew],['AI skill',p.ai]],link:'characters'}))],
+    market:{...market,damageFormula:AstariDamage.formula},damageEffects,character:chosen,powerLimit:c=>c?2+game.progression.learn.filter(l=>l<=c.rank).length:Infinity,
+    skillGoals:Tactical.goals,enemyDownload,onResults:matches=>{visibleEnemies=matches.filter(e=>e.category==='enemy')},
+    getPersonal:()=>archiveState.personal,setPersonal:personal=>commitArchive('personal',personal),
+    canManage:()=>Boolean(archiveCloud?.canPublish),getManaged:()=>archiveCloud?.canPublish?archiveState.management:null,
+    setManaged:managed=>{if(!archiveCloud?.canPublish)throw Error('Administrator publishing is unavailable.');commitArchive('management',managed)},
+    getPublic:()=>archiveCloud?.board?.archive||{entries:[]},
+    publish:async publication=>{if(!archiveCloud?.canPublish)throw Error('Administrator publishing is unavailable.');const current=archiveCloud.board;return archiveCloud.publishBoard({...current,archive:publication},current.revision)},
+    apply:(action,e,q)=>{const c=chosen();if(!c)throw Error('Select a character first.');const original=e.source;if(action==='skill'){setSkillRoll(c,e.sourceSkill);return;}if(action==='learn'){const i=model.catalog.indexOf(original);if(i<0)throw Error('This is a reference, not a learnable catalogue power.');changeLearned(c,i);return;}
+      const owned=c.supplies.find(row=>row.name===original?.name&&row.quality===q);if(!owned)throw Error('You do not own this item at the selected grade. Viewing a record does not grant ownership.');const stats=market.stats(original,owned.quality);
+      if(original.type==='armor'){if(c.role!=='crew')throw Error('Equip body armor on an Operator sheet.');financeCommit(c,{wornRating:stats.rating,loadout:{...c.loadout,armor:{name:owned.name,quality:owned.quality}}})}
+      else if(original.type==='weapon'){if(c.weapons.some(w=>w.name===owned.name&&w.quality===owned.quality))throw Error('This weapon is already readied.');financeCommit(c,{weapons:[...c.weapons,normalizeWeapon({...original.system,...stats,name:owned.name,quality:owned.quality,damageDice:AstariDamage.formula(stats.base)},c.role)]})}else throw Error('Manage this item through its existing inventory controls.');renderProfiles();},
+    inspectShop:e=>{byId('store-dept').value='';byId('store-grade').value='';byId('store-search').value=e.source.name;storeShelf='';storePage=0;location.hash='shop';setRoute();renderShop();},
+    inspectShip:async e=>{location.hash='shipyard';for(let i=0;i<300;i++){await new Promise(requestAnimationFrame);const root=byId('shipyard-mount');if(root.dataset.ready!=='yes')continue;root.querySelector('[data-ship-panel="Components"]')?.click();const select=root.querySelector('[data-field="module"]'),option=select&&[...select.options].find(o=>o.textContent.startsWith(e.source.name+' '));if(option){select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));}break;}}
   });
-  byId('compendium-facet').addEventListener('change',renderCompendium);
-  byId('compendium-category').addEventListener('change',()=>{byId('compendium-department').value='';marketLimit=48});
-  byId('compendium-native').addEventListener('change',renderCompendium);
-  byId('catalog-reset').addEventListener('click',()=>{
-    for(const id of ['compendium-search','compendium-facet','compendium-department','compendium-grade','compendium-intent','enemy-faction','enemy-kind'])byId(id).value='';
-    byId('compendium-native').checked=false;marketLimit=48;renderCompendium();byId('compendium-search').focus();
-  });
-  for(const id of ['enemy-faction','enemy-kind'])byId(id).addEventListener('change',renderCompendium);
-  byId('compendium-entries').addEventListener('click',event=>{if(event.target.closest('[data-reset-catalog]'))byId('catalog-reset').click()});
-  for(const [id,step] of [['market-more',1],['library-prev',-1]])byId(id).addEventListener('click',()=>{currentPage+=step;renderCompendium();byId('compendium-count').scrollIntoView({block:'center'})});
-  byId('compendium-department').addEventListener('change',renderCompendium);
+  window.addEventListener('astari:archive-open',event=>{if(event.detail.preview){archiveEngine.inspect(event.detail.name,event.detail.category);return;}location.hash='compendium';setRoute();archiveEngine.open(event.detail.name,event.detail.category)});
+  function renderCompendium(){archiveEngine.render()}
     let shopLimit=36;
   let storeShelf='',storePage=0;
   const saleItems=equipment.filter(it=>it.system.stockGrade!==market.relic&&!it.system.tags?.startsWith('Ship module,'));
@@ -2777,9 +2701,6 @@ function clockLabel(origin,now=Date.now()){
 
   byId('mission-console').addEventListener('click',missionClick);
 
-  byId('compendium-intent').addEventListener('change',renderCompendium);
-  byId('compendium-search').addEventListener('input',renderCompendium);
-  byId('compendium-category').addEventListener('change',renderCompendium);byId('compendium-grade').addEventListener('change',renderCompendium);
   byId('player-hud').addEventListener('click',event=>{
     if (event.target.closest('[data-bridge]')?.dataset.bridge) return bridgeClick(event);
     const button = event.target.closest('[data-player-action]');
@@ -2899,27 +2820,28 @@ const deckLayouts=[
 ];
 /* Hull outlines and bays use the same dorsal projection, bow to starboard on the drawing. */
 function deckImage(h) {
- const g=h[1],variant=hulls.indexOf(h),tint=['#a7613a','#497986','#62788c','#9a7147'][g];
+ const g=h[1],variant=hulls.indexOf(h),tint=['#245264','#295d6b','#315366','#2a5663'][g];
  const profiles=[
  '45,100 87,92 133,46 201,35 212,55 238,82 317,91 376,108 396,119 374,132 317,149 238,158 212,185 201,205 133,194 87,148 45,140',
  '24,100 79,95 102,66 193,48 255,67 283,85 345,96 398,120 345,144 283,155 255,173 193,192 102,174 79,145 24,140',
  '20,83 78,80 99,54 252,38 300,62 313,78 364,88 404,112 404,128 364,152 313,162 300,178 252,202 99,186 78,160 20,157',
  '24,88 65,84 80,63 137,51 240,46 264,67 299,76 366,92 395,107 395,133 366,148 299,164 264,173 240,194 137,189 80,177 65,156 24,152'];
- const polygon='<polygon points="'+profiles[g]+'" fill="url(#deck)" stroke="#a6b3b3" stroke-width="2"/>';
+ const polygon='<polygon points="'+profiles[g]+'" fill="url(#deck)" stroke="#79cbd5" stroke-width=".9"/>';
  let plates='';for(let j=0;j<2;j++){const y=j?150:58;
- for(let i=0;i<3+g;i++){const x=74+i*36;plates+='<path d="M'+x+' '+y+'h30l5 6v20h-35z" fill="'+(i%3===variant%3?tint:'#59626a')+'" stroke="#303c43" stroke-width="2"/><path d="M'+(x+5)+' '+(y+7)+'h19m-18 4h16" stroke="#b3bbb9" stroke-width="1"/>'}
- plates+='<g transform="translate(30 '+(j?147:65)+')"><path d="M0 0l14 -8h48l9 8v24l-9 7h-48L0 24z" fill="#647078" stroke="#262e35" stroke-width="3"/><path d="M3 3h9v18H3z" fill="#95d3dd"/><path d="M19 -6v33m7-33v33m8-33v34" stroke="#354550" stroke-width="3"/></g>';}
- const struts='<path d="M57 119h312m-269-24 62-18 99 13 32 13m-193 42 62 18 99-13 32-13" fill="none" stroke="#566874" stroke-width="3"/>';
+ for(let i=0;i<3+g;i++){const x=74+i*36;plates+='<path d="M'+x+' '+y+'h30l5 6v20h-35z" fill="'+(i%3===variant%3?tint:'#102c3c')+'" stroke="#538997" stroke-width=".6"/><path d="M'+(x+5)+' '+(y+7)+'h19m-18 4h16" stroke="#83c3ce" stroke-width=".5"/>'}
+ plates+='<g transform="translate(30 '+(j?147:65)+')"><path d="M0 0l14 -8h48l9 8v24l-9 7h-48L0 24z" fill="#102c3d" stroke="#79cbd5" stroke-width=".8"/><path d="M3 3h9v18H3z" fill="#95d3dd"/><path d="M19 -6v33m7-33v33m8-33v34" stroke="#375f72" stroke-width="1"/></g>';}
+ const struts='<path d="M57 119h312m-269-24 62-18 99 13 32 13m-193 42 62 18 99-13 32-13" fill="none" stroke="#5d9fad" stroke-width=".7"/>';
  const cockpit='<path d="M291 107l24 -7 24 12v16l-24 11-24-7z" fill="#284350" stroke="#88a8ad" stroke-width="2"/><path d="M314 103v33m-18-16h37" stroke="#83b8c3" opacity=".65"/>';
- const grid='<defs><pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#224050" stroke-width=".55"/></pattern><linearGradient id="deck" x2="0" y2="1"><stop stop-color="#a0a7a4"/><stop offset=".53" stop-color="#818b8d"/><stop offset="1" stop-color="#57646e"/></linearGradient></defs>';
+ const grid='<defs><pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#224050" stroke-width=".55"/></pattern><linearGradient id="deck" x2="0" y2="1"><stop stop-color="#173b4d" stop-opacity=".7"/><stop offset=".53" stop-color="#244858" stop-opacity=".5"/><stop offset="1" stop-color="#0a1e2d" stop-opacity=".8"/></linearGradient></defs>';
  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 240">'+grid+'<rect width="420" height="240" fill="#101d29"/><rect width="420" height="240" fill="url(#grid)"/>'+polygon+struts+plates+cockpit+'</svg>');
 }
 function blockView(bays,h,d,active){
  return bays.map((bay,i)=>{
   const [x,y]=deckLayouts[h[1]][i];
-  const fittings=d.fittings.filter(f=>f.section===bay).map(f=>f.module);
+  const bayFittings=d.fittings.filter(f=>f.section===bay),condition=bayFittings.length?Math.min(...bayFittings.map(f=>f.condition)):null;
+  const fittings=bayFittings.map(f=>f.module+' / '+f.condition+'% condition');
   const name=escapeShip((i+1)+'. '+bay+' · '+(fittings.join(', ')||'Empty'));
-  return '<button type="button" class="sd-section-marker" style="left:'+x+'%;top:'+y+'%" data-ship="bay" data-bay="'+escapeShip(bay)+'" aria-label="'+name+'" title="'+name+'" aria-pressed="'+(bay===active)+'">'+(i+1)+'</button>';
+  return '<button type="button" class="sd-section-marker" data-diagnostic-state="'+(condition===0?'offline':condition!=null&&condition<100?'alert':condition==null?'empty':'nominal')+'" style="left:'+x+'%;top:'+y+'%" data-ship="bay" data-bay="'+escapeShip(bay)+'" aria-label="'+name+'" title="'+name+'" aria-pressed="'+(bay===active)+'">'+(i+1)+'</button>';
  }).join('');
 }
 
@@ -3026,7 +2948,7 @@ function actorFile(ship){const s=readShip(ship),art=s.system.design.art;
  return {...s,...(art&&!art.startsWith('data:')?{img:art,prototypeToken:{texture:{src:art}}}:{}),_stats:{systemId:'astari-gemini-d100',systemVersion:'0.36.0',coreVersion:'14.370'}};}
 function shipEditor(root,api){
  let shipPanel='Overview';
- const E=escapeShip;let selectedModule=0,selectedGrade="Regular",catalogOpen=false,category="",showArt=Boolean(api.get()?.system?.design?.art);let pending=null,busy=false,notice='',activeBay=api.initialBay||'';const editable=api.editable!==false;
+ const E=escapeShip;let selectedModule=0,selectedGrade="Regular",catalogOpen=false,category="",showArt=false;let pending=null,busy=false,notice='',activeBay=api.initialBay||'';const editable=api.editable!==false;
  const button=(k,t,more='')=>'<button type="button" data-ship="'+k+'" '+more+'>'+t+'</button>';
  const opt=(k,s,t)=>'<option value="'+E(k)+'" '+(k===s?'selected':'')+'>'+E(t??k)+'</option>';
  let raw=api.get(),ship=readShip(raw);function draw(){
@@ -3034,13 +2956,13 @@ function shipEditor(root,api){
  if(!bays.includes(activeBay))activeBay=bays[0];const picture=showArt&&d.art?d.art:deckImage(h);
  const fitted=d.fittings.map((x,i)=>[x,i]).filter(([x])=>x.section===activeBay);
  const meter=(label,value,max)=>'<span>'+label+'<b>'+value+' / '+max+'</b><progress aria-label="'+label+'" value="'+value+'" max="'+max+'"></progress></span>';
- const entry=([x,i])=>{const mod=catalog.find(m=>m[0]===x.module);return '<article class="sd-fitting"><div class="owned-line">'+stockIllustration(mod[1],'gear',true)+'<div><b>'+E(x.module)+'</b><small>'+E(x.quality)+' · Tier '+x.tier+' · '+x.condition+'% condition · '+(x.condition?'Online':'Offline')+'</small></div></div>'+effectMarkup(mod[5])+guideMarkup(componentGuide(mod),'Component operation')+'<p>'+fitBenefit(x.quality)+'</p>'+(editable?'<div>'+button('swap','Replace','data-i="'+i+'" title="Replace with selected module"')+button('upgrade','Upgrade','data-i="'+i+'" '+(['Military','Archeo-tech'].includes(x.quality)?'disabled':''))+button('damage','Damage','data-i="'+i+'" '+(!x.condition?'disabled':''))+button('repair','Repair','data-i="'+i+'" '+(x.condition===100?'disabled':''))+button('remove','Unfit','data-i="'+i+'"')+'</div>':'')+'</article>'};
+ const entry=([x,i])=>{const mod=catalog.find(m=>m[0]===x.module);return '<article class="sd-fitting"><div class="owned-line">'+stockIllustration(mod[1],'gear',true)+'<div><b>'+E(x.module)+'</b><small>'+E(x.quality)+' · Tier '+x.tier+' · '+x.condition+'% condition · '+(x.condition?'Online':'Offline')+'</small></div></div>'+effectMarkup(mod[5])+'<button type="button" data-archive-module="'+E(x.module)+'">Inspect in archive</button>'+guideMarkup(componentGuide(mod),'Component operation')+'<p>'+fitBenefit(x.quality)+'</p>'+(editable?'<div>'+button('swap','Replace','data-i="'+i+'" title="Replace with selected module"')+button('upgrade','Upgrade','data-i="'+i+'" '+(['Military','Archeo-tech'].includes(x.quality)?'disabled':''))+button('damage','Damage','data-i="'+i+'" '+(!x.condition?'disabled':''))+button('repair','Repair','data-i="'+i+'" '+(x.condition===100?'disabled':''))+button('remove','Unfit','data-i="'+i+'"')+'</div>':'')+'</article>'};
  root.innerHTML='<div class="ship-design"><div class="sd-heading"><div><small>ASTARI GEMINI / SHIPYARD</small><h2>Ship Design</h2></div><div>'+button('export','Export Actor JSON')+button('downloadPdf','Download PDF')+button('pdf','Print')+(api.close?button('close','← Back'):'')+'</div></div>'+
  (api.register?'<div class="sd-register">'+api.register()+'</div>':'')+
  '<div aria-live="polite" class="sd-feedback">'+E(notice)+'</div>'+shipDashboard(ship,h,catalog,{hull:hullMax(h,d),powerUsed:used[1],power:h[4]+d.extra,blocksUsed:used[0],blocks:h[3]+d.extra})+'<div class="sd-body"><div class="sd-plate"><div class="sd-caption"><small>'+E(groups[h[1]])+'</small><h3>'+E(ship.name)+'</h3><p>'+E(h[0])+' · '+E(h[5])+'</p></div><div class="sd-figure"><img src="'+E(picture)+'" alt="'+E(h[0])+' top view">'+(showArt&&d.art?'':blockView(bays,h,d,activeBay))+'</div>'+(d.art?button('layer',showArt?'Show module blocks':'View ship artwork'):'')+'<div class="sd-stats">'+meter('Hull',d.integrity,hullMax(h,d))+meter('Blocks used',used[0],h[3]+d.extra)+meter('Power used',used[1],h[4]+d.extra)+'</div></div>'+
  '<div><fieldset '+(editable?'':'disabled')+'><legend>Ship record</legend><label>Registered name<input data-field="name" maxlength="90" value="'+E(ship.name)+'"></label><label>Hull class<select data-field="hull">'+groups.map((g,i)=>'<optgroup label="'+E(g)+'">'+hulls.filter(row=>row[1]===i).map(row=>opt(row[0],h[0])).join('')+'</optgroup>').join('')+'</select></label><div>'+button('priorHull','Previous hull',hulls.indexOf(h)===0?'disabled':'')+button('nextHull','Next hull',hulls.indexOf(h)===hulls.length-1?'disabled':'')+'</div><label>Current Hull<input type="number" min="0" max="'+hullMax(h,d)+'" data-field="integrity" value="'+d.integrity+'"></label><label>Ship artwork<input data-field="art" placeholder="Image URL or Foundry asset path" value="'+E(d.art.startsWith('data:')?'':d.art)+'"></label><div>'+button('artfile','Choose image')+(d.art?button('clearart','Use hull illustration'):'')+'</div></fieldset><div class="sd-bays"><h3>Section register</h3>'+bays.map((b,i)=>button('bay','<span class="sd-key-number">'+(i+1)+'</span>'+E(b)+' <small>('+d.fittings.filter(x=>x.section===b).length+')</small>','data-bay="'+E(b)+'" aria-pressed="'+(b===activeBay)+'"')).join('')+'</div></div></div>'+
  combatBoard(d,editable,button)+
- '<section class="sd-mods"><h3>'+E(activeBay)+' fittings</h3><p>'+E(bayPurpose[activeBay])+'</p>'+(editable?'<div class="fit-controls"><label>Component<select data-field="module">'+groupedModules(selectedModule,opt)+'</select></label><div class="sd-spec">'+moduleInfo(catalog[selectedModule],selectedGrade,[h[3]+d.extra-used[0],h[4]+d.extra-used[1]])+'</div>'+'<label>Fitting grade<select data-field="grade">'+permitted(catalog[selectedModule][0]).map(q=>opt(q,selectedGrade)).join('')+'</select></label>'+button('fit','Install in '+E(activeBay))+'</div>':'')+(fitted.length?fitted.map(entry).join(''):'<p>No modules fitted in this section.</p>')+'</section>'+marketView(catalogOpen,category,selectedGrade,button,opt)+reserveView(d,h,editable,button)+orderView(d,h,editable,button)+'<footer role="status">'+E(notice)+'</footer></div>';
+ '<section class="sd-mods"><h3>'+E(activeBay)+' fittings</h3><p>'+E(bayPurpose[activeBay])+'</p>'+(editable?'<div class="fit-controls"><label>Component<select data-field="module">'+groupedModules(selectedModule,opt)+'</select></label><div class="sd-spec">'+moduleInfo(catalog[selectedModule],selectedGrade,[h[3]+d.extra-used[0],h[4]+d.extra-used[1]])+'<button type="button" data-archive-module="'+E(catalog[selectedModule][0])+'">Inspect in archive</button></div>'+'<label>Fitting grade<select data-field="grade">'+permitted(catalog[selectedModule][0]).map(q=>opt(q,selectedGrade)).join('')+'</select></label>'+button('fit','Install in '+E(activeBay))+'</div>':'')+(fitted.length?fitted.map(entry).join(''):'<p>No modules fitted in this section.</p>')+'</section>'+marketView(catalogOpen,category,selectedGrade,button,opt)+reserveView(d,h,editable,button)+orderView(d,h,editable,button)+'<footer role="status">'+E(notice)+'</footer></div>';
  organizeShip(root,shipPanel);
  }
  function exportData(){const a=document.createElement('a');const url=URL.createObjectURL(new Blob([JSON.stringify(actorFile(ship),null,2)],{type:'application/json'}));a.href=url;a.download=(ship.name.replace(/[^a-z0-9_-]/gi,'-')||'ship')+'-SHIP-v0.36.0.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
@@ -3081,7 +3003,7 @@ function shipEditor(root,api){
  else return;
  ship=readShip(next);root.inert=true;await api.save(ship,prev);notice||='Ship record saved.';draw();
  }catch(e){ship=prev;notice=e.message||'The ship could not be saved.';draw()}finally{root.inert=false;busy=false;if(pending){const entry=pending;pending=null;void run(...entry)}}}
- root.onclick=e=>{const tab=e.target.closest('[data-ship-panel]');if(tab){shipPanel=tab.dataset.shipPanel;organizeShip(root,shipPanel);root.querySelectorAll('.cmd-ship-tabs').forEach((nav,i)=>{if(i)nav.remove()});return;}const el=e.target.closest('[data-ship]');if(el){if(el.dataset.ship==='bay')shipPanel='Components';e.preventDefault();run(el.dataset.ship,el)}};
+ root.onclick=e=>{const archive=e.target.closest('[data-archive-module]');if(archive){window.dispatchEvent(new CustomEvent('astari:archive-open',{detail:{name:archive.dataset.archiveModule,category:'ship-module',preview:Boolean(root.closest('dialog'))}}));return;}const tab=e.target.closest('[data-ship-panel]');if(tab){shipPanel=tab.dataset.shipPanel;organizeShip(root,shipPanel);root.querySelectorAll('.cmd-ship-tabs').forEach((nav,i)=>{if(i)nav.remove()});return;}const el=e.target.closest('[data-ship]');if(el){if(el.dataset.ship==='bay')shipPanel='Components';e.preventDefault();run(el.dataset.ship,el)}};
  root.onchange=e=>{const k=e.target.dataset.field;if(k==='grade'){selectedGrade=qualityOf(e.target.value);draw()}else if(k==='marketCategory'){category=e.target.value;draw()}else if(k==='module'){selectedModule=Number(e.target.value);selectedGrade=stockGrades[catalog[selectedModule][0]]||'Regular';draw();root.querySelector('[data-field="module"]')?.focus?.()}else if(k)run(k,e.target)};
  draw();
 }

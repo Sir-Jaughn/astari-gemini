@@ -282,6 +282,15 @@ export function createPortalController(config = window.ASTARI_CONFIG) {
       if (!this.canPublish) throw Error("Admin publishing is unavailable in this workspace.");
       if (board.revision !== expected) throw Error("Mission board changed. Refresh and try again.");
       const nextRevision = expected + 1, payload = { ...next, revision: nextRevision };
+      // The shared board is readable by active players. Private archive drafts never belong here.
+      const archive=next.archive??board.archive;
+      if(archive){
+        if(!Array.isArray(archive.entries)||archive.entries.length>500)throw Error('Invalid public archive.');
+        const entries=archive.entries.filter(e=>e&&['Public','Unlocked'].includes(e.visibility));
+        const used=new Set(entries.map(e=>e.groupId));const categories=Array.isArray(archive.categories)?archive.categories.slice(0,50):[];
+        for(let i=0;i<categories.length;i++)for(const category of categories)if(used.has(category.id))used.add(category.parent);
+        payload.archive={version:1,entries,categories:categories.filter(c=>used.has(c.id))};
+      }
       const data = result(await db.from("astari_contract_board").update({ revision: nextRevision, payload, updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", 1).eq("revision", expected).select("revision,payload"));
       if (data.length !== 1) throw Error("Mission board changed. Refresh before publishing.");
       board = { ...data[0].payload, revision: Number(data[0].revision) };
