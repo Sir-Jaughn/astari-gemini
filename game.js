@@ -8245,193 +8245,180 @@ function MissionView() {
 // source/game/components/CompendiumView.tsx
 var import_jsx_runtime11 = __toESM(require_jsx_runtime(), 1);
 function CompendiumView() {
-  return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
-    "section",
-    {
-      id: "compendium-view",
-      className: "tool-view",
-      "aria-labelledby": "compendium-title",
-      hidden: true,
-      children: [
-        "\n      ",
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "archive-hero", children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("section", { id: "compendium-view", className: "tool-view", "aria-labelledby": "compendium-title", hidden: true, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("header", { className: "archive-header", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { className: "eyebrow", children: "OSIRIS / GALACTIC INFORMATION ARCHIVE" }),
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("h1", { id: "compendium-title", children: "Compendium" }),
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { children: "Knowledge for your next move." })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "archive-header-actions", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { type: "button", "data-archive-action": "home", children: "Archive home" }),
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { type: "button", "data-archive-action": "browse", children: "Browse all" }),
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { type: "button", id: "archive-manage", hidden: true, children: "Manage archive" })
+      ] })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "archive-search-row", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("label", { children: [
+        "Search the archive",
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("input", { id: "compendium-search", type: "search", placeholder: "Names, effects, requirements, skills or tags", autoComplete: "off" })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { id: "archive-total" }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "archive-shortcuts", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { type: "button", "data-shortcut": "Medical", children: "Field medicine" }),
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { type: "button", "data-shortcut": "ability", children: "Operator abilities" }),
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { type: "button", "data-shortcut": "program", children: "AI programs" })
+      ] })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("nav", { className: "archive-mobile-tabs", "aria-label": "Archive panels", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { type: "button", "data-archive-panel": "navigation", children: "Collections" }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { type: "button", "data-archive-panel": "browser", "aria-pressed": "true", children: "Browse" }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { type: "button", "data-archive-panel": "preview", children: "Entry details" })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "archive-workbench", "data-panel": "browser", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("aside", { className: "archive-navigation", "aria-label": "Archive navigation", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "archive-panel-heading", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { children: "COLLECTIONS" }),
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { type: "button", "data-archive-action": "collapse-navigation", "aria-label": "Collapse navigation", children: "\u2039" })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("nav", { id: "collection-list", "aria-label": "Compendium shelves" }),
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { id: "archive-personal-nav" })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "archive-browser", "aria-label": "Collection browser", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "archive-browser-heading", children: [
           /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { className: "archive-kicker", children: "OSIRIS / REFERENCE CODEX" }),
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("h1", { id: "compendium-title", children: "Compendium" }),
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("h2", { className: "archive-subtitle", children: [
-              "Every tool. Every technique.",
-              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("br", {}),
-              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("em", { children: "One field advantage." })
-            ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { children: "Explore equipment, recovery technology, operator disciplines and AI systems. Open any record for its effect, requirements and steps." }),
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "archive-shortcuts", children: [["Medical", "Field medicine"], ["ability", "Operator abilities"], ["program", "AI programs"]].map(([key, label]) => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("button", { type: "button", onClick: () => document.querySelector('#collection-list [data-shelf="' + key + '"]')?.click(), children: [
-              label,
-              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { "aria-hidden": "true", children: "\u2197" })
-            ] }, key)) })
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("small", { children: "ARCHIVE INDEX" }),
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("h2", { id: "archive-active", children: "All entries" })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "archive-orbit", "aria-hidden": "true", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", {}),
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", {}),
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", {}),
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("b", { children: [
-              "AG",
-              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("br", {}),
-              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("small", { children: "FIELD CODEX" })
-            ] })
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "archive-index-status", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { id: "archive-active", children: "All entries" }),
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("strong", { id: "archive-total", children: "Connecting archive" }),
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("small", { children: "SEARCHABLE / FIELD READY" })
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "archive-view-buttons", "aria-label": "View mode", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { type: "button", "data-archive-view": "grid", children: "Grid" }),
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { type: "button", "data-archive-view": "list", children: "List" }),
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { type: "button", "data-archive-view": "compact", children: "Compact" })
           ] })
         ] }),
-        "\n      ",
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "ag-library", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("aside", { className: "ag-collections", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("h2", { children: "Collections" }),
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("nav", { id: "collection-list", "aria-label": "Compendium shelves" })
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("details", { className: "archive-filters", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("summary", { children: [
+            "Filters & sorting ",
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { id: "archive-filter-summary" })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "ag-results", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "input-grid compendium-tools", children: [
-              "\n        ",
-              /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("label", { children: [
-                "Search ",
-                /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
-                  "input",
-                  {
-                    type: "search",
-                    id: "compendium-search",
-                    placeholder: "Search names, damage types, skills or descriptions"
-                  }
-                )
-              ] }),
-              "\n        ",
-              /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("label", { hidden: true, children: [
-                "Category ",
-                /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("select", { id: "compendium-category", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "", children: "All categories" }),
-                  "\n          ",
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "operator-skills", children: "Operator Skills" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "ai-skills", children: "AI Skills" }),
-                  "\n          ",
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "ability", children: "Operator Abilities" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "program", children: "AI Programs" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "equipment", children: "Equipment" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "ship-module", children: "Ship Modules" }),
-                  "\n        ",
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "enemy", children: "Enemies" })
-                ] })
-              ] }),
-              "\n        ",
-              /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("label", { children: [
-                "Skill situation ",
-                /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("select", { id: "compendium-intent", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "", children: "Any situation" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { children: "Rescue" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { children: "Investigation" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { children: "Negotiation" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { children: "Maneuver" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { children: "Combat" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { children: "Systems" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { children: "Anomalies" })
-                ] })
-              ] }),
-              "\n        ",
-              /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("label", { children: [
-                "Grade ",
-                /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("select", { id: "compendium-grade", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "", children: "All grades" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { children: "Crude" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { children: "Regular" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { children: "Rare" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { children: "Industrial" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { children: "Military" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { children: "Archeo-tech" })
-                ] })
-              ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("label", { id: "compendium-native-label", hidden: true, children: [
-                /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("input", { type: "checkbox", id: "compendium-native" }),
-                "Stock grade only"
-              ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("label", { id: "enemy-faction-label", hidden: true, children: [
-                "Faction",
-                /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("select", { id: "enemy-faction", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "", children: "All factions" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { children: "Agiaphon" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { children: "Antari" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { children: "Kordovahns" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { children: "Solmar" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { children: "Tynareth Republic" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { children: "Vodyani" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { children: "Yivo-Thain" })
-                ] })
-              ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("label", { id: "enemy-kind-label", hidden: true, children: [
-                "Unit type",
-                /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("select", { id: "enemy-kind", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "", children: "All unit types" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { children: "Battleship" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { children: "Exosuit" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { children: "Hovercraft" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { children: "Mech" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { children: "Soldier" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { children: "Tank" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { children: "Transport ship" })
-                ] })
-              ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("label", { hidden: true, id: "facet-label", children: [
-                "Refine shelf",
-                /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("select", { id: "compendium-facet" })
-              ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("label", { children: [
-                "Department",
-                /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("select", { id: "compendium-department" })
-              ] }),
-              "\n      "
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "archive-filter-grid", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("label", { children: [
+              "Collection",
+              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("select", { id: "compendium-category", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "", children: "All entries" }) })
             ] }),
-            "\n      ",
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
-              "button",
-              {
-                className: "button small",
-                id: "enemy-book-pdf",
-                type: "button",
-                hidden: true,
-                children: "Download filtered enemies (PDF)"
-              }
-            ),
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { id: "enemy-export-status", role: "status" }),
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("details", { id: "enemy-rules", hidden: true, children: [
-              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("summary", { children: "Running an enemy" }),
-              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { children: "Roll d100 at or below the attack TN to hit. Roll the listed damage dice, add degrees beyond the first and apply protection. Attacks have Pierce 0 unless a rule grants more. Reduce Vitality for a soldier or exosuit pilot and Hull for a vehicle. Security is the difficulty tier for interacting with its systems. Use the threat points with the encounter budget in the rulebook." }),
-              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { children: "Battleships and transports use ship combat. One band of movement changes relative range by one step (Engaged, Near, Far, Distant). Their attack dice measure damage to ship Hull. For a boarding party, use personal-scale enemies aboard the vessel." })
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("label", { children: [
+              "Grade",
+              /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("select", { id: "compendium-grade", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "", children: "All grades" }),
+                ["Crude", "Regular", "Rare", "Industrial", "Military", "Archeo-tech"].map((v) => /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { children: v }, v))
+              ] })
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "catalog-count-row", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { id: "compendium-count", className: "hint", role: "status", "aria-live": "polite", "aria-atomic": "true" }),
-              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
-                "button",
-                {
-                  id: "catalog-reset",
-                  type: "button",
-                  className: "button small",
-                  hidden: true,
-                  children: "Clear filters"
-                }
-              )
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("label", { children: [
+              "Department",
+              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("select", { id: "compendium-department", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "", children: "All departments" }) })
             ] }),
-            "\n      ",
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "compendium-grid", id: "compendium-entries" }),
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "ag-pages", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { type: "button", id: "library-prev", children: "Previous" }),
-              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { id: "library-page" }),
-              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { id: "market-more", type: "button", children: "Next" })
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("label", { children: [
+              "Specification",
+              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("select", { id: "compendium-facet", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "", children: "All specifications" }) })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("label", { children: [
+              "Compatibility",
+              /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("select", { id: "archive-compatibility", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "", children: "All records" }),
+                /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "selected", children: "Selected character" }),
+                /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "crew", children: "Operators" }),
+                /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "ai", children: "AI" }),
+                /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "ship", children: "Ships" }),
+                /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "overseer", children: "Overseers" })
+              ] })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("label", { children: [
+              "Maximum level",
+              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("input", { id: "archive-level", type: "number", min: "1", max: "20", placeholder: "Any level" })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("label", { children: [
+              "Maximum price (Cr)",
+              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("input", { id: "archive-price", type: "number", min: "0", placeholder: "Any price" })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("label", { children: [
+              "Availability",
+              /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("select", { id: "archive-availability", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "", children: "All availability" }),
+                /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "stock", children: "Catalogue stock" }),
+                /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "recovered", children: "Recovered / awarded" }),
+                /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "owned", children: "Owned by selected character" })
+              ] })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("label", { children: [
+              "Skill situation",
+              /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("select", { id: "compendium-intent", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "", children: "Any situation" }),
+                ["Rescue", "Investigation", "Negotiation", "Maneuver", "Combat", "Systems", "Anomalies"].map((v) => /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { children: v }, v))
+              ] })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("label", { children: [
+              "Faction",
+              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("input", { id: "enemy-faction", placeholder: "Any faction" })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("label", { children: [
+              "Entity type",
+              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("input", { id: "enemy-kind", placeholder: "Any type" })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("label", { className: "archive-check", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("input", { type: "checkbox", id: "compendium-native" }),
+              "Stock grade only"
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("label", { children: [
+              "Sort by",
+              /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("select", { id: "archive-sort", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "name", children: "Alphabetical" }),
+                /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "added", children: "Recently added" }),
+                /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "updated", children: "Recently updated" }),
+                /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "rarity", children: "Rarity" }),
+                /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "damage", children: "Damage" }),
+                /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "defense", children: "Defense" }),
+                /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "level", children: "Required level" }),
+                /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "price", children: "Price" }),
+                /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "views", children: "Most viewed" })
+              ] })
             ] })
           ] })
         ] }),
-        "\n    "
-      ]
-    }
-  );
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { id: "archive-active-filters", "aria-label": "Active filters" }),
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("section", { id: "archive-dashboard", "aria-label": "Archive dashboard" }),
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "catalog-count-row", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { id: "compendium-count", role: "status", "aria-live": "polite" }),
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { id: "catalog-reset", type: "button", hidden: true, children: "Clear filters" })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { id: "compendium-entries", className: "compendium-grid" }),
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "ag-pages", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { type: "button", id: "library-prev", children: "Previous" }),
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { id: "library-page" }),
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { type: "button", id: "market-more", children: "Next" })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { id: "enemy-book-pdf", type: "button", hidden: true, children: "Download filtered enemies (PDF)" }),
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { id: "enemy-export-status", role: "status" }),
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("details", { id: "enemy-rules", hidden: true, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("summary", { children: "Running an enemy" }),
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { children: "Use the listed attack TN, damage, protection, scale and threat budget. Resolve vehicle and ship damage against Hull, and personal damage against Vitality. Follow the combat rulebook." }),
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("a", { href: "#combat", children: "Open combat rules" })
+        ] })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("aside", { className: "archive-preview", "aria-label": "Entry information", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "archive-panel-heading", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { children: "RECORD INSPECTOR" }),
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { type: "button", "data-archive-action": "collapse-preview", "aria-label": "Collapse preview", children: "\u203A" })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { id: "archive-preview-content", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "archive-preview-empty", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { children: "\u25C7" }),
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("h2", { children: "Select a record" }),
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { children: "Inspect its effect, requirements, compatibility and related references." })
+        ] }) })
+      ] })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "archive-compare-tray", id: "archive-compare-tray", hidden: true }),
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { id: "archive-status", role: "status" })
+  ] });
 }
 
 // source/game/components/ShopView.tsx
@@ -9653,12 +9640,6 @@ function sheetOverview(c, max, isOverseer) {
   const note = isOverseer ? "Coordinate feeds, stations and your team. Your underlying " + (ai ? "AI core" : "Operator body") + " still determines your resources." : ai ? "Monitor your core, maintain connections and prepare programs." : "Check your condition, ready your equipment and prepare your next action.";
   return '<section class="sheet-cockpit" aria-label="' + title + '"><div class="cockpit-heading"><div><small>LIVE DOSSIER</small><h3>' + title + "</h3><p>" + note + '</p></div><span class="readiness-badge">' + (health > 0 ? "READY" : "RECOVERY REQUIRED") + '</span></div><div class="cockpit-metrics"><div><span>' + (ai ? "Integrity" : "Vitality / HP") + "</span><strong>" + health + " <small>/ " + max[key] + '</small></strong><meter min="0" max="' + max[key] + '" value="' + health + '" aria-label="Current ' + key + '"></meter></div><div class="buffer-metric"><span>Temporary HP</span><strong>' + buffer.value + "</strong><small>" + (buffer.value ? "\u2212" + buffer.decay + " at the end of each own turn" : "Damage buffer \xB7 separate from healing") + "</small></div><div><span>" + (ai ? "Bandwidth" : "Focus") + "</span><strong>" + c.resources[ai ? "bandwidth" : "focus"] + " <small>/ " + max[ai ? "bandwidth" : "focus"] + "</small></strong><small>" + (ai ? "Program resource" : "Ability resource") + '</small></div></div><div class="cockpit-actions"><button type="button" data-sheet-jump="' + (isOverseer ? "Actions" : ai ? "Actions" : "Inventory") + '">' + (isOverseer ? "Station actions" : ai ? "Prepare programs" : "Use field supplies") + '</button><button type="button" data-sheet-jump="Skills">Choose a skill</button><button type="button" data-sheet-jump="Resources">Adjust resources</button></div><details class="damage-console"><summary>Damage & temporary protection</summary><p>Enter damage after Armor and reductions. Temporary HP absorbs it first; only the remainder reduces ' + (ai ? "Integrity" : "Vitality") + '. Direct edits to the resource tracks set the value instead.</p><div><label>Incoming damage<input data-incoming-damage type="number" min="1" max="9999" step="1" value="1"></label><button type="button" data-ag="apply-damage">Apply damage</button></div>' + (buffer.value ? "<p>" + esc(buffer.source) + " \xB7 " + buffer.value + " remaining \xB7 loses " + buffer.decay + ' each own turn. In combat use Next turn in the mission console. Outside combat use Advance own turn.</p><button type="button" data-ag="buffer-tick">Advance own turn</button><button type="button" data-ag="buffer-clear">Clear temporary HP</button>' : "<p>Portable Aegis-30 and Bastion-100 cells grant temporary protection. Buffers do not stack or heal; they expire when the encounter ends.</p>") + "</details></section>";
 }
-function cardRibbon(entry, index) {
-  const s = entry.source?.system;
-  const category = entry.category === "equipment" ? s?.department : entry.category === "ability" ? "Operator ability" : entry.category === "program" ? "AI program" : entry.category?.includes("skills") ? "Skill reference" : entry.category === "ship-module" ? "Ship component" : "Encounter file";
-  const facts = s?.temporaryAmount ? [["TEMP HP", "+" + s.temporaryAmount], ["DECAY", "\u2212" + s.decayPerTurn + "/turn"]] : s?.recoveryAmount ? [["RECOVERY", "+" + s.recoveryAmount + (s.recoveryTrack === "integrity" ? " Integrity" : " HP")], ["FORMAT", "Portable"]] : s && ["ability", "program"].includes(entry.category) ? [["LEVEL", s.level], ["COST", (s.cost || 0) + (entry.category === "program" ? " BW" : " Focus")]] : [];
-  return '<div class="codex-ribbon"><span>' + esc(category || "Reference") + "</span><small>FILE " + String(index + 1).padStart(3, "0") + "</small></div>" + (facts.length ? '<div class="codex-quickstats">' + facts.map(([k, v]) => "<div><small>" + esc(k) + "</small><strong>" + esc(v) + "</strong></div>").join("") + "</div>" : "");
-}
 function syncSheetOverview(root, c, max) {
   const metrics = root?.querySelector(".cockpit-metrics");
   if (!metrics) return;
@@ -9677,16 +9658,144 @@ function syncSheetOverview(root, c, max) {
   badge.dataset.ready = String(c.resources[key] > 0);
 }
 
+// source/game/body-diagnostics.js
+var E = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+function diagnosticSnapshot(c) {
+  return {
+    name: c.name || "Unregistered entity",
+    role: c.role || "crew",
+    resources: c.resources || {},
+    scores: c.diagnosticScores || c.scores || {},
+    effective: Boolean(c.diagnosticScores),
+    effectiveArmor: c.diagnosticArmor,
+    limits: c.diagnosticLimits || {},
+    armor: c.loadout?.armor || null,
+    wornRating: c.wornRating ?? 0,
+    supplies: (c.supplies || []).map((r) => ({ name: r.name, quality: r.quality, qty: r.qty ?? 1, department: r.department })),
+    weapons: (c.weapons || []).map((w) => ({ name: w.name, quality: w.quality, damageDice: w.damageDice, damageType: w.damageType, range: w.range })),
+    augmentationSites: c.augmentationSites || {},
+    powers: (c.powers || []).map((p) => ({ name: p.name, cost: p.system?.cost, timing: p.system?.timing })),
+    host: c.host || "",
+    mode: c.mode || "",
+    backup: c.backup || "",
+    notes: c.notes || "",
+    activeStim: c.activeStim || "",
+    activeStimRounds: c.activeStimRounds || 0,
+    temporaryHP: c.temporaryHP || null
+  };
+}
+function regionReport(c, region) {
+  const ai = c.role === "ai", pool = ai ? "integrity" : "vitality";
+  const mapped = Object.entries(c.augmentationSites || {}).filter(([name, site]) => (c.supplies || []).some((r) => r.name === name && r.qty > 0) && (region === "Augmentation slots" || site === region || site === "Arms" && region.endsWith("arm") || site === "Legs" && region.endsWith("leg")));
+  const owned = mapped.map(([name, site]) => {
+    const r = c.supplies.find((r2) => r2.name === name);
+    return name + " / " + site + " / " + r.quality;
+  });
+  if (region === "Augmentation slots") {
+    for (const r of c.supplies || []) if (/Cybernetics|Implants/.test(r.department || "") && !mapped.some(([name]) => name === r.name)) owned.push(r.name + " / Unassigned / " + r.quality);
+  }
+  const equipment = [];
+  if (c.armor) equipment.push(c.armor.name + " / " + c.armor.quality + " / worn Armor " + c.wornRating + " (sheet-wide; regional coverage is not recorded)");
+  if (region.endsWith("arm") || region === "Torso") for (const w of c.weapons || []) equipment.push(w.name + " / " + [w.quality, w.damageDice, w.damageType, w.range].filter(Boolean).join(" / ") + " (readied; handedness is not recorded)");
+  const stats = Object.entries(c.scores || {}).filter(([k]) => region === "Head" ? /Mind|Presence|Compute|Interface/.test(k) : region.endsWith("arm") || region.endsWith("leg") ? /Body|Reflex|Control/.test(k) : true);
+  const resources = Object.entries(c.resources || {}).filter(([k]) => [pool, ai ? "bandwidth" : "focus", "armor", "wounds", "trace"].includes(k)).map(([k, v]) => [{ vitality: "Vitality", integrity: "Integrity", focus: "Focus", bandwidth: "Bandwidth", armor: "Base Armor", wounds: "Wounds", trace: "Trace" }[k], v + (k !== "armor" && c.limits?.[k] != null ? " / " + c.limits[k] : "")]);
+  if (Number.isFinite(c.effectiveArmor)) resources.push(["Effective Armor", String(c.effectiveArmor)]);
+  const effects = [c.resources?.wounds > 0 ? c.resources.wounds + " Wounds (global; no injury location recorded)" : null, c.resources?.trace > 0 ? c.resources.trace + " Trace" : null, c.activeStim ? c.activeStim + " / " + c.activeStimRounds + " turns" : null, c.temporaryHP?.value > 0 ? c.temporaryHP.value + " temporary HP / decay " + c.temporaryHP.decay + " per own turn" : null].filter(Boolean);
+  const state = c.resources?.[pool] === 0 ? "offline" : owned.length ? "augmented" : c.resources?.wounds > 0 || c.resources?.trace > 0 ? "alert" : c.armor ? "protected" : "nominal";
+  const programs = ["Program slots", "Cognitive core", "Augmentation slots"].includes(region) ? (c.powers || []).map((p) => p.name + (p.cost != null ? " / " + p.cost + " " + (ai ? "Bandwidth" : "Focus") : "") + (p.timing ? " / " + p.timing : "")) : [];
+  return { region, state, equipment, augmentations: owned, stats, resources, effects, programs, notes: c.notes || "", connection: region === "Operator link" ? [c.mode, c.host ? "Assigned host: " + c.host : "No assigned host recorded", c.backup ? "Backup: " + c.backup : ""].filter(Boolean) : [], effective: c.effective };
+}
+function installDiagnosticInteractions(root = document) {
+  if (root._astariDiagnostics) return;
+  root._astariDiagnostics = true;
+  function inspect(target) {
+    const svg = target.closest("svg[data-diagnostic]");
+    if (!svg) return;
+    let c;
+    try {
+      c = JSON.parse(svg.dataset.diagnostic);
+    } catch {
+      return;
+    }
+    const report = regionReport(c, target.dataset.bodyRegion), d = document.createElement("dialog");
+    d.className = "body-diagnostic-dialog";
+    d.setAttribute("aria-label", report.region + " diagnostics");
+    const list = (title, rows, empty) => "<section><h3>" + E(title) + "</h3>" + (rows.length ? "<ul>" + rows.map((v) => "<li>" + E(v) + "</li>").join("") + "</ul>" : "<p>" + E(empty) + "</p>") + "</section>";
+    d.innerHTML = "<header><div><small>ASTARI / REGIONAL DIAGNOSTICS</small><h2>" + E(report.region) + "</h2><p>" + E(c.name) + " / " + E(report.state) + '</p></div><button type="button" data-diagnostic-close>Close</button></header><div class="diagnostic-report">' + list("Equipment & protection", report.equipment, "No equipped regional items are recorded. Armor and readied weapons use their existing sheet rules.") + list("Mapped augmentations", report.augmentations, "No owned augmentation is mapped to this region.") + list("Injuries & active conditions", report.effects, "No tracked Wounds, Trace or temporary effects. The sheet does not record localized injury conditions.") + list(report.effective ? "Effective attributes" : "Base attributes", report.stats.map(([k, v]) => k + ": " + v), "No attributes recorded.") + list("Sheet resources", report.resources.map(([k, v]) => k + ": " + v), "No resources recorded.") + (report.programs.length ? list("Installed programs & abilities", report.programs, "") : report.connection.length ? list("Connection record", report.connection, "") : "") + "</div>" + (report.notes ? '<details><summary>Recorded notes (location not structured)</summary><p class="diagnostic-notes">' + E(report.notes) + "</p></details>" : "") + '<p class="diagnostic-note">Read-only diagnostic view. A cosmetic form, marker or mapping does not install equipment or alter its mechanical effects.</p>';
+    d.querySelector("[data-diagnostic-close]").onclick = () => d.close();
+    d.onclose = () => {
+      d.remove();
+      if (target.isConnected) target.focus({ preventScroll: true });
+    };
+    document.body.append(d);
+    d.showModal();
+  }
+  root.addEventListener("click", (e) => {
+    const target = e.target.closest?.("[data-body-region]");
+    if (target) inspect(target);
+  });
+  root.addEventListener("keydown", (e) => {
+    if (!["Enter", " "].includes(e.key)) return;
+    const target = e.target.closest?.("[data-body-region]");
+    if (target) {
+      e.preventDefault();
+      inspect(target);
+    }
+  });
+}
+
+// source/game/anatomical-template.js
+var E2 = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+function renderAnatomy(a, form, c, view, id, interactive = true) {
+  const side = view === "profile", back = view === "back", width = (form.width || 1) * a.physique, shoulder = a.shoulders, leg = form.legs || 1, snapshot = diagnosticSnapshot(c);
+  const wire = 'fill="none" stroke="#77d5df" stroke-width=".65" opacity=".55"';
+  const part = (name, shape, contours = "", extra = "") => {
+    const r = regionReport(snapshot, name);
+    return `<g class="anatomy-region" data-region-state="${r.state}" ${interactive ? `data-body-region="${E2(name)}" role="button" tabindex="0" aria-label="Inspect ${E2(name)}: ${r.state}"` : ""}><title>${E2(name)} / ${r.state}</title><path class="anatomy-shell" d="${shape}" fill="url(#${id}-diagnostic-metal)" stroke="#77d5df" stroke-width=".9"/><path d="${shape}" fill="url(#${id}-anatomic-mesh)" opacity=".32"/>${contours ? `<path d="${contours}" ${wire}/>` : ""}${extra}${interactive ? `<path class="anatomy-hit" d="${shape}" fill="transparent" stroke="transparent" stroke-width="7"/>` : ""}</g>`;
+  };
+  const arms = [-1, 1].map((dir) => {
+    const name = (back ? dir < 0 : dir > 0) ? "Left arm" : "Right arm";
+    const shape = "M-12 2C-23 5-22 26-19 44L-12 75Q-8 84-11 95C-18 114-15 133-10 151L-8 162Q-13 173-10 184L-6 192-4 179-1 196 2 179 5 193 7 176 9 188 12 177 10 165 8 155C17 123 20 109 12 94Q8 86 13 75L21 36C25 16 18 2 5 0Z";
+    const contours = "M-14 12Q1 1 16 13M-17 23Q1 13 18 24M-16 38Q1 30 17 40M-12 55Q2 48 15 57M-10 72Q0 66 12 73M-11 93Q0 101 12 94M-13 109Q0 118 15 109M-12 124Q0 133 12 124M-9 143Q0 150 10 143M-9 158Q0 163 9 158M-12 19Q-5 40-5 66M12 21Q5 41 5 69M-7 103Q-4 130-3 151M7 104Q4 130 3 151M-8 170l4 6m11-6-5 6";
+    return `<g transform="translate(${180 + dir * 53 * width * shoulder} 142) rotate(${-dir * 8}) scale(${form.id === "heavy" ? 1.2 : form.id === "light" ? 0.82 : 1} 1)">${part(name, shape, contours)}<ellipse cy="85" rx="10" ry="5" ${wire}/></g>`;
+  }).join("");
+  const legs = [-1, 1].map((dir) => {
+    const name = (back ? dir < 0 : dir > 0) ? "Left leg" : "Right leg";
+    return `<g transform="translate(${180 + dir * 23 * width} 280) rotate(${-dir * 2.2}) scale(${form.id === "heavy" ? 1.18 : form.id === "light" ? 0.86 : 1} ${leg})">${part(name, "M-20 0C-23 17-21 46-15 70L-11 85Q-10 90-13 101C-19 121-14 144-8 170L-8 184Q-16 191-17 202L-10 207H12Q20 204 18 195L9 182 10 169C18 136 20 119 13 101Q9 89 12 81C23 46 26 17 20 0Z", "M-18 14Q0 22 20 14M-19 31Q0 40 20 31M-17 49Q1 57 18 49M-12 70Q1 77 14 70M-10 83Q0 89 12 83M-12 101Q0 110 13 101M-14 118Q1 128 16 118M-11 138Q1 148 13 138M-8 160Q1 166 10 160M-8 181Q1 186 9 181M-13 195Q0 190 14 196M-12 14Q-5 34-5 63L-3 76M13 14Q5 38 5 74M-7 114Q-1 134-2 166M9 114Q3 135 3 166M-7 201H11")}<ellipse cy="92" rx="10" ry="6" ${wire}/></g>`;
+  }).join("");
+  const torso = "M161 122Q180 131 199 122L218 132Q229 142 222 162L211 190Q204 211 212 234L216 253Q213 274 199 282L180 275 161 282Q147 273 144 253L149 231Q156 210 149 190L138 162Q131 142 142 133Z";
+  const chest = back ? "M148 146Q163 138 176 149M212 146Q197 138 184 149M145 154Q157 185 174 192M215 154Q203 185 186 192M154 204Q167 224 174 245M206 204Q193 224 186 245" : "M147 147Q162 140 177 150M213 147Q198 140 183 150M145 156Q158 174 176 168M215 156Q202 174 184 168M149 179Q162 190 176 181M211 179Q198 190 184 181M155 199Q165 207 175 200M205 199Q195 207 185 200M155 217Q165 224 176 218M205 217Q195 224 184 218M153 236Q167 247 177 239M207 236Q193 247 183 239";
+  const contour = "M142 138Q180 153 218 138M140 149Q180 166 220 149M143 164Q180 180 217 164M148 182Q180 197 212 182M153 202Q180 213 207 202M152 221Q180 231 208 221M148 243Q180 258 212 243M151 260Q180 275 209 260M165 130Q157 161 165 189L169 231 160 266M195 130Q203 161 195 189L191 231 200 266";
+  const head = a.face === "Visor" ? "M157 73Q158 48 180 47Q203 49 203 73L201 100 188 118H172L159 100Z" : a.face === "Round" ? "M158 75C158 40 202 40 202 75L199 98Q193 116 180 117Q167 116 161 98Z" : a.face === "Soft" ? "M160 73C160 42 200 42 200 73L199 96Q194 115 180 117Q166 115 161 96Z" : "M159 73C158 43 200 40 202 72L200 94 194 108 180 117 166 108 160 94Z";
+  const headLines = "M162 64Q180 52 198 64M160 73Q180 60 201 73M160 82Q180 68 201 82M161 93Q180 79 199 93M166 105Q180 94 194 105M174 53Q163 78 176 113M186 53Q198 78 184 113";
+  const armor = a.showEquipment && (c.loadout?.armor || (c.wornRating || 0) > 0) ? `<g data-overlay="armor" class="anatomy-armor" transform="translate(180 200) scale(${width} 1) translate(-180 -200)"><title>${E2(c.loadout?.armor?.name || "Worn protection")} / Armor ${c.wornRating || 0}</title><path d="M142 139Q160 128 180 139Q200 128 218 139L211 171Q196 184 180 177Q164 184 149 171ZM155 205Q180 218 205 205L211 252 180 268 149 252Z" fill="${a.primary}" fill-opacity=".18" stroke="#81e6d3" stroke-width="1.5" stroke-dasharray="3 2"/></g>` : "";
+  const installed = Object.entries(c.augmentationSites || {}).filter(([name, site]) => site !== "Unassigned" && (c.supplies || []).some((r) => r.name === name && (r.qty ?? 1) > 0));
+  const left = back ? -1 : 1, armX = (direction) => 180 + direction * (53 * width * shoulder + Math.sin(8 * Math.PI / 180) * 90), armY = 142 + Math.cos(8 * Math.PI / 180) * 90, legX = (direction) => 180 + direction * (23 * width + Math.sin(2.2 * Math.PI / 180) * 100 * leg), legY = 280 + Math.cos(2.2 * Math.PI / 180) * 100 * leg;
+  const locations = { Head: [180 + 15 * a.headSize, 83 - 4 * a.headSize], Torso: [180, 178], Spine: [180, 209], Arms: [armX(left), armY], Legs: [legX(left), legY], "Left arm": [armX(left), armY], "Right arm": [armX(-left), armY], "Left leg": [legX(left), legY], "Right leg": [legX(-left), legY] };
+  const augments = a.showAugmentations ? installed.map(([name, site]) => {
+    const [x, y] = locations[site] || locations.Torso;
+    return `<g data-overlay="augmentation" class="anatomy-region" ${interactive ? `data-body-region="${E2(site === "Arms" ? "Left arm" : site === "Legs" ? "Left leg" : site)}" role="button" tabindex="0" aria-label="Inspect ${E2(name)}"` : ""}><title>${E2(name)} / ${E2(site)}</title><path class="augment-node" d="M${x - 7} ${y - 7}h14v14h-14Z" fill="#102b3c" stroke="#bbaaff" stroke-width="1.2"/><path d="M${x - 3} ${y}h6m-3-3v6" stroke="#bbaaff" stroke-width="1"/></g>`;
+  }).join("") : "";
+  const formDetail = { human: "M157 135Q180 145 203 135", athletic: "M147 154Q180 172 213 154M160 187l20 9 20-9", heavy: "M135 143Q130 180 147 201M225 143Q230 180 213 201M149 256h62", light: "M163 139Q171 184 163 225M197 139Q189 184 197 225", cybernetic: "M143 152h11v34m-12 42h12v24", synthetic: "M166 148h28v42h-28Zm7 6v30m14-30v30", soldier: "M133 135l-17-4-13 13 1 22 28 9m95-40 17-4 13 13-1 22-28 9", biomechanical: "M151 138Q174 159 154 184T160 233M209 138Q186 159 206 184T200 233", exoskeletal: "M125 133Q108 170 124 232L142 303M235 133Q252 170 236 232L218 303M124 133h112", android: "M168 60l12 7 12-7M164 143l16 14 16-14M172 230h16", hologram: "M141 159h78M146 186h68M151 213h58M150 240h60", humanoid: "M159 143h42v51h-42ZM168 151h24v34h-24ZM168 226h24v25h-24Z" }[form.id] || "M162 150l18 12 18-12";
+  const cosmeticParts = a.limbs === "Full mechanical" ? ["Left arm", "Right arm", "Left leg", "Right leg"] : a.limbs === "Both arms" ? ["Left arm", "Right arm"] : a.limbs === "Both legs" ? ["Left leg", "Right leg"] : a.limbs === "Organic" ? [] : [a.limbs];
+  const cosmeticLimbs = cosmeticParts.map((name) => {
+    const [x, y] = locations[name] || locations.Torso;
+    return '<path d="M' + (x - 4) + " " + (y - 35) + 'h8v56h-8Z" fill="none" stroke="' + a.emissive + '" stroke-width="1.2" opacity=".7"><title>Cosmetic mechanical shell / ' + E2(name) + "</title></path>";
+  }).join("");
+  const markers = a.facialAugment === "None" ? "" : `<path d="${a.facialAugment === "Optic" ? "M198 73h7v14h-7" : a.facialAugment === "Temple" ? "M158 67h8v15h-8" : "M166 102l14 10 14-10"}" fill="none" stroke="${a.emissive}" stroke-width="1.5"/>`;
+  return `<g class="av-human anatomy-template" transform="translate(180 250) scale(${side ? 0.56 : 1} ${a.height}) translate(-180 -250)"><g transform="translate(180 200) scale(${width} 1) translate(-180 -200)">${part("Torso", torso, chest + " " + contour)}${part("Spine", "M177 131Q180 127 183 131L184 264H176Z", Array.from({ length: 13 }, (_, i) => "M177 " + (141 + i * 9) + "h6").join(" "))}</g>${arms}${legs}<path d="M169 115v10q11 10 22 0v-10" ${wire}/><g transform="translate(180 83) scale(${a.headSize}) translate(-180 -83)">${part("Head", head, headLines)}${markers}</g><path d="${formDetail}" ${wire} stroke-width="1.6"/>${cosmeticLimbs}${a.armorStyle === "Plated" ? '<path d="M131 142q-13-12-23 4l-1 22 25 8M229 142q13-12 23 4l1 22-25 8" ' + wire + "/>" : a.armorStyle === "Utility" ? '<path d="M150 199h12v24h-12zm48 0h12v24h-12z" ' + wire + "/>" : a.armorStyle === "Ceremonial" ? '<path d="M153 138Q132 211 147 274M207 138Q228 211 213 274" ' + wire + "/>" : ""}${a.markings === "Scar" ? '<path d="M157 155l13 26m-10-25 13 26" ' + wire + "/>" : a.markings === "Circuit tattoo" ? '<path d="M159 168v28l10 9v18m32-55v28l-10 9v18" ' + wire + "/>" : a.markings === "Stripes" ? '<path d="M147 146l16 5m-18 1 16 5m-18 1 16 5" ' + wire + "/>" : a.markings === "Constellation" ? '<path d="M156 172l10 13-4 22 18 10 19-12" ' + wire + "/>" : ""}${armor}${augments}${a.showEquipment && (c.weapons || []).length ? `<g data-overlay="weapon"><title>${E2(c.weapons.map((w) => w.name).join(", "))} / Readied equipment</title><path d="M272 177v70m-5-70h10m-10 70h10" fill="none" stroke="#81e6d3" stroke-width="1"/><text x="283" y="214" fill="#81e6d3" font-size="8">${c.weapons.length}</text></g>` : ""}${interactive ? `<g data-body-region="Augmentation slots" class="anatomy-region anatomy-registry" role="button" tabindex="0" aria-label="Inspect augmentation slots"><title>Owned augmentation mapping register</title><path d="M71 221h23v23H71Z" fill="#0e2636" stroke="#a6a5d4"/><path d="M77 232h11m-5-5v10" fill="none" stroke="#bbaaff"/></g>` : ""}</g>`;
+}
+
 // source/game/appearance-data.js
 var bodyForms = [
-  { id: "human", name: "Standard Human", description: "Balanced organic proportions with personal facial details.", width: 1, legs: 1, mechanical: 0 },
+  { id: "human", name: "Standard Human", description: "Balanced anatomical blueprint with a smooth, featureless cranial shell.", width: 1, legs: 1, mechanical: 0 },
   { id: "athletic", name: "Athletic", description: "Defined shoulders, tapered torso and long, agile limbs.", width: 1.08, legs: 1.08, mechanical: 0 },
   { id: "heavy", name: "Heavy Build", description: "Broad shoulders, powerful arms and a substantial frame.", width: 1.35, legs: 0.92, mechanical: 0 },
   { id: "light", name: "Lightweight", description: "Narrow silhouette and elongated, delicate proportions.", width: 0.8, legs: 1.12, mechanical: 0 },
-  { id: "cybernetic", name: "Cybernetic", description: "Organic anatomy with exposed limb interfaces and cranial circuitry.", width: 1.02, legs: 1, mechanical: 1 },
+  { id: "cybernetic", name: "Cybernetic", description: "Anatomical blueprint with exposed limb interfaces and cranial circuitry.", width: 1.02, legs: 1, mechanical: 1 },
   { id: "synthetic", name: "Synthetic", description: "Segmented artificial anatomy and an illuminated chest lattice.", width: 0.94, legs: 1.04, mechanical: 2 },
   { id: "soldier", name: "Augmented Soldier", description: "Reinforced shoulders, armored joints and a military chassis.", width: 1.25, legs: 0.98, mechanical: 2 },
-  { id: "biomechanical", name: "Biomechanical", description: "Organic curves interlaced with mechanical tendons.", width: 1.08, legs: 1.05, mechanical: 1 },
+  { id: "biomechanical", name: "Biomechanical", description: "Curved structural plates interlaced with mechanical tendon lattices.", width: 1.08, legs: 1.05, mechanical: 1 },
   { id: "exoskeletal", name: "Exoskeletal", description: "An external load frame with visible struts and actuator rings.", width: 1.32, legs: 1.02, mechanical: 2 },
   { id: "android", name: "Advanced Android", description: "A precise humanoid shell with a seamless face and luminous seams.", width: 0.96, legs: 1.1, mechanical: 2 }
 ];
@@ -9807,29 +9916,8 @@ var poly = (cx, cy, r, n, rotation = -90) => Array.from({ length: n }, (_, i) =>
   const a = (rotation + i * 360 / n) * Math.PI / 180;
   return (cx + Math.cos(a) * r).toFixed(2) + "," + (cy + Math.sin(a) * r).toFixed(2);
 }).join(" ");
-function human(a, form, c, view, id) {
-  const mechanical = form.mechanical || 0, side = view === "profile", back = view === "back";
-  const width = (form.width || 1) * a.physique, shoulder = a.shoulders, leg = form.legs || 1;
-  const scaleX = side ? 0.57 : 1, neck = side ? 8 : 0;
-  const actual = Object.entries(c.augmentationSites || {}).filter(([name]) => (c.supplies || []).some((r) => r.name === name));
-  const mapped = (site) => a.showAugmentations && actual.some(([, s]) => s === site);
-  const cyber = (part) => a.limbs === "Full mechanical" || a.limbs === part || a.limbs === (part.includes("arm") ? "Both arms" : "Both legs") || mechanical === 2 || form.id === "cybernetic" && part === "Left arm" || mapped(part) || mapped(part.includes("arm") ? "Arms" : "Legs");
-  const metalPart = (part, organic) => cyber(part) ? `url(#${id}-metal)` : organic;
-  const stroke = `stroke="${a.secondary}" stroke-width="1.1"`, glow = `stroke="${a.emissive}" fill="none"`;
-  const segments = [[-1, "Left arm"], [1, "Right arm"]].map(([direction, part]) => `<g transform="translate(${180 + direction * 49 * width * shoulder} 140) rotate(${-direction * 7})"><path d="M-13 0Q0-8 13 0L15 64 10 78H-10L-16 64Z" fill="${metalPart(part, `url(#${id}-suit)`)}" ${stroke}/><ellipse cy="79" rx="10" ry="8" fill="${a.primary}" ${stroke}/><path d="M-10 87 10 87 8 137 4 150H-7L-13 137Z" fill="${metalPart(part, a.skin)}" ${stroke}/><path d="m-7 150 12 0 5 16-7 10-10-4-3-10z" fill="${metalPart(part, a.skin)}" ${stroke}/>${cyber(part) ? `<path d="M-7 14 6 14 8 52-7 58ZM-6 99 5 99 3 135H-5" fill="${a.primary}" ${stroke}/><path d="M0 20V48M0 105v25" ${glow} stroke-width="2"/><circle cy="79" r="4" fill="${a.emissive}"/>` : ""}</g>`).join("");
-  const legs = [[-1, "Left leg"], [1, "Right leg"]].map(([direction, part]) => `<g transform="translate(${180 + direction * 22 * width} 278) rotate(${-direction * 3}) scale(1 ${leg})"><path d="M-19 0H19L15 78 9 90H-11L-17 78Z" fill="${metalPart(part, `url(#${id}-suit)`)}" ${stroke}/><ellipse cy="91" rx="12" ry="9" fill="${a.primary}" ${stroke}/><path d="m-11 101 23 0 1 64-26 0z" fill="${metalPart(part, `url(#${id}-suit)`)}" ${stroke}/><path d="m-14 165 27 0 8 14-1 8h-41v-12z" fill="${a.primary}" ${stroke}/>${cyber(part) ? `<path d="M-10 15H10L7 65H-7ZM-5 115H7v37H-5Z" fill="${a.secondary}" opacity=".6"/><path d="M0 25v30M0 121v24" ${glow} stroke-width="2"/><circle cy="91" r="4" fill="${a.emissive}"/>` : ""}</g>`).join("");
-  let face = a.face === "Round" ? "M158 64Q180 40 202 64L204 90Q200 116 180 119Q160 116 156 90Z" : a.face === "Soft" ? "M161 62Q180 47 199 62L201 92Q197 114 180 119Q163 114 159 92Z" : "M161 59 197 59 205 81 199 103 186 119 173 119 158 104 154 81Z";
-  if (side) face = "M166 60Q188 45 198 65L199 80 211 89 199 93 197 108 183 119 165 110 157 88Z";
-  const hair = { None: "", Cropped: "M156 76 158 59 171 48 194 52 202 64 201 78 192 64 166 68Z", Swept: "M152 85Q149 52 178 46Q202 41 209 67L193 61 159 83Z", Long: "M151 76Q149 46 180 47Q213 46 210 82L215 145 201 136 197 69 162 69 158 137 145 145Z", Crest: "M173 57 174 33 180 24 188 37 188 59Z" }[a.hair];
-  const facial = back ? "" : `<path d="M167 83h10m8 0h10" stroke="${a.eyeColor}" stroke-width="${a.eyeGlow ? 3 : 1.5}" ${a.eyeGlow ? `filter="url(#${id}-glow)"` : ""}/><path d="m181 87-3 10 6 1m-10 8h13" stroke="${mechanical ? a.emissive : "#593e3b"}" stroke-width="1" fill="none"/>${a.face === "Visor" ? `<path d="M157 78Q180 69 203 78L200 94H160Z" fill="${a.primary}" stroke="${a.emissive}"/><path d="M164 86h32" stroke="${a.eyeColor}" stroke-width="2"/>` : ""}${a.facialAugment === "Optic" ? `<circle cx="193" cy="83" r="8" ${glow}/><path d="m201 83 8-7v-10" ${glow}/>` : a.facialAugment === "Temple" ? `<path d="m159 76 9-5v-8m-11 19 10-3" ${glow} stroke-width="2"/>` : a.facialAugment === "Jaw" ? `<path d="m160 98 7 15h25l8-15" ${glow} stroke-width="3"/>` : ""}${a.markings === "Scar" ? '<path d="m169 73 5 22" stroke="#6f3737" stroke-width="2"/>' : ""}`;
-  const armor = a.showEquipment && (c.loadout?.armor || (c.wornRating || 0) > 0 || a.armorStyle !== "Fitted") ? `<g class="av-equipment" data-overlay="armor"><path d="m${180 - 43 * width} 147 43-13 43 13-8 54-35 20-35-20Z" fill="url(#${id}-metal)" stroke="${a.secondary}" stroke-width="2"/><path d="m150 154 30 13 30-13-7 37-23 14-23-14Z" fill="${a.primary}" ${glow}/>${a.armorStyle === "Plated" ? `<path d="m122 142-12-12-13 16 4 27 25 1m108-32 12-12 13 16-4 27-25 1" fill="${a.secondary}" ${stroke}/>` : a.armorStyle === "Ceremonial" ? `<path d="m142 140-23 126 27 81 12-137m60-70 23 126-27 81-12-137" fill="${a.primary}" ${stroke}/>` : a.armorStyle === "Utility" ? `<g fill="${a.secondary}"><rect x="138" y="190" width="19" height="23" rx="3"/><rect x="203" y="190" width="19" height="23" rx="3"/></g>` : ""}</g>` : "";
-  const tailoring = { human: "M154 145v42l10 20m42-62v42l-10 20", athletic: "M150 146l30 13 30-13m-51 36 21 10 21-10m-39 20 18 8 18-8", heavy: "M136 221h88v16h-88m-11-89h20m70 0h20", light: "M158 139l11 69-15 29m48-98-11 69 15 29", cybernetic: "M157 77l9-7v-9m-9 36 9 10", synthetic: "M160 156h40v41h-40zm10 0v41m10-41v41m10-41v41", android: "M164 65l16 7 16-7m-32 38 16 7 16-7M164 146l16 14 16-14" }[form.id] || "";
-  return `<g class="av-human" transform="translate(180 250) scale(${scaleX} ${a.height}) translate(-180 -250)">${segments}${legs}<path d="M${180 - 44 * width * shoulder} 133 163 121H197L${180 + 44 * width * shoulder} 133 ${180 + 32 * width} 210 209 260 198 280H162L151 260 ${180 - 32 * width} 210Z" fill="url(#${id}-suit)" ${stroke}/><path d="m162 219 18 10 18-10 6 40-24 13-24-13Z" fill="${a.primary}" ${stroke}/><path d="M167 116h26v14l-13 8-13-8Z" fill="${mechanical === 2 ? a.secondary : a.skin}" ${stroke}/>${mechanical ? `<path d="M152 144 180 158 208 144M158 185 180 199 202 185M180 159v62" ${glow}/><circle cx="180" cy="178" r="9" fill="${a.primary}" stroke="${a.emissive}"/><circle cx="180" cy="178" r="3" fill="${a.emissive}"/>` : ""}${form.id === "exoskeletal" ? `<g ${glow} stroke-width="4"><path d="M113 127 101 204 119 278 136 406M247 127 259 204 241 278 224 406M114 125h132"/></g>` : form.id === "biomechanical" ? `<path d="M147 140q45 30 7 68m59-68q-45 30-7 68" stroke="${a.secondary}" stroke-width="5" fill="none"/>` : form.id === "soldier" ? `<path d="m124 132-16-7-11 16 3 30 32-2m104-37 16-7 11 16-3 30-32-2" fill="${a.primary}" ${stroke}/>` : ""}${tailoring ? `<path d="${tailoring}" fill="none" ${glow} stroke-width="1.4"/>` : ""}${armor}<g transform="translate(180 84) scale(${a.headSize}) translate(-180 -84)"><path d="${face}" fill="${mechanical === 2 ? `url(#${id}-metal)` : a.skin}" ${stroke}/>${facial}${hair && (mechanical < 2 || a.family === "body") ? `<path d="${hair}" fill="${a.hairColor}" stroke="${a.secondary}" stroke-width=".7"/>` : ""}${back ? `<path d="M180 63v39m-9-23h18" ${glow}/>` : ""}</g>${a.markings === "Circuit tattoo" ? `<path d="M164 156v29l-13 10v20m44-55v32l13 10v18" ${glow} stroke-width="2"/>` : a.markings === "Stripes" ? `<path d="m146 151 15 5m-17 2 15 5m-17 2 15 5" stroke="${a.secondary}" stroke-width="4"/>` : a.markings === "Constellation" ? `<path d="m153 158 15 22-6 23 20 12" ${glow}/><g fill="${a.emissive}"><circle cx="153" cy="158" r="3"/><circle cx="168" cy="180" r="3"/><circle cx="162" cy="203" r="3"/></g>` : ""}${a.showAugmentations ? actual.map(([name, site]) => {
-    const [x, y] = { Head: [194, 82], Torso: [180, 177], Arms: [121, 210], Legs: [157, 359], "Left arm": [116, 208], "Right arm": [244, 208], "Left leg": [157, 359], "Right leg": [203, 359] }[site] || [180, 177];
-    return `<g data-overlay="augmentation"><title>${esc2(name)} \xB7 ${esc2(site)}</title><circle class="augment-node" cx="${x}" cy="${y}" r="8" fill="${a.primary}" stroke="${a.emissive}" stroke-width="2"/><path d="M${x - 4} ${y}h8m-4-4v8" ${glow}/></g>`;
-  }).join("") : ""}${a.showEquipment && (c.weapons || []).length ? `<g data-overlay="weapon" transform="translate(244 224) rotate(12)"><title>${esc2(c.weapons[0].name)}</title><path d="m0 0h17v18h8v38h-9v-26h-10v-11h-6z" fill="${a.primary}" ${stroke}/><path d="M9 8v33" ${glow} stroke-width="2"/></g>` : ""}</g>`;
-}
-function intelligence(a, c, id, view) {
+var human = renderAnatomy;
+function intelligence(a, c, id, view, interactive) {
   const lines = `stroke="${a.emissive}" stroke-width="1.4"`, metal = `fill="url(#${id}-metal)" stroke="${a.secondary}"`;
   const circle = (r, extra = "") => `<circle cx="180" cy="229" r="${r}" fill="none" ${lines} ${extra}/>`;
   const core = a.coreStyle === "Reactor" ? `<g fill="${a.primary}" ${lines}>${[0, 60, 120, 180, 240, 300].map((deg) => `<path d="m180 195 19 11v25l-19 11-19-11v-25z" transform="rotate(${deg} 180 229) translate(0 -23)"/>`).join("")}</g>${circle(14)}` : a.coreStyle === "Iris" ? `${circle(32)}${circle(22, 'stroke-dasharray="6 4"')}<path d="M144 229q36-38 72 0-36 38-72 0Z" fill="${a.primary}" ${lines}/><circle cx="180" cy="229" r="11" fill="${a.emissive}"/>` : `<path d="m180 183 36 25v43l-36 24-36-24v-43z" fill="url(#${id}-glass)" ${lines}/><path d="m180 183v92m-36-67 36 22 36-22m-36 22v45" fill="none" ${lines}/>`;
@@ -9840,9 +9928,9 @@ function intelligence(a, c, id, view) {
       return `<path d="M180 229 ${180 + 119 * Math.cos(angle)} ${229 + 119 * Math.sin(angle)}"/>`;
     }).join("")}</g>${core}`,
     drone: `<g ${metal}><path d="m127 200 26-27h54l26 27-4 56-24 28h-50l-24-28Z"/><path d="m132 211-58-43-12 13 62 63m104-33 58-43 12 13-62 63M132 250l-45 63 16 11 47-58m78-16 45 63-16 11-47-58"/>${[[69, 174], [291, 174], [95, 317], [265, 317]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="31" ry="13" fill="${a.primary}" ${lines}/><ellipse cx="${x}" cy="${y}" rx="21" ry="6" fill="none"/>`).join("")}</g><circle cx="180" cy="226" r="34" fill="${a.primary}" ${lines}/><circle cx="180" cy="226" r="20" fill="${a.eyeColor}" opacity=".6"/><circle cx="180" cy="226" r="9" fill="${a.emissive}"/>`,
-    entity: `<g ${metal}><path d="M126 149 153 125h54l27 24-7 101-31 45h-32l-31-45Z"/><path d="M139 133 122 104h17l13 25m57 0 12-25h17l-16 29M141 201l-18 56-26 16v39m122-111 18 56 26 16v39" fill="none" stroke-width="6"/></g><path d="M145 170h26m18 0h26m-45 25h20l-10 13m-19 25h38" ${lines} stroke-width="4"/><g fill="none" ${lines}>${[0, 1, 2, 3, 4, 5].map((i) => `<path d="M${147 + i * 13} 285q${i % 2 ? 50 : -50} 47 ${i % 2 ? 12 : -12} 85"/>`).join("")}</g>`,
+    entity: `<g ${metal}><path d="M126 149 153 125h54l27 24-7 101-31 45h-32l-31-45Z"/><path d="M139 133 122 104h17l13 25m57 0 12-25h17l-16 29M141 201l-18 56-26 16v39m122-111 18 56 26 16v39" fill="none" stroke-width="6"/></g><path d="M153 155h54v80h-54ZM162 165h36v59h-36ZM180 165v59" ${lines} stroke-width="4"/><g fill="none" ${lines}>${[0, 1, 2, 3, 4, 5].map((i) => `<path d="M${147 + i * 13} 285q${i % 2 ? 50 : -50} 47 ${i % 2 ? 12 : -12} 85"/>`).join("")}</g>`,
     orb: `<circle cx="180" cy="229" r="93" fill="url(#${id}-orb)" ${lines}/><g class="av-orbit" fill="none" ${lines}><ellipse cx="180" cy="229" rx="125" ry="34" transform="rotate(-25 180 229)"/><ellipse cx="180" cy="229" rx="112" ry="49" transform="rotate(61 180 229)"/></g><path d="M104 197q70 57 151 12M112 263q66-64 142-18" stroke="${a.secondary}" stroke-width="3" fill="none" opacity=".7"/>`,
-    spectral: `<path d="M123 220q-18-101 57-112 83 12 57 112l31 100-44-22-15 50-28-30-27 34-18-61-38 25Z" fill="url(#${id}-glass)" ${lines}/><path d="M152 176q10-15 19 0m18 0q10-15 19 0m-33 24h12M147 235q-22 58 6 91m30-98q-12 66 10 96m21-87q-5 34 16 47" ${lines} fill="none"/><ellipse cx="180" cy="140" rx="62" ry="18" ${lines} fill="none"/>`,
+    spectral: `<path d="M123 220q-18-101 57-112 83 12 57 112l31 100-44-22-15 50-28-30-27 34-18-61-38 25Z" fill="url(#${id}-glass)" ${lines}/><path d="M157 155q23-18 46 0M150 172q30-22 60 0M148 190q32-22 64 0M147 235q-22 58 6 91m30-98q-12 66 10 96m21-87q-5 34 16 47" ${lines} fill="none"/><ellipse cx="180" cy="140" rx="62" ry="18" ${lines} fill="none"/>`,
     swarm: `<g ${lines} opacity=".5">${Array.from({ length: 25 }, (_, i) => {
       const a1 = i * 2.399, x = 180 + Math.cos(a1) * (35 + i * 3.4), y = 225 + Math.sin(a1) * (35 + i * 4);
       const next = i + 1;
@@ -9851,15 +9939,15 @@ function intelligence(a, c, id, view) {
     celestial: `<path d="M216 115a120 120 0 1 0 0 225 102 102 0 1 1 0-225Z" fill="url(#${id}-glass)" ${lines}/><g class="av-orbit" fill="none" ${lines}><ellipse cx="180" cy="229" rx="135" ry="45" transform="rotate(22 180 229)"/><ellipse cx="180" cy="229" rx="135" ry="45" transform="rotate(-52 180 229)"/></g><polygon points="${poly(180, 229, 65, 4)}" fill="${a.primary}" ${lines}/><path d="m180 175 13 41 41 13-41 13-13 41-13-41-41-13 41-13Z" fill="${a.emissive}" opacity=".8"/>`
   };
   let visual = forms[a.form];
-  if (a.form === "hologram" || a.form === "humanoid") visual = human(a, { width: 0.98, legs: 1.03, mechanical: a.form === "humanoid" ? 2 : 0 }, c, view, id);
-  return `<g class="av-intelligence">${visual || forms.core}</g>`;
+  if (a.form === "hologram" || a.form === "humanoid") visual = human(a, { id: a.form, width: a.form === "humanoid" ? 1.04 : 0.94, legs: 1.03, mechanical: a.form === "humanoid" ? 2 : 0 }, c, view, id, interactive);
+  return `<g class="av-intelligence">${visual || forms.core}</g>${interactive && !["hologram", "humanoid"].includes(a.form) ? [["Cognitive core", 180, 229, 24], ["Containment", 180, 111, 12], ["Program slots", 72, 300, 12], ["Operator link", 288, 300, 12]].map(([name, x, y, r]) => `<g class="anatomy-region core-region" data-body-region="${name}" role="button" tabindex="0" aria-label="Inspect ${name}"><title>${name}</title><circle cx="${x}" cy="${y}" r="${r}" fill="#0b2634" fill-opacity=".25" stroke="${a.emissive}" stroke-width=".8"/><path d="M${x - 4} ${y}h8m-4-4v8" stroke="${a.emissive}" stroke-width=".8"/></g>`).join("") : ""}`;
 }
 function renderAppearance(character = {}, options = {}) {
   const a = normalizeAppearance(character.appearance, character.role), form = formFor(a), id = "av-" + (options.idPrefix ? String(options.idPrefix).replace(/[^a-z0-9_-]/gi, "") : ++serial), view = options.view || "front";
-  const thumb = options.thumbnail === true, animated = !thumb && a.idle !== "Off";
+  const thumb = options.thumbnail === true, interactive = !thumb && options.interactive !== false, animated = !thumb && a.idle !== "Off";
   const humanoid = a.family === "body" || form.humanoid;
   const top = humanoid ? Math.min(0, 250 + (24 - (a.headSize - 1) * 60 - 250) * a.height - 8) : 0;
-  const bottom = humanoid ? Math.max(480, 250 + (278 + 187 * (form.legs || 1) - 250) * a.height + 14) : 480;
+  const bottom = humanoid ? Math.max(520, 250 + (280 + 207 * (form.legs || 1) - 250) * a.height + 14) : 480;
   const groundY = humanoid ? Math.max(470, bottom - 10) : 455;
   const upgrades = a.family === "ai" && a.showAugmentations ? (character.powers || []).slice(0, 12).map((p, i) => {
     const angle = i * Math.PI * 2 / Math.max(1, character.powers.length);
@@ -9867,9 +9955,9 @@ function renderAppearance(character = {}, options = {}) {
   }).join("") : "";
   const aura = a.aura === "None" ? "" : a.aura === "Ring" ? `<ellipse cx="180" cy="246" rx="143" ry="173" fill="none" stroke="${a.emissive}" stroke-width=".7" stroke-dasharray="3 9"/>` : a.aura === "Nebula" ? `<ellipse cx="180" cy="240" rx="147" ry="170" fill="url(#${id}-orb)" opacity=".3"/>` : `<g stroke="${a.emissive}" opacity=".3">${Array.from({ length: 20 }, (_, i) => `<path d="M180 230 ${180 + Math.cos(i * Math.PI / 10) * 155} ${230 + Math.sin(i * Math.PI / 10) * 180}"/>`).join("")}</g>`;
   const pattern = a.pattern === "Scanlines" ? '<path d="M0 0h12M0 6h12" stroke="currentColor" opacity=".3"/>' : a.pattern === "Circuit" ? '<path d="M0 3h8v8h4M3 0v5m6 7v-3" fill="none" stroke="currentColor" opacity=".4"/>' : a.pattern === "Hexagonal" ? '<path d="m6 1 5 3v6l-5 3-5-3V4Z" fill="none" stroke="currentColor" opacity=".4"/>' : '<circle cx="3" cy="3" r=".8" fill="currentColor"/><circle cx="10" cy="10" r=".5" fill="currentColor"/>';
-  const expression = a.expression === "Neutral" ? "" : a.expression === "Friendly" ? `<path d="M166 233q14 14 28 0" fill="none" stroke="${a.eyeColor}" stroke-width="3"/>` : a.expression === "Focused" ? `<path d="m160 220 12 4m16 0 12-4" stroke="${a.eyeColor}" stroke-width="3"/>` : `<path d="m180 211 17 18-17 18-17-18Z" fill="none" stroke="${a.eyeColor}" stroke-width="2"/>`;
+  const expression = a.expression === "Neutral" ? "" : a.expression === "Friendly" ? `<path d="M157 229h9l7-9 9 18 9-9h12" fill="none" stroke="${a.eyeColor}" stroke-width="3"/>` : a.expression === "Focused" ? `<path d="M155 216v-8h12m26 0h12v8m0 26v8h-12m-26 0h-12v-8" stroke="${a.eyeColor}" stroke-width="3"/>` : `<path d="m180 211 17 18-17 18-17-18Z" fill="none" stroke="${a.eyeColor}" stroke-width="2"/>`;
   const extra = a.components === "Halo" ? `<ellipse cx="180" cy="85" rx="59" ry="17" stroke="${a.emissive}" fill="none" stroke-width="2"/>` : a.components === "Antennae" ? `<path d="m148 117-17-36m81 36 17-36" stroke="${a.secondary}" stroke-width="3"/><g fill="${a.emissive}"><circle cx="131" cy="81" r="5"/><circle cx="229" cy="81" r="5"/></g>` : a.components === "Fins" ? `<path d="m113 165-40-25 24 80-19 30 41-12m128-73 40-25-24 80 19 30-41-12" fill="${a.primary}" stroke="${a.secondary}"/>` : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${top} 360 ${bottom - top}" class="cmd-avatar-svg appearance-avatar ${animated ? "av-idle-" + a.idle.toLowerCase() : ""}" data-form="${a.form}" data-family="${a.family}" data-view="${esc2(view)}" data-equipment-visible="${a.showEquipment}" role="img" aria-label="${esc2(form.name)} appearance" style="--av-glow:${a.emissive};--av-strength:${a.glow};color:${a.emissive}"><title>${esc2(form.name)}</title><defs><linearGradient id="${id}-suit" x1="0" x2="1"><stop stop-color="${a.primary}"/><stop offset=".4" stop-color="${a.secondary}"/><stop offset=".55" stop-color="${a.primary}"/><stop offset="1" stop-color="${a.primary}"/></linearGradient><linearGradient id="${id}-metal" x1="0" x2="1" y1="0" y2=".6"><stop stop-color="${a.secondary}"/><stop offset=".27" stop-color="${a.primary}"/><stop offset=".5" stop-color="${a.secondary}"/><stop offset="1" stop-color="${a.primary}"/></linearGradient><linearGradient id="${id}-glass" x1="0" x2="1" y1="0" y2="1"><stop stop-color="${a.emissive}" stop-opacity=".6"/><stop offset=".5" stop-color="${a.primary}" stop-opacity=".6"/><stop offset="1" stop-color="${a.secondary}" stop-opacity=".1"/></linearGradient><radialGradient id="${id}-orb"><stop stop-color="${a.secondary}" stop-opacity=".95"/><stop offset=".25" stop-color="${a.emissive}" stop-opacity=".8"/><stop offset=".7" stop-color="${a.primary}" stop-opacity=".55"/><stop offset="1" stop-color="${a.emissive}" stop-opacity="0"/></radialGradient><filter id="${id}-glow" filterUnits="userSpaceOnUse" x="-50" y="-100" width="460" height="700"><feGaussianBlur stdDeviation="${1 + a.glow * 3}" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><pattern id="${id}-pattern" width="14" height="14" patternUnits="userSpaceOnUse">${pattern}</pattern></defs><g class="av-ground"><ellipse cx="180" cy="${groundY}" rx="112" ry="15" fill="${a.primary}" opacity=".3" stroke="${a.emissive}"/><ellipse cx="180" cy="${groundY}" rx="78" ry="9" fill="none" stroke="${a.emissive}" opacity=".5"/></g><g class="av-subject" opacity="${a.opacity}" style="transform-origin:180px 245px" transform="rotate(${options.rotation || 0} 180 240)">${aura}${extra}${a.family === "body" ? human(a, form, character, view, id) : intelligence(a, character, id, view)}${upgrades}${a.family === "ai" && !form.humanoid ? expression : ""}${a.pattern !== "None" ? `<rect x="75" y="65" width="210" height="350" fill="url(#${id}-pattern)" opacity=".16"/>` : ""}${a.projection ? `<path d="m180 450-115-310M180 450l115-310" stroke="${a.emissive}" opacity=".15" fill="none"/>` : ""}${Array.from({ length: thumb ? Math.min(6, a.particles) : a.particles }, (_, i) => `<circle class="av-particle" cx="${55 + i * 97 % 250}" cy="${65 + i * 71 % 355}" r="${i % 3 === 0 ? 2 : 1}" fill="${a.emissive}" opacity="${0.25 + i % 5 * 0.12}" style="animation-delay:-${i % 7}s"/>`).join("")}</g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${top} 360 ${bottom - top}" class="cmd-avatar-svg appearance-avatar ${animated ? "av-idle-" + a.idle.toLowerCase() : ""}" data-form="${a.form}" data-family="${a.family}" data-view="${esc2(view)}" data-equipment-visible="${a.showEquipment}" ${interactive ? `data-diagnostic="${esc2(JSON.stringify(diagnosticSnapshot(character)))}" role="group"` : 'role="img"'} aria-label="${esc2(form.name)} holographic diagnostic template" style="--av-glow:${a.emissive};--av-strength:${a.glow};color:${a.emissive}"><title>${esc2(form.name)}</title><defs><linearGradient id="${id}-diagnostic-metal" x1="0" x2="1"><stop stop-color="#081724"/><stop offset=".28" stop-color="${a.primary}" stop-opacity=".6"/><stop offset=".48" stop-color="#366273" stop-opacity=".65"/><stop offset=".65" stop-color="#122a3c"/><stop offset="1" stop-color="#081724"/></linearGradient><pattern id="${id}-anatomic-mesh" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 0h7v7M0 0l7 7M0 7l7-7" fill="none" stroke="#71cbd5" stroke-width=".25"/></pattern><linearGradient id="${id}-suit" x1="0" x2="1"><stop stop-color="${a.primary}"/><stop offset=".4" stop-color="${a.secondary}"/><stop offset=".55" stop-color="${a.primary}"/><stop offset="1" stop-color="${a.primary}"/></linearGradient><linearGradient id="${id}-metal" x1="0" x2="1" y1="0" y2=".6"><stop stop-color="${a.secondary}"/><stop offset=".27" stop-color="${a.primary}"/><stop offset=".5" stop-color="${a.secondary}"/><stop offset="1" stop-color="${a.primary}"/></linearGradient><linearGradient id="${id}-glass" x1="0" x2="1" y1="0" y2="1"><stop stop-color="${a.emissive}" stop-opacity=".6"/><stop offset=".5" stop-color="${a.primary}" stop-opacity=".6"/><stop offset="1" stop-color="${a.secondary}" stop-opacity=".1"/></linearGradient><radialGradient id="${id}-orb"><stop stop-color="${a.secondary}" stop-opacity=".95"/><stop offset=".25" stop-color="${a.emissive}" stop-opacity=".8"/><stop offset=".7" stop-color="${a.primary}" stop-opacity=".55"/><stop offset="1" stop-color="${a.emissive}" stop-opacity="0"/></radialGradient><filter id="${id}-glow" filterUnits="userSpaceOnUse" x="-50" y="-100" width="460" height="700"><feGaussianBlur stdDeviation="${1 + a.glow * 3}" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><pattern id="${id}-pattern" width="14" height="14" patternUnits="userSpaceOnUse">${pattern}</pattern></defs><g class="av-ground"><ellipse cx="180" cy="${groundY}" rx="112" ry="15" fill="${a.primary}" opacity=".3" stroke="${a.emissive}"/><ellipse cx="180" cy="${groundY}" rx="78" ry="9" fill="none" stroke="${a.emissive}" opacity=".5"/></g><g class="av-subject" opacity="${a.opacity}" style="transform-origin:180px 245px" transform="rotate(${options.rotation || 0} 180 240)">${aura}${extra}${a.family === "body" ? human(a, form, character, view, id, interactive) : intelligence(a, character, id, view, interactive)}${upgrades}${a.family === "ai" && !form.humanoid ? expression : ""}${a.pattern !== "None" ? `<rect x="75" y="65" width="210" height="350" fill="url(#${id}-pattern)" opacity=".16"/>` : ""}${a.projection ? `<path d="m180 450-115-310M180 450l115-310" stroke="${a.emissive}" opacity=".15" fill="none"/>` : ""}${Array.from({ length: thumb ? Math.min(6, a.particles) : a.particles }, (_, i) => `<circle class="av-particle" cx="${55 + i * 97 % 250}" cy="${65 + i * 71 % 355}" r="${i % 3 === 0 ? 2 : 1}" fill="${a.emissive}" opacity="${0.25 + i % 5 * 0.12}" style="animation-delay:-${i % 7}s"/>`).join("")}</g></svg>`;
 }
 
 // source/game/command-dashboard.js
@@ -9907,25 +9995,25 @@ function commandDashboard(c, context) {
     <div class="cmd-layout"><div class="cmd-column">
       <section class="cmd-panel"><h3>${ai ? "System resources" : "Vitals & protection"}</h3>${resourceBar(ai ? "Integrity" : "Vitality", c.resources[ai ? "integrity" : "vitality"], max[ai ? "integrity" : "vitality"])}${resourceBar(ai ? "Bandwidth" : "Focus", c.resources[ai ? "bandwidth" : "focus"], max[ai ? "bandwidth" : "focus"])}${ai ? resourceBar("Trace", c.resources.trace, max.trace) : resourceBar("Effective Armor", armor, null, "Base " + c.resources.armor + " \xB7 Worn " + (c.wornRating ?? 0))}${jump("Manage resources", "Resources", "Damage, recovery & temporary HP")}</section>
       <section class="cmd-panel"><h3>${ai ? "Processing profile" : "Attribute profile"}</h3>${radar(c.scores, effective)}<div class="cmd-score-list">${Object.entries(c.scores).map(([k, v]) => `<span title="Base ${v}; modifier ${effective[k] - v}">${html(k)}<b>${effective[k]}</b><small>${v} ${effective[k] - v >= 0 ? "+" : ""}${effective[k] - v}</small></span>`).join("")}</div>${jump("Distribute attributes", "Attributes")}</section>
-    </div><div class="cmd-center"><div class="cmd-entity-stage" data-armored="${Boolean(c.loadout?.armor)}" data-core-state="${c.resources[ai ? "integrity" : "vitality"] > 0 ? "ready" : "offline"}"><div class="cmd-stage-label">${html(formFor(normalizeAppearance(c.appearance, c.role)).name)}<span>${html(c.path)}</span></div>${bodyMap({ ...c, supplies: inventory }, ai ? "ai" : "operator")}<button type="button" class="cmd-appearance-open" data-appearance-open>Customize appearance</button><div class="cmd-stage-hotspots"><button type="button" data-sheet-jump="Weapons" aria-label="Manage weapon hardpoints" title="Manage weapon hardpoints">+</button><button type="button" data-sheet-jump="Inventory" aria-label="Manage armor and augmentations" title="Manage armor and augmentations">+</button></div>${c.portrait ? `<img class="cmd-portrait" src="${html(c.portrait)}" alt="${html(c.name)} portrait">` : ""}<div class="cmd-stage-footer"><span>${c.resources[ai ? "integrity" : "vitality"] > 0 ? "\u25CF OPERATIVE" : "\u25CB RECOVERY REQUIRED"}</span><strong>${html(c.name)}</strong><small>${ai ? html(c.mode) : "Body load \xB7 " + inventory.reduce((n, r) => n + r.qty, 0) + " stored items"}</small></div></div>
+    </div><div class="cmd-center"><div class="cmd-entity-stage" data-armored="${Boolean(c.loadout?.armor)}" data-core-state="${c.resources[ai ? "integrity" : "vitality"] > 0 ? "ready" : "offline"}"><div class="cmd-stage-label">${html(formFor(normalizeAppearance(c.appearance, c.role)).name)}<span>${html(c.path)}</span></div>${bodyMap({ ...c, supplies: inventory, diagnosticScores: effective, diagnosticLimits: max, diagnosticArmor: armor }, ai ? "ai" : "operator")}<button type="button" class="cmd-appearance-open" data-appearance-open>Customize appearance</button><div class="cmd-stage-hotspots"><button type="button" data-sheet-jump="Weapons" aria-label="Manage weapon hardpoints" title="Manage weapon hardpoints">+</button><button type="button" data-sheet-jump="Inventory" aria-label="Manage armor and augmentations" title="Manage armor and augmentations">+</button></div><p class="anatomy-help">Select a segment to inspect its diagnostic record</p><div class="cmd-stage-footer"><span>${c.resources[ai ? "integrity" : "vitality"] > 0 ? "\u25CF OPERATIVE" : "\u25CB RECOVERY REQUIRED"}</span><strong>${html(c.name)}</strong><small>${ai ? html(c.mode) : "Body load \xB7 " + inventory.reduce((n, r) => n + r.qty, 0) + " stored items"}</small></div></div>
       <div class="cmd-loadout">${(c.weapons || []).map((w) => jump(w.name, "Weapons", w.damageDice + " " + w.damageType + " \xB7 " + w.range)).join("") || jump(ai ? "No readied armaments" : "Weapon hardpoints", "Weapons", "Create or ready a weapon")}${jump(ai ? "Hardware & software" : c.loadout?.armor?.name || "Armor & equipment", "Inventory", c.loadout?.armor ? "Armor " + armor + " / " + c.loadout.armor.quality : inventory.length + " carried stacks")}${c.loadout?.armor ? '<button type="button" class="cmd-unequip" data-command-unequip>Unequip armor</button>' : ""}${jump(ai ? "Program architecture" : "Augmentation map", "Inventory", cyber.length + " owned augmentations")}</div>
     </div><div class="cmd-column"><section class="cmd-panel"><h3>${overseer ? "Command network" : ai ? "Operator connection" : "Deployment status"}</h3><dl class="cmd-facts">${ai ? `<dt>Mode</dt><dd>${html(c.mode)}</dd><dt>Assigned host</dt><dd>${html(host?.name || c.host || "Unassigned")}</dd><dt>Link record</dt><dd>${host ? "Roster host resolved" : c.host ? "External host recorded" : "No host recorded"}</dd><dt>Backup</dt><dd>${html(c.backup || "Not recorded")}</dd>` : `<dt>Duty</dt><dd>${overseer ? "Overseer" : "Field team"}</dd><dt>Deployment</dt><dd>${html(c.deployment || "station")}</dd><dt>Confidence</dt><dd>${c.resources.confidence} / ${max.confidence}</dd>`}<dt>Station</dt><dd>${html(c.fleet?.station || "Unassigned")}</dd><dt>Assigned assets</dt><dd>${c.fleet?.ships?.length || 0} ships</dd></dl>${jump("Configure identity & links", "Configure")}${overseer ? '<button type="button" class="cmd-slot" data-open-fleet data-fleet-station>Open command station \u2197</button>' : ""}</section>
       <section class="cmd-panel"><h3>Active effects</h3><ul class="cmd-status">${status.length ? status.map((s) => `<li>${html(s)}</li>`).join("") : '<li class="cmd-muted">No active tracked effects</li>'}</ul>${jump("Effects & recovery", "Resources")}</section>
       <section class="cmd-panel"><h3>${ai ? "Installed programs" : "Learned abilities"}</h3><div class="cmd-powers">${(c.powers || []).map((p, i) => `<button type="button" data-known-power="${i}" ${p.system.level > c.rank || p.system.classId && p.system.classId !== c.classId ? "disabled" : ""} title="${html(p.system.description)}"><strong>${html(p.name)}</strong><small>LV ${p.system.level} \xB7 ${p.system.cost} ${ai ? "BW" : "Focus"}</small></button>`).join("") || '<p class="cmd-muted">No learned powers. Choose eligible options in Operations.</p>'}</div>${jump(ai ? "Manage programs" : "Manage abilities", "Actions")}</section></div></div>
     <section class="cmd-skill-panel cmd-panel"><header><h3>Trained capabilities</h3>${jump("All skills & training", "Skills")}</header><div class="cmd-skills">${trained.map((s) => `<button type="button" data-use-skill="${s.index}" title="${html(s.use)}"><span>${html(s.name)}</span><strong>${target(effective[s.attribute], s.rank)}<small> TN</small></strong><small>${html(s.attribute)} ${effective[s.attribute]} + ${s.rank}</small></button>`).join("") || '<p class="cmd-muted">No trained skills recorded.</p>'}</div></section>
-    ${cyber.length ? `<section class="cmd-panel"><h3>Augmentation register</h3><div class="cmd-augmentations">${cyber.map((r) => `<button type="button" data-sheet-jump="Inventory" data-rarity="${html(r.quality)}"><strong>${html(r.name)}</strong><small>${html(r.department)} \xB7 ${html(r.quality)} \xB7 Owned ${r.qty}</small></button>`).join("")}</div><div class="cmd-augmentation-mapping">${cyber.map((r) => `<label class="cmd-site">${html(r.name)} location<select data-augmentation-site="${html(r.name)}" aria-label="Map ${html(r.name)}">${["Unassigned", "Head", "Torso", "Arms", "Legs", "Left arm", "Right arm", "Left leg", "Right leg"].map((site) => `<option ${site === (c.augmentationSites?.[r.name] || "Unassigned") ? "selected" : ""}>${site}</option>`).join("")}</select></label>`).join("")}</div><p class="cmd-muted">Owned components. Follow each component\u2019s installation, requirements and use rules.</p></section>` : ""}
+    ${cyber.length ? `<section class="cmd-panel"><h3>Augmentation register</h3><div class="cmd-augmentations">${cyber.map((r) => `<button type="button" data-sheet-jump="Inventory" data-rarity="${html(r.quality)}"><strong>${html(r.name)}</strong><small>${html(r.department)} \xB7 ${html(r.quality)} \xB7 Owned ${r.qty}</small></button>`).join("")}</div><div class="cmd-augmentation-mapping">${cyber.map((r) => `<label class="cmd-site">${html(r.name)} location<select data-augmentation-site="${html(r.name)}" aria-label="Map ${html(r.name)}">${["Unassigned", "Head", "Torso", "Arms", "Legs", "Left arm", "Right arm", "Left leg", "Right leg", "Spine"].map((site) => `<option ${site === (c.augmentationSites?.[r.name] || "Unassigned") ? "selected" : ""}>${site}</option>`).join("")}</select></label>`).join("")}</div><p class="cmd-muted">Owned components. Follow each component\u2019s installation, requirements and use rules.</p></section>` : ""}
     <div class="cmd-progression"><span>LEVEL ${c.rank} / 20 \xB7 ${html(c.path)}</span><progress max="20" value="${c.rank}" aria-label="Character level"></progress>${jump("Progression & specialization", "Advancement")}</div>
   </section>`;
 }
 function organizeSheet(root, active = "Overview") {
-  const groups2 = ["Overview", "Loadout", "Operations", "Skills", "Progression", "Identity", "Notes"];
+  const groups3 = ["Overview", "Loadout", "Operations", "Skills", "Progression", "Identity", "Notes"];
   const stopToTab = { Resources: "Overview", Attributes: "Overview", Weapons: "Loadout", Inventory: "Loadout", Actions: "Operations", Skills: "Skills", Advancement: "Progression", Configure: "Identity", Notes: "Notes" };
   const nav = root.querySelector(".sheet-jumps");
   if (!nav) return;
   nav.setAttribute("aria-label", "Character workspaces");
-  nav.innerHTML = groups2.map((g) => `<button type="button" data-command-tab="${g}" aria-pressed="false">${g}</button>`).join("") + '<button type="button" data-appearance-open>Appearance</button><button type="button" data-command-tab="All" aria-pressed="false">All information</button>';
+  nav.innerHTML = groups3.map((g) => `<button type="button" data-command-tab="${g}" aria-pressed="false">${g}</button>`).join("") + '<button type="button" data-appearance-open>Appearance</button><button type="button" data-command-tab="All" aria-pressed="false">All information</button>';
   let current = "Overview";
-  const panels = new Map(groups2.map((g) => [g, document.createElement("div")]));
+  const panels = new Map(groups3.map((g) => [g, document.createElement("div")]));
   for (const [g, panel] of panels) {
     panel.className = "cmd-workspace";
     panel.dataset.workspace = g;
@@ -9948,7 +10036,7 @@ function organizeSheet(root, active = "Overview") {
   for (const child of [...panels.get("Overview").children]) if (child.matches(".sheet-cockpit,.dossier-grid")) editor.append(child);
   panels.get("Overview").append(editor);
   function activate(tab, focus = false) {
-    if (!groups2.includes(tab) && tab !== "All") tab = "Overview";
+    if (!groups3.includes(tab) && tab !== "All") tab = "Overview";
     root.dataset.activeCommandTab = tab;
     try {
       sessionStorage.setItem("astari-command-tab-" + root.dataset.profileId, tab);
@@ -10007,15 +10095,15 @@ function openAppearanceEditor({ character, onApply, returnFocus, draftOnly = fal
   dialog.id = "appearance-studio";
   dialog.className = "appearance-studio";
   dialog.setAttribute("aria-labelledby", "appearance-title");
-  const label = (key) => ({ headSize: "Head proportions", physique: "Physique", shoulders: "Shoulder width", height: "Height", opacity: "Hologram opacity", glow: "Glow intensity", particles: "Particle count", primary: "Primary color", secondary: "Secondary color", emissive: "Emission color", skin: "Skin tone", hairColor: "Hair color", eyeColor: "Eye color", face: "Face shape", hair: "Hairstyle", limbs: "Cosmetic limb structure", facialAugment: "Facial augmentation", markings: "Scars & markings", armorStyle: "Armor appearance", pattern: "Digital pattern", coreStyle: "Core design", components: "Floating components", expression: "Expression", aura: "Digital aura", idle: "Idle animation", projection: "Projection lighting", eyeGlow: "Glowing eyes", showEquipment: "Show equipped armor & weapons", showAugmentations: "Show mapped augmentations" })[key] || key;
-  const select = (key) => `<label>${label(key)}<select data-look="${key}">${choices[key].map((v) => `<option ${v === draft[key] ? "selected" : ""}>${v}</option>`).join("")}</select></label>`;
+  const label = (key) => ({ headSize: "Head proportions", physique: "Physique", shoulders: "Shoulder width", height: "Height", opacity: "Hologram opacity", glow: "Glow intensity", particles: "Particle count", primary: "Primary color", secondary: "Secondary color", emissive: "Emission color", skin: "Skin tone", hairColor: "Hair color", eyeColor: "Signal color", face: "Cranial shell contour", hair: "Hairstyle", limbs: "Cosmetic limb structure", facialAugment: "Cranial interface", markings: "Surface etching", armorStyle: "Shell panel layout", pattern: "Digital pattern", coreStyle: "Core design", components: "Floating components", expression: "Expression", aura: "Digital aura", idle: "Idle animation", projection: "Projection lighting", eyeGlow: "Glowing eyes", showEquipment: "Show equipped armor & weapons", showAugmentations: "Show mapped augmentations" })[key] || key;
+  const select = (key) => `<label>${label(key)}<select data-look="${key}">${choices[key].map((v) => `<option value="${esc3(v)}" ${v === draft[key] ? "selected" : ""}>${{ face: { Soft: "Smooth shell", Angular: "Faceted shell", Round: "Ovoid shell", Visor: "Continuous visor" }, markings: { Scar: "Shell scoring", "Circuit tattoo": "Circuit etching" }, facialAugment: { Optic: "Optical port", Temple: "Lateral port", Jaw: "Lower shell interface" }, limbs: { Organic: "Baseline shell" }, armorStyle: { Fitted: "Standard panels", Ceremonial: "Extended panels" } }[key]?.[v] || v}</option>`).join("")}</select></label>`;
   const color2 = (key) => `<label class="look-color"><span>${label(key)}</span><input type="color" data-look="${key}" value="${draft[key]}" aria-label="${label(key)}"><output data-look-output="${key}">${draft[key]}</output></label>`;
   const range = (key, min, max, step) => `<label>${label(key)}<output data-look-output="${key}">${draft[key]}</output><input type="range" data-look="${key}" min="${min}" max="${max}" step="${step}" value="${draft[key]}" aria-label="${label(key)}"></label>`;
   const toggle = (key) => `<label class="look-check"><input type="checkbox" data-look="${key}" ${draft[key] ? "checked" : ""}>${label(key)}</label>`;
   function settings() {
     const humanoid = draft.family === "body" || formFor(draft).humanoid;
     if (category === "Structure") return humanoid ? ["height", "physique", "shoulders", "headSize"].map((k) => range(k, 0.75, 1.3, 0.01)).join("") + (formFor(draft).mechanical === 2 || draft.family === "ai" && draft.form === "humanoid" ? '<p class="look-note">This form has a fully mechanical chassis.</p>' : select("limbs")) : "<p>Free-form entities use their own geometry. Choose Energy or Effects to shape this form.</p>";
-    if (category === "Face") return humanoid ? select("face") + select("hair") + color2("hairColor") + (draft.family === "body" && formFor(draft).mechanical < 2 || draft.family === "ai" && draft.form === "hologram" ? color2("skin") : "") + color2("eyeColor") + toggle("eyeGlow") + select("facialAugment") + select("markings") : select("expression") + color2("eyeColor");
+    if (category === "Face") return humanoid ? select("face") + select("facialAugment") + select("markings") + '<p class="look-note">Faceless synthetic shell. Legacy skin, hair and eye settings remain in your saved data; diagnostic templates display no human facial features.</p>' : select("expression") + color2("eyeColor") + '<p class="look-note">Expressions are represented as abstract signal patterns.</p>';
     if (category === "Outfit") return color2("primary") + color2("secondary") + (humanoid ? select("armorStyle") : "") + toggle("showEquipment") + toggle("showAugmentations") + '<p class="look-note">Visibility changes are cosmetic. Equipment stays equipped and its statistics remain active.</p>';
     if (category === "Energy") return color2("primary") + color2("secondary") + color2("emissive") + range("opacity", 0.25, 1, 0.01) + range("glow", 0, 1, 0.05) + select("pattern") + (["core", "geometric", "swarm"].includes(draft.form) && draft.family === "ai" ? select("coreStyle") : "") + select("components");
     if (category === "Effects") return select("aura") + range("particles", 0, 40, 1) + select("idle") + toggle("projection") + '<p class="look-note">Idle motion respects reduced-motion preferences. Preview controls never affect gameplay.</p>';
@@ -10033,7 +10121,7 @@ function openAppearanceEditor({ character, onApply, returnFocus, draftOnly = fal
   function render() {
     const scroll = dialog.querySelector(".look-form-grid")?.scrollTop || 0;
     const forms = draft.family === "ai" ? aiForms : bodyForms;
-    dialog.innerHTML = `<header class="look-header"><div><p>ASTARI / IDENTITY LAB</p><h2 id="appearance-title">Appearance studio</h2><span>${esc3(character.name || "Character appearance")} \xB7 Cosmetic customization</span></div><button type="button" data-look-action="cancel" aria-label="Close appearance studio">Close \xD7</button></header><div class="look-workbench"><aside class="look-library"><label>Form collection<select data-look-family><option value="body" ${draft.family === "body" ? "selected" : ""}>Body forms \xB7 10</option><option value="ai" ${draft.family === "ai" ? "selected" : ""}>AI forms \xB7 10</option></select></label><div class="look-form-grid" aria-label="Available forms">${forms.map((f) => `<button type="button" data-look-form="${f.id}" aria-pressed="${f.id === draft.form}" title="${esc3(f.description)}">${renderAppearance({ role, appearance: { ...draft, form: f.id, idle: "Off" } }, { thumbnail: true, idPrefix: "studio-thumb-" + f.id })}<span>${esc3(f.name)}</span></button>`).join("")}</div></aside><section class="look-stage" aria-label="Live appearance preview"><div class="look-preview-label"><span>LIVE PROJECTION</span><span class="look-view-label"></span></div><div class="look-preview-art"></div><div class="look-camera" aria-label="Preview camera controls"><button type="button" data-look-action="zoom-out" aria-label="Zoom out">\u2212</button><button type="button" data-look-action="zoom-in" aria-label="Zoom in">+</button><button type="button" data-look-action="rotate-left" aria-label="Rotate preview left">\u21B6</button><button type="button" data-look-action="rotate-right" aria-label="Rotate preview right">\u21B7</button><button type="button" data-look-action="camera-reset">Reset view</button></div><h3 class="look-form-name"></h3><p class="look-form-description"></p></section><section class="look-settings" aria-label="Appearance settings"><nav class="look-categories" aria-label="Customization categories">${["Structure", "Face", "Outfit", "Energy", "Effects", "Presets"].map((k) => `<button type="button" data-look-category="${k}" aria-pressed="${k === category}">${k}</button>`).join("")}</nav><div class="look-fields">${settings()}</div></section></div><footer class="look-footer"><div><button type="button" data-look-action="randomize">Randomize appearance</button><button type="button" data-look-action="reset">Restore default</button></div><p role="status" class="look-status">Changes are staged until you save or apply.</p><div><button type="button" data-look-action="cancel">Cancel</button><button type="button" data-look-action="save">Save appearance</button><button type="button" class="primary" data-look-action="apply">Apply changes</button></div></footer>`;
+    dialog.innerHTML = `<header class="look-header"><div><p>ASTARI / PERSONNEL DIAGNOSTICS</p><h2 id="appearance-title">Appearance studio</h2><span>${esc3(character.name || "Character appearance")} \xB7 Cosmetic customization</span></div><button type="button" data-look-action="cancel" aria-label="Close appearance studio">Close \xD7</button></header><div class="look-workbench"><aside class="look-library"><label>Form collection<select data-look-family><option value="body" ${draft.family === "body" ? "selected" : ""}>Body forms \xB7 10</option><option value="ai" ${draft.family === "ai" ? "selected" : ""}>AI forms \xB7 10</option></select></label><div class="look-form-grid" aria-label="Available forms">${forms.map((f) => `<button type="button" data-look-form="${f.id}" aria-pressed="${f.id === draft.form}" title="${esc3(f.description)}">${renderAppearance({ role, appearance: { ...draft, form: f.id, idle: "Off" } }, { thumbnail: true, idPrefix: "studio-thumb-" + f.id })}<span>${esc3(f.name)}</span></button>`).join("")}</div></aside><section class="look-stage" aria-label="Live appearance preview"><div class="look-preview-label"><span>LIVE PROJECTION</span><span class="look-view-label"></span></div><div class="look-preview-art"></div><div class="look-camera" aria-label="Preview camera controls"><button type="button" data-look-action="zoom-out" aria-label="Zoom out">\u2212</button><button type="button" data-look-action="zoom-in" aria-label="Zoom in">+</button><button type="button" data-look-action="rotate-left" aria-label="Rotate preview left">\u21B6</button><button type="button" data-look-action="rotate-right" aria-label="Rotate preview right">\u21B7</button><button type="button" data-look-action="camera-reset">Reset view</button></div><h3 class="look-form-name"></h3><p class="look-form-description"></p></section><section class="look-settings" aria-label="Appearance settings"><nav class="look-categories" aria-label="Customization categories">${["Structure", "Face", "Outfit", "Energy", "Effects", "Presets"].map((k) => `<button type="button" data-look-category="${k}" aria-pressed="${k === category}">${{ Face: "Shell", Outfit: "Surface" }[k] || k}</button>`).join("")}</nav><div class="look-fields">${settings()}</div></section></div><footer class="look-footer"><div><button type="button" data-look-action="randomize">Randomize appearance</button><button type="button" data-look-action="reset">Restore default</button></div><p role="status" class="look-status">Changes are staged until you save or apply.</p><div><button type="button" data-look-action="cancel">Cancel</button><button type="button" data-look-action="save">Save appearance</button><button type="button" class="primary" data-look-action="apply">Apply changes</button></div></footer>`;
     dialog.querySelector(".look-form-grid").scrollTop = scroll;
     preview();
   }
@@ -10181,6 +10269,1104 @@ function openAppearanceEditor({ character, onApply, returnFocus, draftOnly = fal
   return dialog;
 }
 
+// source/game/archive-data.js
+var escapeHTML = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var plain = (v) => String(v ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+var grades = ["Crude", "Regular", "Rare", "Industrial", "Military", "Archeo-tech"];
+var groups2 = [
+  { id: "weapons", name: "Weapons", icon: "ranged", description: "Personal armaments, damage and firing requirements.", children: [["weapon", "All weapons"], ["melee", "Melee weapons"], ["ranged", "Ranged weapons"], ["energy", "Energy weapons"], ["ballistic", "Ballistic weapons"], ["heavy-weapons", "Heavy weapons"]] },
+  { id: "defense", name: "Armor & defense", icon: "suit", description: "Body protection, shield coverage and defensive systems.", children: [["armor", "Armor"], ["light-armor", "Light armor"], ["medium-armor", "Medium armor"], ["heavy-armor", "Heavy armor"], ["Shields", "Personal shields"]] },
+  { id: "augments", name: "Cybernetics & augmentations", icon: "implant", description: "Body interfaces, mechanical enhancements and implants.", children: [["Cybernetics", "Cybernetics"], ["implants", "Implants"], ["optical", "Optical systems"], ["neural", "Neural interfaces"], ["limb-augments", "Limb augmentations"]] },
+  { id: "software", name: "Software & AI technology", icon: "chip", description: "Programs, security tools and digital upgrades.", children: [["program", "AI programs"], ["ai-upgrades", "Software upgrades"], ["security-programs", "Security programs"], ["hacking-programs", "Hacking programs"]] },
+  { id: "medical", name: "Medical & consumables", icon: "medical", description: "Treatment, recovery, stims and temporary protection.", children: [["Medical", "Medical equipment"], ["healing", "Healing & repair supplies"], ["Stims", "Stims"], ["buffers", "Temporary protection"], ["restoration", "Resource restoration"]] },
+  { id: "utilities", name: "Tools & field utilities", icon: "scanner", description: "Engineering, communications and deployment tools.", children: [["Field utilities", "Field utilities"], ["tools", "Tools"], ["communications", "Communications"], ["scanners", "Surveillance & sensors"], ["gear", "All other gear"]] },
+  { id: "disciplines", name: "Skills & abilities", icon: "ability", description: "Character capabilities, training and command actions.", children: [["operator-skills", "Operator skills"], ["ability", "Operator abilities"], ["ai-skills", "AI skills"], ["overseer-actions", "Overseer actions"]] },
+  { id: "space-tech", name: "Ships & space technology", icon: "turret", description: "Hull classifications, ship components and operations.", children: [["ship-module", "Ship modules"], ["ship-weapons", "Ship weapons"], ["propulsion", "Propulsion & power"], ["navigation", "Navigation systems"], ["cargo-modules", "Cargo & support"]] },
+  { id: "materials", name: "Resources & materials", icon: "case", description: "Components, data chips and recovered materials.", children: [["components", "Components"], ["data-chips", "Data chips"], ["living-metal", "Living metal"]] },
+  { id: "entities", name: "Entities & intelligence", icon: "enemy", description: "Encounter records, creatures and known adversaries.", children: [["enemy", "All enemies"], ["creature", "Creatures"], ["mechanical-entities", "Mechanical entities"]] },
+  { id: "galactic", name: "Galactic archive", icon: "book", description: "Setting references and the existing Galaxy Atlas.", children: [["setting-guides", "Setting & location references"]] },
+  { id: "gameplay", name: "Gameplay database", icon: "skills", description: "Core checks, combat, progression and creation guides.", children: [["rules", "All rulebook references"]] }
+];
+var hash = (s) => {
+  let h = 2166136261;
+  for (const c of s) {
+    h ^= c.charCodeAt(0);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(36);
+};
+var entryId = (e) => "ag-" + hash(JSON.stringify([e.category, e.name, e.source?.type, e.source?.system?.classId, e.source?.system?.department, e.role]));
+var groupName = (id) => groups2.find((g) => g.id === id)?.name || groups2.flatMap((g) => g.children).find(([key]) => key === id)?.[1] || "Campaign archive";
+function onShelf(e, key) {
+  if (key && (e.groupId === key || e.customCategory === key || e.ancestorGroups?.includes(key))) return true;
+  const s = e.source?.system || {}, d = s.department || "", type = e.source?.type || e.category, tags = plain(s.tags), text = plain(e.name + " " + e.description + " " + s.requirement);
+  const group = groups2.find((g) => g.id === key);
+  if (group) return group.children.some(([id]) => onShelf(e, id));
+  if (!key) return true;
+  if (e.groupId === key || e.customCategory === key) return true;
+  if (key === "equipment") return ["equipment", "ship-module"].includes(e.category);
+  if (["weapon", "armor", "gear"].includes(key)) return e.category === "equipment" && type === key;
+  if (["Shields", "Cybernetics", "Field utilities", "Stims", "Medical"].includes(key)) return e.category === "equipment" && d === key;
+  if (key === "melee") return type === "weapon" && s.range === "Engaged";
+  if (key === "ranged") return type === "weapon" && s.range !== "Engaged";
+  if (key === "energy") return type === "weapon" && (/energy/.test(tags) || ["Burning", "Lightning", "Plasma", "Ion", "Neural", "Digital", "Force", "Gravitic"].includes(s.damageType));
+  if (key === "ballistic") return type === "weapon" && ["Piercing", "Blunt", "Slashing"].includes(s.damageType) && s.range !== "Engaged";
+  if (key === "heavy-weapons") return type === "weapon" && tags.includes("heavy");
+  if (key.endsWith("-armor")) return type === "armor" && (key === "light-armor" ? s.rating <= 1 : key === "medium-armor" ? s.rating === 2 : s.rating >= 3);
+  if (key === "implants") return d === "Implants";
+  if (["neural", "optical", "limb-augments"].includes(key)) return ["Cybernetics", "Implants"].includes(d) && (key === "neural" ? /neural|mind|memory|brain/.test(text) : key === "optical" ? /eye|optic|vision/.test(text) : /arm|leg|hand|limb|foot/.test(text));
+  if (key === "ai-upgrades") return /AI|software/.test(d) && e.category === "equipment";
+  if (key === "security-programs") return e.category === "program" && /firewall|security|defense|protect/.test(text);
+  if (key === "hacking-programs") return e.category === "program" && /intrusion|hack|access/.test(text);
+  if (key === "healing") return s.recoveryAmount > 0;
+  if (key === "buffers") return s.temporaryAmount > 0;
+  if (key === "restoration") return /restore.*focus|restores.*bandwidth|focus recovery/.test(text) && e.category === "equipment";
+  if (key === "tools") return d === "Tools";
+  if (key === "communications") return d === "Communications";
+  if (key === "scanners") return d === "Surveillance";
+  if (key === "ship-weapons") return e.category === "ship-module" && /weapon|gunnery|turret|battery/.test(plain(d + " " + e.name));
+  if (key === "propulsion") return e.category === "ship-module" && /engine|reactor|propulsion|hyperdrive|power/.test(text + " " + plain(d));
+  if (key === "navigation") return e.category === "ship-module" && /navigation|course|routing/.test(text + " " + plain(d));
+  if (key === "cargo-modules") return e.category === "ship-module" && /cargo|storage|medical|rescue|survival/.test(text + " " + plain(d));
+  if (key === "components") return d === "Components";
+  if (key === "data-chips") return d === "Data chips";
+  if (key === "living-metal") return d === "Living metal";
+  if (key === "creature") return e.category === "enemy" && e.kind === "Creature";
+  if (key === "mechanical-entities") return e.category === "enemy" && ["Mech", "Hovercraft", "Tank", "Battleship", "Transport ship"].includes(e.kind);
+  if (key === "rules") return e.category === "rule";
+  if (key === "setting-guides") return e.category === "rule" && /atlas|setting|station|galaxy|mission/.test(text);
+  return e.category === key;
+}
+function buildEntries(records, extras = []) {
+  const seen = /* @__PURE__ */ new Map();
+  return [...records, ...extras].map((source, index) => {
+    const base = source.id || entryId(source), n = seen.get(base) || 0;
+    seen.set(base, n + 1);
+    const entry = { ...source, id: n ? base + "-" + n : base, index, origin: source.origin || "catalogue" };
+    entry.search = plain([entry.name, entry.description, entry.detail, entry.example, entry.category, entry.faction, entry.kind, entry.sourceSkill?.attribute, JSON.stringify(entry.source?.system || {}), entry.tags, entry.facts?.flat().join(" ")].join(" "));
+    entry.groupId = source.groupId || groups2.find((g) => onShelf(entry, g.id))?.id || "utilities";
+    return entry;
+  });
+}
+function compatibility(e, c, { powerLimit = Infinity } = {}) {
+  const s = e.source?.system || {}, reasons = [];
+  let context = false;
+  if (!c) return { state: "context", reasons: ["Choose a character to check personal requirements."], owned: false };
+  const ai = c.role === "ai";
+  if (e.category === "program" && !ai) reasons.push("Requires an AI sheet.");
+  if (e.category === "ability" && ai) reasons.push("Requires an Operator sheet.");
+  if (e.category === "overseer-actions" && c.duty !== "overseer" && !c.fleet?.station) reasons.push("Requires Overseer duty.");
+  if (s.level > c.rank) reasons.push("Requires level " + s.level + ".");
+  if (s.classId && s.classId !== c.classId) reasons.push("Requires the listed class: " + s.classId + ".");
+  if (e.role && e.role !== c.role) reasons.push("Uses the " + (e.role === "ai" ? "AI" : "Operator") + " skill system.");
+  if (e.source?.type === "armor" && ai) reasons.push("Body armor is equipped on an Operator sheet.");
+  if (s.recoveryTrack === "integrity" && !ai) reasons.push("Repairs AI Integrity; does not heal an Operator.");
+  if (s.fieldSupply && s.recoveryTrack === "vitality" && ai && !s.temporaryAmount) reasons.push("Body treatment requires an Operator sheet.");
+  if (s.department === "Stims" && ai) reasons.push("Body stims do not modify AI attributes.");
+  const requirement = String(s.requirement || "");
+  if (/\bOperator\b/i.test(requirement) && ai && !/Operator.*\bAI\b/i.test(requirement)) reasons.push("Requires an Operator body or sheet; cosmetic forms do not change this.");
+  if (/\bAI core\b|\bAI only\b/i.test(requirement) && !ai) reasons.push("Requires an AI core.");
+  const skillMatches = [...requirement.matchAll(/\b(Trained|Expert|Master)\s+([A-Z][A-Za-z]+(?:\s+[A-Z][a-z]+)?)/g)].map(([, tier, name]) => ({ name, tier, value: { Trained: 15, Expert: 25, Master: 35 }[tier] }));
+  const missing = skillMatches.filter((r) => (c.skills?.[r.name] || 0) < r.value);
+  if (missing.length && (!/\bor\b/i.test(requirement) || missing.length === skillMatches.length)) reasons.push("Missing training: " + missing.map((r) => r.tier + " " + r.name).join(", ") + ".");
+  const known = (c.powers || []).some((p) => p.name === (e.source?.name || e.name) && p.type === e.source?.type);
+  if (e.category === "ability" && !known && (c.powers || []).length >= powerLimit) reasons.push("All learned ability slots are full.");
+  const hardFailures = reasons.length;
+  if (e.category === "ship-module") {
+    context = true;
+    reasons.push("Install in a shipyard; hull blocks, power and bay capacity are checked there.");
+  }
+  if (requirement && skillMatches.length === 0 && !reasons.length) {
+    context = true;
+    reasons.push("Check at the table: " + requirement);
+  }
+  const owned = known || (c.supplies || []).some((r) => r.name === (e.source?.name || e.name)) || (c.weapons || []).some((w) => w.name === (e.source?.name || e.name));
+  return { state: hardFailures ? "blocked" : context ? "context" : "eligible", reasons: reasons.length ? reasons : ["No unmet structured character requirements. Follow the listed effect and scene restrictions."], owned, known };
+}
+function statRows(e, market, grade) {
+  const s = e.source?.system || {}, rows = [], add = (k, v) => {
+    if (v !== void 0 && v !== null && v !== "") rows.push([k, v]);
+  };
+  const q = e.source && ["equipment", "ship-module"].includes(e.category) ? market.quality(e.source, grade || s.stockGrade || "Regular") : null;
+  const stats = q ? market.stats(e.source, q) : {};
+  if (q) {
+    add("Grade", q);
+    add("Availability", q === "Archeo-tech" ? "Recovered or awarded; not sold" : "Catalogue stock");
+    add("Price", market.price(e.source, q) + " Cr");
+  }
+  if (e.source?.type === "weapon") {
+    add("Damage", s.damageDice && stats.base === s.base ? s.damageDice : stats.base != null ? market.damageFormula?.(stats.base) : s.damageDice);
+    add("Damage type", s.damageType);
+    add("Pierce", stats.pierce);
+    add("Range", stats.range || s.range);
+    if (stats.mag > 0) add("Magazine", stats.mag);
+    if (s.reloads > 0) add("Reloads", s.reloads);
+    add("Attack skill", s.skill);
+    add("Traits", s.tags);
+  }
+  if (e.source?.type === "armor") {
+    add("Armor rating", stats.rating);
+    add("Construction", s.construction);
+    add("Equipment slots", stats.slots);
+  }
+  if (s.shieldMechanism) {
+    add("Coverage", s.shieldCoverage);
+    add("Mechanism", s.shieldMechanism);
+    add("Capacity", stats.capacity);
+  }
+  if (e.source && ["ability", "program"].includes(e.category)) {
+    add("Level", s.level);
+    add("Cost", s.cost + " " + (e.category === "program" ? "Bandwidth" : "Focus"));
+    add("Timing", s.timing);
+    add("Skill", s.skill);
+    add("Range", s.range);
+    add("Damage", s.damageDice);
+  }
+  if (e.category.endsWith("-skills")) {
+    add("Attribute", e.sourceSkill?.attribute);
+    add("Example", e.example);
+  }
+  if (e.category === "ship-module") {
+    add("Wear per damage step", stats.wear != null ? stats.wear + "%" : null);
+    add("Crew test bonus", stats.bonus != null ? "+" + stats.bonus : null);
+    for (const k of ["slots", "power", "blocks"]) add(k[0].toUpperCase() + k.slice(1), s[k]);
+    if (s.power == null) {
+      const power = String(s.description).match(/\b(\d+) power\b/);
+      if (power) add("Power", Number(power[1]));
+    }
+  }
+  if (s.recoveryAmount) {
+    add("Recovery", s.recoveryAmount + " " + (s.recoveryTrack === "integrity" ? "Integrity" : "HP"));
+  }
+  if (s.recoveryText) add("Recovery details", s.recoveryText);
+  if (s.temporaryAmount) {
+    add("Temporary HP", s.temporaryAmount);
+    add("Decay per own turn", s.decayPerTurn);
+  }
+  if (s.fieldSupply) add("Uses", "Single use");
+  else if (stats.uses != null) add("Uses per resupply", stats.uses);
+  const duration = String(s.description || "").match(/Duration:\s*([^.]*)/i);
+  if (duration) add("Duration", duration[1]);
+  add("Requires", s.requirement || e.requirement);
+  if (e.category === "enemy") for (const [key, value] of [["Classification", e.kind], ["Faction / habitat", e.faction], [e.track, e.hp], ["Armor", e.armor], ["Move", e.move], ["Weapon", e.weapon], ["Attack TN", e.tn], ["Damage", e.dice + " " + e.dtype], ["Range", e.range], ["Security", e.security], ["Threat", e.threat]]) add(key, value);
+  for (const row of e.facts || []) add(row[0], row[1]);
+  return rows;
+}
+var compareFamily = (e) => !e?.source ? null : e.category === "program" ? "program" : e.category === "ability" ? "ability" : e.category === "ship-module" ? "ship-module" : e.source?.type === "weapon" ? "weapon" : e.source?.type === "armor" ? "armor" : /Cybernetics|Implants/.test(e.source?.system.department) ? "augmentation" : e.source?.system.department === "Shields" ? "shield" : null;
+function numericFacts(e, market, grade) {
+  if (!e?.source) return {};
+  if (["program", "ability"].includes(e.category)) return { level: e.source.system.level, cost: e.source.system.cost };
+  const s = e.source?.system || {}, q = market.quality(e.source, grade || s.stockGrade || "Regular"), v = market.stats(e.source, q);
+  return Object.fromEntries(Object.entries({ price: market.price(e.source, q), damage: v.base, pierce: v.pierce, defense: v.rating, capacity: v.capacity, uses: v.uses, bonus: v.bonus, wear: v.wear, level: s.level, power: s.power, slots: s.slots }).filter(([, value]) => typeof value === "number"));
+}
+var str = (v, max = 4e3) => typeof v === "string" ? v.slice(0, max) : "";
+function safeImage(v) {
+  return typeof v === "string" && v.length < 9e5 && (/^(?:https?:\/\/)[^\s<>"']+$/i.test(v) || /^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(v)) ? v : "";
+}
+function normalizeManaged(raw) {
+  if (!raw || !Array.isArray(raw.entries) || raw.entries.length > 500) throw Error("Choose an archive with at most 500 records.");
+  const seen = /* @__PURE__ */ new Set();
+  const entries = raw.entries.map((e) => {
+    if (!e || typeof e.id !== "string" || !/^[\w-]{1,100}$/.test(e.id) || seen.has(e.id) || !str(e.name, 100).trim()) throw Error("Every record needs a unique ID and name.");
+    seen.add(e.id);
+    const date = (v) => typeof v === "string" && Number.isFinite(Date.parse(v)) ? new Date(v).toISOString() : "";
+    return { id: e.id, baseId: str(e.baseId, 100), name: str(e.name, 100), description: str(e.description, 8e3), category: str(e.category, 60) || "reference", groupId: str(e.groupId, 100) || "gameplay", tags: str(e.tags, 500), requirement: str(e.requirement, 1e3), image: safeImage(e.image), visibility: ["Public", "GM Only", "Hidden", "Restricted", "Undiscovered", "Unlocked"].includes(e.visibility) ? e.visibility : "Hidden", unlock: str(e.unlock, 500), archived: e.archived === true, createdAt: date(e.createdAt), updatedAt: date(e.updatedAt), facts: (Array.isArray(e.facts) ? e.facts : []).filter((r) => Array.isArray(r) && r.length === 2 && ["string", "number"].includes(typeof r[1])).slice(0, 25).map(([k, v]) => [String(k).slice(0, 60), String(v).slice(0, 600)]) };
+  });
+  const categories = (Array.isArray(raw.categories) ? raw.categories : []).slice(0, 50).filter((c) => c && typeof c.id === "string" && /^[\w-]{1,100}$/.test(c.id)).map((c) => ({ id: c.id, name: str(c.name, 70), parent: str(c.parent, 100) }));
+  const categoryIds = new Set(groups2.flatMap((g) => [g.id, ...g.children.map(([id]) => id)]));
+  for (const c of categories) {
+    if (categoryIds.has(c.id) || !c.name.trim()) throw Error("Categories need unique IDs and names.");
+    categoryIds.add(c.id);
+  }
+  const parents = new Map(categories.map((c) => [c.id, c.parent]));
+  for (const c of categories) {
+    const path = /* @__PURE__ */ new Set([c.id]);
+    let parent = c.parent;
+    while (parent) {
+      if (path.has(parent) || !categoryIds.has(parent)) throw Error("Category parents must exist and cannot form a cycle.");
+      path.add(parent);
+      parent = parents.get(parent);
+    }
+  }
+  return { version: 1, entries, categories };
+}
+function publicPublication(raw) {
+  const clean = normalizeManaged(raw);
+  const entries = clean.entries.filter((e) => ["Public", "Unlocked"].includes(e.visibility));
+  const used = new Set(entries.map((e) => e.groupId));
+  for (let i = 0; i < clean.categories.length; i++) for (const c of clean.categories) if (used.has(c.id)) used.add(c.parent);
+  return { ...clean, entries, categories: clean.categories.filter((c) => used.has(c.id)) };
+}
+function mergePublished(base, raw) {
+  let published;
+  try {
+    published = publicPublication(raw || { entries: [] });
+  } catch {
+    return base;
+  }
+  const overrides = new Map(published.entries.filter((e) => e.baseId).map((e) => [e.baseId, e]));
+  const entries = base.map((e) => {
+    const patch = overrides.get(e.id);
+    return patch ? { ...e, name: patch.name, description: patch.description, groupId: patch.groupId, tags: patch.tags, image: patch.image, archived: patch.archived, updatedAt: patch.updatedAt, facts: patch.facts, origin: "campaign", search: plain(e.search + " " + patch.name + " " + patch.description + " " + patch.tags) } : e;
+  });
+  entries.push(...buildEntries(published.entries.filter((e) => !e.baseId).map((e) => ({ ...e, origin: "campaign" }))));
+  const categories = new Map(published.categories.map((c) => [c.id, c]));
+  return entries.filter((e) => !e.archived).map((e) => {
+    const ancestors = [];
+    let parent = categories.get(e.groupId)?.parent;
+    while (parent) {
+      ancestors.push(parent);
+      parent = categories.get(parent)?.parent;
+    }
+    return { ...e, ancestorGroups: ancestors, groupLabel: categories.get(e.groupId)?.name };
+  });
+}
+function normalizePersonal(raw) {
+  const ids = (v) => [...new Set((Array.isArray(v) ? v : []).filter((id) => typeof id === "string" && id.length <= 100))].slice(0, 2e3);
+  return { favorites: ids(raw?.favorites), bookmarks: ids(raw?.bookmarks), wishlist: ids(raw?.wishlist), history: (Array.isArray(raw?.history) ? raw.history : []).filter((r) => r && typeof r.id === "string").slice(0, 100).map((r) => ({ id: r.id, count: Math.min(99999, Math.max(1, Number(r.count) || 1)), at: str(r.at, 40) })), collections: (Array.isArray(raw?.collections) ? raw.collections : []).filter((c) => c && typeof c.id === "string").slice(0, 40).map((c) => ({ id: str(c.id, 80), name: str(c.name, 70), ids: ids(c.ids) })), view: ["grid", "list", "compact"].includes(raw?.view) ? raw.view : "grid" };
+}
+
+// source/game/archive-manager.js
+var clone = (v) => structuredClone(v);
+function download(name, data) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1e3);
+}
+function openArchiveManager(api, initialId) {
+  if (!api.canManage()) throw Error("Administrator publishing is unavailable in this workspace.");
+  let state = normalizeManaged(api.getManaged() || { entries: [] }), selected = initialId || "", pending = null, busy = false;
+  const dialog = document.createElement("dialog");
+  dialog.id = "archive-manager";
+  dialog.className = "archive-manager";
+  dialog.setAttribute("aria-labelledby", "archive-manager-title");
+  const base = new Map(api.base.map((e) => [e.id, e]));
+  const now = () => (/* @__PURE__ */ new Date()).toISOString();
+  function original(id) {
+    return state.entries.find((e) => e.id === id) || base.get(id);
+  }
+  function draftFor(id) {
+    const record = state.entries.find((e2) => e2.id === id || e2.baseId === id);
+    if (record) return clone(record);
+    const e = base.get(id);
+    return e ? { id: "override-" + id, baseId: id, name: e.name, description: e.description || "", groupId: e.groupId, category: e.category, visibility: "Public", tags: e.source?.system.tags || "", facts: [], createdAt: "", updatedAt: "" } : null;
+  }
+  function newRecord() {
+    return { id: "record-" + crypto.randomUUID(), name: "", description: "", groupId: "gameplay", category: "reference", visibility: "GM Only", tags: "", requirement: "", image: "", facts: [], createdAt: now(), updatedAt: now(), archived: false };
+  }
+  const option = (v, label, current) => `<option value="${escapeHTML(v)}" ${v === current ? "selected" : ""}>${escapeHTML(label)}</option>`;
+  function form() {
+    if (!pending) return "<p>Select a catalogue record to edit its public presentation, or create a campaign reference.</p>";
+    return `<h3>${pending.baseId ? "Catalogue presentation override" : "Campaign reference"}</h3><label>Entry name<input name="recordName" maxlength="100" required value="${escapeHTML(pending.name)}"></label><label>Collection<select name="recordGroup">${[...groups2, ...state.categories].map((g) => option(g.id, g.name, pending.groupId)).join("")}</select></label><label>Classification<input name="recordType" maxlength="60" value="${escapeHTML(pending.category)}"></label><label>Description & mechanical guidance<textarea name="recordDescription" maxlength="8000" rows="6">${escapeHTML(pending.description)}</textarea></label><label>Requirements<input name="recordRequirement" maxlength="1000" value="${escapeHTML(pending.requirement || "")}"></label><label>Tags<input name="recordTags" maxlength="500" value="${escapeHTML(pending.tags || "")}"></label><label>Visibility<select name="recordVisibility" ${pending.baseId ? "disabled" : ""}>${["Public", "GM Only", "Hidden", "Restricted", "Undiscovered", "Unlocked"].map((v) => option(v, v, pending.visibility)).join("")}</select></label><label>Discovery / unlock note<input name="recordUnlock" maxlength="500" value="${escapeHTML(pending.unlock || "")}"></label><label>Illustration URL<input name="recordImage" type="url" value="${escapeHTML(pending.image?.startsWith("http") ? pending.image : "")}" placeholder="https://..."></label><label>Upload illustration<input data-manager-image type="file" accept="image/png,image/jpeg,image/webp"></label>${pending.image ? `<img class="manager-image" src="${escapeHTML(pending.image)}" alt="Entry illustration"><button type="button" data-manager="clear-image">Remove illustration</button>` : ""}<label>Reference facts (one Label: value per line)<textarea name="recordFacts" rows="4">${escapeHTML((pending.facts || []).map(([k, v]) => k + ": " + v).join("\n"))}</textarea></label><label class="archive-check"><input name="recordArchived" type="checkbox" ${pending.archived ? "checked" : ""}>Archive this reference</label><p class="archive-note">${pending.baseId ? "Built-in rules and statistics remain canonical. The shipped catalogue is public and cannot be made secret by an interface override." : "Private, hidden, restricted and undiscovered references stay in your administrator workspace. Public and globally unlocked references can be published."}</p><div class="manager-actions"><button type="button" data-manager="preview">Preview entry</button><button type="submit" class="primary">Save private draft</button><button type="button" data-manager="duplicate">Duplicate</button></div><div class="manager-entry-preview" hidden></div>`;
+  }
+  function render() {
+    dialog.innerHTML = `<header><div><p class="eyebrow">AUTHORIZED ARCHIVE OPERATIONS</p><h2 id="archive-manager-title">Compendium management</h2></div><button type="button" data-manager="close">Close</button></header><p class="archive-note">Drafts are private to this administrator workspace. Publishing shares only public or globally unlocked records with the campaign.</p><div class="manager-toolbar"><button type="button" data-manager="new">Create entry</button><button type="button" data-manager="export">Export draft archive</button><label class="button">Import archive<input type="file" data-manager-import accept="application/json,.json" hidden></label><button type="button" data-manager="publish-preview">Review publication</button></div><div class="manager-layout"><aside><label>Find records<input type="search" data-manager-search placeholder="Name or tag"></label><div class="manager-records">${[...state.entries, ...api.base.filter((e) => !state.entries.some((r) => r.baseId === e.id))].map((e) => `<div data-manager-search-text="${escapeHTML((e.name + " " + (e.tags || "")).toLowerCase())}"><label class="archive-check"><input type="checkbox" data-bulk-record="${escapeHTML(e.id)}" aria-label="Select ${escapeHTML(e.name)}"></label><button type="button" data-edit-record="${escapeHTML(e.id)}" aria-pressed="${selected === e.id}">${escapeHTML(e.name || "Untitled draft")}<small>${escapeHTML(e.visibility || "Public catalogue")}${e.archived ? " \xB7 Archived" : ""}</small></button></div>`).join("")}</div><details><summary>Bulk update selected references</summary><label>Move to collection<select data-bulk-group><option value="">Keep collection</option>${[...groups2, ...state.categories].map((g) => option(g.id, g.name, "")).join("")}</select></label><label>Replace tags<input data-bulk-tags placeholder="Leave blank to keep tags"></label><button type="button" data-manager="bulk">Apply to selected drafts</button></details><details><summary>Manage campaign categories</summary><label>Category name<input data-category-name maxlength="70"></label><label>Parent collection<select data-category-parent>${groups2.map((g) => option(g.id, g.name, "")).join("")}</select></label><button type="button" data-manager="category-add">Create category</button><ul>${state.categories.map((c) => `<li>${escapeHTML(c.name)} <button type="button" data-delete-category="${escapeHTML(c.id)}" aria-label="Delete ${escapeHTML(c.name)} category">Delete</button></li>`).join("")}</ul></details></aside><form class="manager-form">${form()}</form></div><section class="manager-publish-review" hidden></section><p class="manager-status" role="status"></p>`;
+  }
+  const status = (s, error = false) => {
+    const n = dialog.querySelector(".manager-status");
+    n.textContent = s;
+    n.dataset.error = String(error);
+  };
+  function read() {
+    const f = dialog.querySelector("form").elements;
+    const image = f.namedItem("recordImage").value.trim();
+    if (image && !safeImage(image)) throw Error("Choose an HTTPS image URL.");
+    const facts = f.namedItem("recordFacts").value.split("\n").filter(Boolean).map((line) => {
+      const i = line.indexOf(":");
+      if (i < 1) throw Error("Use Label: value for each fact.");
+      return [line.slice(0, i).trim(), line.slice(i + 1).trim()];
+    });
+    return { ...pending, name: f.namedItem("recordName").value.trim(), description: f.namedItem("recordDescription").value, groupId: f.namedItem("recordGroup").value, category: f.namedItem("recordType").value, tags: f.namedItem("recordTags").value, requirement: f.namedItem("recordRequirement").value, visibility: pending.baseId ? "Public" : f.namedItem("recordVisibility").value, unlock: f.namedItem("recordUnlock").value, image: image || pending.image || "", facts, archived: f.namedItem("recordArchived").checked, createdAt: pending.createdAt || now(), updatedAt: now() };
+  }
+  async function persist() {
+    if (!api.canManage()) throw Error("Administrator publishing is unavailable.");
+    state = normalizeManaged(state);
+    await api.setManaged(clone(state));
+  }
+  dialog.addEventListener("input", (e) => {
+    if (e.target.hasAttribute("data-manager-search")) {
+      const q = e.target.value.toLowerCase();
+      for (const row of dialog.querySelectorAll("[data-manager-search-text]")) row.hidden = !row.dataset.managerSearchText.includes(q);
+    }
+  });
+  dialog.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (busy) return;
+    try {
+      pending = read();
+      if (!pending.name) throw Error("Enter an entry name.");
+      const next = state.entries.filter((e) => e.id !== pending.id);
+      next.push(pending);
+      state = { ...state, entries: next };
+      await persist();
+      selected = pending.id;
+      render();
+      status("Private draft saved. Review publication to share public records.");
+    } catch (error) {
+      status(error.message, true);
+    }
+  });
+  dialog.addEventListener("change", async (event) => {
+    const el = event.target;
+    if (el.hasAttribute("data-manager-import")) {
+      try {
+        const file = el.files[0];
+        if (!file) return;
+        if (file.size > 8e6) throw Error("Use an archive under 8 MB.");
+        state = normalizeManaged(JSON.parse(await file.text()));
+        await persist();
+        pending = null;
+        selected = "";
+        render();
+        status("Validated archive imported into private drafts.");
+      } catch (error) {
+        status(error.message, true);
+      }
+    }
+    if (el.hasAttribute("data-manager-image")) {
+      try {
+        const file = el.files[0];
+        if (!file) return;
+        if (file.size > 1e6 || !["image/png", "image/jpeg", "image/webp"].includes(file.type)) throw Error("Choose a PNG, JPEG or WebP under 1 MB.");
+        const image = await createImageBitmap(file);
+        const canvas = document.createElement("canvas");
+        const scale = Math.min(1, 640 / Math.max(image.width, image.height));
+        canvas.width = Math.round(image.width * scale);
+        canvas.height = Math.round(image.height * scale);
+        canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+        image.close();
+        const current = read();
+        pending = { ...current, image: canvas.toDataURL("image/webp", 0.85) };
+        render();
+        status("Illustration ready. Save the draft to keep it.");
+      } catch (error) {
+        status(error.message, true);
+      }
+    }
+  });
+  dialog.addEventListener("click", async (event) => {
+    const b = event.target.closest("button");
+    if (!b || busy) return;
+    try {
+      if (b.dataset.editRecord) {
+        selected = b.dataset.editRecord;
+        pending = draftFor(selected);
+        render();
+        return;
+      }
+      if (b.dataset.deleteCategory) {
+        const id = b.dataset.deleteCategory;
+        if (state.entries.some((e) => e.groupId === id) || state.categories.some((c) => c.parent === id)) throw Error("Move this category\u2019s entries before deleting it.");
+        state.categories = state.categories.filter((c) => c.id !== id);
+        await persist();
+        render();
+        return;
+      }
+      const action = b.dataset.manager;
+      if (action === "close") {
+        dialog.close();
+        return;
+      }
+      if (action === "new") {
+        pending = newRecord();
+        selected = pending.id;
+        render();
+        return;
+      }
+      if (action === "clear-image") {
+        pending = { ...read(), image: "" };
+        render();
+        return;
+      }
+      if (action === "preview") {
+        pending = read();
+        const box = dialog.querySelector(".manager-entry-preview");
+        box.hidden = false;
+        box.innerHTML = `<h3>${escapeHTML(pending.name)}</h3><p>${escapeHTML(pending.description)}</p><dl>${pending.facts.map(([k, v]) => `<dt>${escapeHTML(k)}</dt><dd>${escapeHTML(v)}</dd>`).join("")}</dl><small>${escapeHTML(pending.visibility)}</small>`;
+        return;
+      }
+      if (action === "duplicate") {
+        pending = { ...read(), id: "record-" + crypto.randomUUID(), baseId: "", name: read().name + " copy", visibility: "GM Only", createdAt: now(), updatedAt: now() };
+        selected = pending.id;
+        render();
+        return;
+      }
+      if (action === "export") {
+        download("Astari-private-archive.json", state);
+        return;
+      }
+      if (action === "category-add") {
+        const name = dialog.querySelector("[data-category-name]").value.trim();
+        if (!name) throw Error("Enter a category name.");
+        state.categories.push({ id: "collection-" + crypto.randomUUID(), name, parent: dialog.querySelector("[data-category-parent]").value });
+        await persist();
+        render();
+        status("Campaign category created.");
+        return;
+      }
+      if (action === "bulk") {
+        const ids = [...dialog.querySelectorAll("[data-bulk-record]:checked")].map((n) => n.dataset.bulkRecord);
+        if (!ids.length) throw Error("Select at least one record.");
+        const group = dialog.querySelector("[data-bulk-group]").value, tags = dialog.querySelector("[data-bulk-tags]").value.trim();
+        for (const id of ids) {
+          const entry = draftFor(id);
+          if (!entry) continue;
+          if (group) entry.groupId = group;
+          if (tags) entry.tags = tags;
+          entry.updatedAt = now();
+          state.entries = state.entries.filter((e) => e.id !== entry.id);
+          state.entries.push(entry);
+        }
+        await persist();
+        pending = draftFor(selected);
+        render();
+        status(ids.length + " private drafts updated.");
+        return;
+      }
+      if (action === "publish-preview") {
+        const publication = publicPublication(state), box = dialog.querySelector(".manager-publish-review");
+        box.hidden = false;
+        box.innerHTML = `<h3>Review publication</h3><p>${publication.entries.length} public/unlocked references. ${state.entries.length - publication.entries.length} private references excluded.</p><ul>${publication.entries.map((e) => `<li>${escapeHTML(e.name)} \xB7 ${escapeHTML(e.visibility)}${e.archived ? " \xB7 Archived" : ""}</li>`).join("")}</ul><button type="button" data-manager="publish" class="primary">Publish archive</button>`;
+        box.scrollIntoView({ block: "nearest" });
+        return;
+      }
+      if (action === "publish") {
+        busy = true;
+        await persist();
+        if (!api.canManage()) throw Error("Administrator publishing is unavailable.");
+        await api.publish(publicPublication(state));
+        api.onPublished();
+        status("Public archive published. Private references were not included.");
+      }
+    } catch (error) {
+      status(error.message || "The archive operation failed.", true);
+    } finally {
+      busy = false;
+    }
+  });
+  dialog.addEventListener("close", () => dialog.remove(), { once: true });
+  document.body.append(dialog);
+  pending = draftFor(selected);
+  render();
+  dialog.showModal();
+  return dialog;
+}
+
+// source/game/archive-ui.js
+var icon = (e) => e.category === "enemy" ? "enemy" : e.category === "program" ? "chip" : e.category === "ability" ? "ability" : e.category.endsWith("-skills") ? "skills" : e.category === "ship-module" ? "turret" : e.source?.type === "weapon" ? "ranged" : e.source?.type === "armor" ? "suit" : /Cybernetics|Implants/.test(e.source?.system.department) ? "implant" : e.source?.system.department === "Medical" ? "medical" : "case";
+var pict = (e) => e.image || safeImage(e.source?.img);
+var glyph = (e) => `<i class="stock-illustration stock-${icon(e)}" aria-hidden="true"></i>`;
+function entryDetails(e, api, grade, actions = "") {
+  const source = e.source, s = source?.system, character = api.character?.(), access = compatibility(e, character, { powerLimit: api.powerLimit?.(character) });
+  const guide = s ? ["program", "ability"].includes(e.category) ? powerGuide(source) : ["equipment", "ship-module"].includes(e.category) ? equipmentGuide(source, api.market.detail(source, grade || s.stockGrade || "Regular")) : null : e.sourceSkill ? skillGuide(e.sourceSkill, e.role) : null;
+  return `<div class="archive-detail" data-record="${escapeHTML(e.id)}"><div class="archive-detail-art">${pict(e) ? `<img data-archive-image src="${escapeHTML(pict(e))}" alt="${escapeHTML(e.name)} illustration" loading="lazy" referrerpolicy="no-referrer">` : ""}${glyph(e)}</div><p class="eyebrow">${escapeHTML(e.groupLabel || groupName(e.groupId))} / ${escapeHTML(s?.department || e.category)}</p><h2>${escapeHTML(e.name)}</h2>${e.updatedAt ? `<small>Updated ${escapeHTML(e.updatedAt.slice(0, 10))} UTC</small>` : ""}<dl class="archive-facts">${statRows(e, api.market, grade).map(([k, v]) => `<dt>${escapeHTML(k)}</dt><dd>${escapeHTML(v)}</dd>`).join("")}</dl>${effectMarkup(e.description || "No description supplied for this reference.")}${api.damageEffects?.[s?.damageType] ? "<details><summary>Damage type: " + escapeHTML(s.damageType) + "</summary><p>" + escapeHTML(api.damageEffects[s.damageType]) + "</p></details>" : ""}${guide ? guideMarkup(guide, e.sourceSkill ? "When and how to roll" : "Use at the table") : ""}${e.requirement && !s ? `<p><b>Requires</b> ${escapeHTML(e.requirement)}</p>` : ""}${e.unlock ? `<p><b>Discovery note</b> ${escapeHTML(e.unlock)}</p>` : ""}<section class="archive-compatibility" data-state="${access.state}"><h3>${access.state === "blocked" ? "Requirements not met" : access.state === "eligible" ? "Character requirements checked" : "Context & compatibility"}</h3><ul>${access.reasons.map((r) => `<li>${escapeHTML(r)}</li>`).join("")}</ul><p>Cosmetic body and AI forms do not change gameplay requirements.</p></section>${actions}</div>`;
+}
+function createCompendiumArchive(api) {
+  const root = document.getElementById("compendium-view"), $ = (id) => root.querySelector("#" + id), workbench = root.querySelector(".archive-workbench");
+  const base = buildEntries(api.entries, api.extraEntries || []);
+  let entries = [], index = /* @__PURE__ */ new Map(), publishedCategories = [], publicKey = "", personal = normalizePersonal(api.getPersonal()), page = 0, selected = "", grade = "", lastFilter = "", mode = "home", personalFilter = "", compare = [], lastCharacter = "", lastPreviewKey = "";
+  const filterIds = ["compendium-search", "compendium-category", "compendium-grade", "compendium-department", "compendium-facet", "compendium-intent", "enemy-faction", "enemy-kind", "archive-compatibility", "archive-level", "archive-price", "archive-availability"];
+  const value = (id) => $(id).value;
+  const status = (s, error = false) => {
+    $("archive-status").textContent = s;
+    $("archive-status").dataset.error = String(error);
+  };
+  const persist = () => {
+    api.setPersonal(personal);
+  };
+  function refresh() {
+    const published = api.getPublic?.() || { entries: [] }, key = JSON.stringify(published);
+    if (key === publicKey && entries.length) return;
+    publicKey = key;
+    let safePublished;
+    try {
+      safePublished = publicPublication(published);
+    } catch {
+      safePublished = { entries: [], categories: [] };
+    }
+    publishedCategories = safePublished.categories;
+    entries = mergePublished(base, safePublished);
+    index = new Map(entries.map((e) => [e.id, e]));
+    const categories = [["", "All entries"], ["equipment", "All equipment"], ...groups2.flatMap((g) => [[g.id, g.name], ...g.children.filter(([id]) => entries.some((e) => onShelf(e, id)))]), ...publishedCategories.map((c) => [c.id, c.name])];
+    const prior = value("compendium-category");
+    $("compendium-category").innerHTML = categories.map(([id, name]) => `<option value="${escapeHTML(id)}">${escapeHTML(name)}</option>`).join("");
+    $("compendium-category").value = prior;
+    const depts = [...new Set(entries.map((e) => e.source?.system.department).filter(Boolean))].sort();
+    $("compendium-department").innerHTML = '<option value="">All departments</option>' + depts.map((d) => `<option>${escapeHTML(d)}</option>`).join("");
+    const facets = [...new Set(entries.flatMap((e) => [e.source?.system.damageType, e.source?.system.construction, e.source?.system.shieldMechanism]).filter(Boolean))].sort();
+    $("compendium-facet").innerHTML = '<option value="">All specifications</option>' + facets.map((d) => `<option>${escapeHTML(d)}</option>`).join("");
+    navigation();
+  }
+  function navigation() {
+    const nav = $("collection-list"), open = new Set([...nav.querySelectorAll("details[open]")].map((n) => n.dataset.group));
+    const button = (id, name) => `<button type="button" data-shelf="${escapeHTML(id)}" aria-pressed="${value("compendium-category") === id}"><span>${escapeHTML(name)}</span><small>${entries.filter((e) => onShelf(e, id)).length}</small></button>`;
+    const customChildren = (parent) => publishedCategories.filter((c) => c.parent === parent && entries.some((e) => onShelf(e, c.id))).map((c) => '<details data-group="' + escapeHTML(c.id) + '" ' + (open.has(c.id) ? "open" : "") + "><summary>" + escapeHTML(c.name) + "</summary>" + button(c.id, "Browse " + c.name) + customChildren(c.id) + "</details>").join("");
+    nav.innerHTML = button("", "All entries") + button("equipment", "All equipment") + groups2.filter((g) => entries.some((e) => onShelf(e, g.id))).map((g) => `<details data-group="${g.id}" ${open.has(g.id) ? "open" : ""}><summary><i class="stock-illustration stock-${g.icon}" aria-hidden="true"></i>${escapeHTML(g.name)}<small>${entries.filter((e) => onShelf(e, g.id)).length}</small></summary><button type="button" data-archive-group="${g.id}">Browse collection \u2197</button>${g.children.filter(([id]) => entries.some((e) => onShelf(e, id))).map(([id, name]) => button(id, name) + customChildren(id)).join("")}${customChildren(g.id)}</details>`).join("");
+    nav.insertAdjacentHTML("beforeend", customChildren(""));
+    personalNavigation();
+  }
+  function personalNavigation() {
+    const count = (ids) => ids.filter((id) => index.has(id)).length;
+    $("archive-personal-nav").innerHTML = `<h3>YOUR ARCHIVE</h3>${[["favorites", "Favorites", personal.favorites], ["bookmarks", "Bookmarks", personal.bookmarks], ["wishlist", "Equipment wishlist", personal.wishlist], ["recent", "Recently viewed", personal.history.map((h) => h.id)]].map(([id, label, ids]) => `<button type="button" data-personal="${id}">${label}<small>${count(ids)}</small></button>`).join("")}<h3>PERSONAL COLLECTIONS</h3>${personal.collections.map((c) => `<button type="button" data-personal="${escapeHTML(c.id)}">${escapeHTML(c.name)}<small>${count(c.ids)}</small></button>`).join("")}<button type="button" data-archive-action="collection-new">+ New collection</button>`;
+  }
+  function choose(id, remember = true) {
+    if (!index.has(id)) {
+      status("This record is unavailable.");
+      return false;
+    }
+    selected = id;
+    grade = value("compendium-grade") || index.get(id).source?.system.stockGrade || "Regular";
+    if (remember) {
+      const prior = personal.history.find((h) => h.id === id);
+      personal.history = [{ id, count: (prior?.count || 0) + 1, at: (/* @__PURE__ */ new Date()).toISOString() }, ...personal.history.filter((h) => h.id !== id)].slice(0, 100);
+      persist();
+      personalNavigation();
+    }
+    const url = new URL(location.href);
+    url.searchParams.set("codex", id);
+    history.replaceState(history.state, "", url);
+    preview();
+    return true;
+  }
+  function card(e) {
+    const s = e.source?.system, c = api.character(), access = compatibility(e, c, { powerLimit: api.powerLimit?.(c) }), q = value("compendium-grade") || s?.stockGrade || "Regular";
+    const brief = s && ["equipment", "ship-module"].includes(e.category) ? api.market.detail(e.source, q) : e.category === "enemy" ? e.dice + " " + e.dtype + " \xB7 TN " + e.tn : s && ["ability", "program"].includes(e.category) ? "Level " + s.level + " \xB7 " + s.cost + (e.category === "program" ? " BW" : " Focus") + " \xB7 " + s.timing : e.detail || e.description;
+    return `<article class="compendium-entry archive-card" data-kind="${escapeHTML(e.category)}" data-department="${escapeHTML(s?.department || e.category)}" data-entry="${escapeHTML(e.id)}" data-selected="${selected === e.id}"><button type="button" class="archive-card-open" data-open-entry="${escapeHTML(e.id)}" aria-label="Inspect ${escapeHTML(e.name)}"><div class="stock-heading">${glyph(e)}<div><small>${escapeHTML(s?.department || groupName(e.groupId))}${s?.stockGrade ? " \xB7 " + escapeHTML(q) : ""}</small><h2>${escapeHTML(e.name)}</h2></div></div><p class="archive-card-stat">${escapeHTML(brief)}</p><p class="archive-card-description">${escapeHTML(e.description)}</p><span class="archive-card-compat" data-state="${access.state}">${access.owned ? "Owned \xB7 " : ""}${access.state === "blocked" ? "Requirements not met" : access.state === "eligible" ? "Requirements checked" : "Context check"}</span></button>${s?.recoveryAmount || s?.temporaryAmount ? `<div class="codex-quickstats"><div><small>${s.temporaryAmount ? "TEMP HP" : "RECOVERY"}</small><strong>+${s.temporaryAmount || s.recoveryAmount} ${s.recoveryTrack === "integrity" ? "Integrity" : "HP"}</strong></div></div>` : ""}<footer><button type="button" data-favorite="${escapeHTML(e.id)}" aria-pressed="${personal.favorites.includes(e.id)}" aria-label="Favorite ${escapeHTML(e.name)}">${personal.favorites.includes(e.id) ? "\u2605" : "\u2606"}</button>${compareFamily(e) ? `<button type="button" data-compare="${escapeHTML(e.id)}">Compare +</button>` : "<span>REFERENCE</span>"}</footer></article>`;
+  }
+  function dashboard() {
+    const c = api.character(), links = (list, empty) => list.length ? `<div class="archive-quick-records">${list.slice(0, 5).map((e) => `<button type="button" data-open-entry="${e.id}">${glyph(e)}<span>${escapeHTML(e.name)}<small>${escapeHTML(groupName(e.groupId))}</small></span></button>`).join("")}</div>` : `<p class="archive-note">${empty}</p>`;
+    const recent = personal.history.map((h) => index.get(h.id)).filter(Boolean), favorite = personal.favorites.map((id) => index.get(id)).filter(Boolean), added = entries.filter((e) => e.createdAt).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), updated = entries.filter((e) => e.updatedAt).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    const recommended = c ? entries.filter((e) => ["ability", "program"].includes(e.category) && compatibility(e, c, { powerLimit: api.powerLimit(c) }).state === "eligible").slice(0, 5) : [];
+    const featured = entries.filter((e) => e.source?.system.recoveryAmount || e.source?.system.temporaryAmount).slice(0, 5);
+    $("archive-dashboard").innerHTML = `<div class="archive-dashboard-intro"><span>GALACTIC KNOWLEDGE NETWORK</span><h2>Find what you need.<br><em>Know how to use it.</em></h2><p>${entries.length} references connected to your campaign's rules and equipment.</p></div><div class="archive-category-cards">${groups2.filter((g) => entries.some((e) => onShelf(e, g.id))).map((g) => `<button type="button" data-archive-group="${g.id}"><i class="stock-illustration stock-${g.icon}" aria-hidden="true"></i><strong>${escapeHTML(g.name)}</strong><p>${escapeHTML(g.description)}</p><span>${entries.filter((e) => onShelf(e, g.id)).length} entries \u2197</span></button>`).join("")}</div><div class="archive-dashboard-lists"><section><h3>Recently viewed</h3>${links(recent, "Open a record to build your viewing history.")}</section><section><h3>Favorites</h3>${links(favorite, "Use the star on any record to keep it here.")}</section><section><h3>${c ? "For " + escapeHTML(c.name) : "Character recommendations"}</h3>${links(recommended, "Select a character to see eligible abilities and programs.")}</section><section><h3>Featured field technology</h3>${links(featured, "No field technology is indexed.")}</section><section><h3>Recently added</h3>${links(added, "Built-in records have no authored dates. Dated campaign publications appear here.")}</section><section><h3>Recently updated</h3>${links(updated, "No dated campaign updates are available.")}</section></div>`;
+  }
+  function related(e) {
+    const s = e.source?.system || {}, text = plain(e.description + " " + s.requirement);
+    return entries.filter((r) => r.id !== e.id && (r.sourceSkill && (r.sourceSkill.name === s.skill || text.includes(plain(r.name))) || r.source?.system.classId && r.source.system.classId === s.classId || r.groupId === e.groupId)).sort((a, b) => Number(Boolean(b.sourceSkill)) - Number(Boolean(a.sourceSkill))).slice(0, 6);
+  }
+  function preview() {
+    const e = index.get(selected);
+    if (!e) {
+      lastPreviewKey = "";
+      $("archive-preview-content").innerHTML = '<div class="archive-preview-empty"><span>\u25C7</span><h2>Select a record</h2><p>Open an entry to inspect its effects and requirements.</p></div>';
+      return;
+    }
+    const s = e.source?.system, c = api.character(), access = compatibility(e, c, { powerLimit: api.powerLimit?.(c) }), isStock = s && ["equipment", "ship-module"].includes(e.category), ownedStock = (c?.supplies || []).some((r) => r.name === e.source?.name && r.quality === grade && r.qty > 0), ownedArmor = ownedStock && e.source?.type === "armor", ownedWeapon = ownedStock && e.source?.type === "weapon" && !(c?.weapons || []).some((w) => w.name === e.source.name && w.quality === grade);
+    const controls = `${isStock ? `<label>Preview grade<select id="archive-preview-grade">${api.market.allowed(e.source).map((q) => `<option ${q === grade ? "selected" : ""}>${escapeHTML(q)}</option>`).join("")}</select></label>` : ""}<div class="archive-record-actions"><button type="button" data-favorite="${e.id}" aria-pressed="${personal.favorites.includes(e.id)}">${personal.favorites.includes(e.id) ? "\u2605 Favorited" : "\u2606 Favorite"}</button><button type="button" data-bookmark="${e.id}" aria-pressed="${personal.bookmarks.includes(e.id)}">Bookmark</button>${compareFamily(e) ? `<button type="button" data-compare="${e.id}">Compare +</button><button type="button" data-archive-action="compare-equipped">Compare with equipped</button>` : ""}<button type="button" data-wishlist="${e.id}" aria-pressed="${personal.wishlist.includes(e.id)}">Wishlist</button><button type="button" data-archive-action="copy-link">Copy link</button></div>${personal.collections.length ? `<label>Add reference to collection<select id="archive-add-collection"><option value="">Choose a collection</option>${personal.collections.map((c2) => `<option value="${escapeHTML(c2.id)}">${escapeHTML(c2.name)}</option>`).join("")}</select></label>` : '<button type="button" data-archive-action="collection-new">Create a personal collection</button>'}<div class="archive-mechanical-actions">${c && isStock && e.category !== "ship-module" ? '<button type="button" data-archive-action="appearance-preview">Preview on character</button>' : ""}${isStock && e.category !== "ship-module" ? '<button type="button" data-archive-action="shop">Find in equipment shop</button>' : ""}${e.category === "ship-module" ? '<button type="button" data-archive-action="shipyard">Inspect in shipyard</button>' : ""}${ownedArmor || ownedWeapon ? `<button type="button" data-archive-action="equip" ${access.state === "blocked" ? "disabled" : ""}>${ownedArmor ? "Equip owned armor" : "Ready owned weapon"}</button>` : ""}${s && ["ability", "program"].includes(e.category) && !access.known ? `<button type="button" data-archive-action="learn" ${!c || access.state === "blocked" ? "disabled" : ""}>Learn ${e.category === "program" ? "program" : "ability"}</button>` : ""}${e.sourceSkill ? `<button type="button" data-archive-action="skill" ${!c || access.state === "blocked" ? "disabled" : ""}>Set skill roll</button>` : ""}${e.link ? `<a class="button" href="#${escapeHTML(e.link)}">Open full reference \u2197</a>` : ""}${e.category === "enemy" ? '<button type="button" data-archive-action="enemy-pdf">Download stat block</button>' : ""}${api.canManage() ? '<button type="button" data-archive-action="edit-entry">Edit reference</button>' : ""}</div><p class="archive-note">Inspecting a record does not grant ownership. Equipment and learned powers use the existing character rules.</p><section class="archive-related"><h3>Related references</h3>${related(e).map((r) => `<button type="button" data-open-entry="${r.id}">${escapeHTML(r.name)} \u2197</button>`).join("") || "<p>No related references are indexed.</p>"}</section>`;
+    $("archive-preview-content").innerHTML = entryDetails(e, api, grade, controls);
+    const key = e.id + "|" + grade;
+    if (lastPreviewKey !== key) root.querySelector(".archive-preview").scrollTop = 0;
+    lastPreviewKey = key;
+  }
+  function filtered() {
+    const q = plain(value("compendium-search")).trim().split(/\s+/).filter(Boolean), cat = value("compendium-category"), c = api.character(), ids = personalFilter === "recent" ? personal.history.map((h) => h.id) : personal[personalFilter] || personal.collections.find((c2) => c2.id === personalFilter)?.ids;
+    return entries.filter((e) => {
+      const s = e.source?.system || {}, isStock = Boolean(e.source) && ["equipment", "ship-module"].includes(e.category);
+      if (ids && !ids.includes(e.id) || !onShelf(e, cat) || !q.every((t) => e.search.includes(t))) return false;
+      if (value("compendium-department") && s.department !== value("compendium-department")) return false;
+      if (value("compendium-facet") && ![s.damageType, s.construction, s.shieldMechanism].includes(value("compendium-facet"))) return false;
+      if (value("compendium-grade") && (!isStock || ($("compendium-native").checked ? s.stockGrade !== value("compendium-grade") : !api.market.allowed(e.source).includes(value("compendium-grade"))))) return false;
+      if (value("compendium-intent") && (!e.sourceSkill || !api.skillGoals(e.name).includes(value("compendium-intent")))) return false;
+      if (value("enemy-faction") && !plain(e.faction).includes(plain(value("enemy-faction"))) || value("enemy-kind") && !plain(e.kind).includes(plain(value("enemy-kind")))) return false;
+      if (value("archive-level") && !(s.level != null && s.level <= Number(value("archive-level")))) return false;
+      if (value("archive-price") && (!isStock || api.market.price(e.source, value("compendium-grade") || s.stockGrade) > Number(value("archive-price")))) return false;
+      const access = compatibility(e, c, { powerLimit: api.powerLimit?.(c) }), compat = value("archive-compatibility");
+      if (compat === "selected" && (!c || access.state === "blocked") || compat === "ai" && !(e.category === "program" || e.role === "ai" || /AI|software|Data chips/.test(s.department) || s.recoveryTrack === "integrity") || compat === "crew" && (e.category === "program" || e.role === "ai" || s.recoveryTrack === "integrity") || compat === "ship" && e.category !== "ship-module" || compat === "overseer" && !(e.category === "overseer-actions" || e.groupId === "software" || e.groupId === "disciplines" || e.groupId === "utilities")) return false;
+      const available = value("archive-availability");
+      if (available === "stock" && (!isStock || s.stockGrade === "Archeo-tech") || available === "recovered" && s.stockGrade !== "Archeo-tech" || available === "owned" && !access.owned) return false;
+      return true;
+    });
+  }
+  function sort(list) {
+    const sort2 = value("archive-sort"), num = (e, key) => {
+      const s = e.source?.system || {};
+      if (key === "price") return e.source && ["equipment", "ship-module"].includes(e.category) ? api.market.price(e.source, value("compendium-grade") || s.stockGrade) : Infinity;
+      if (key === "damage") return e.source?.type === "weapon" ? -api.market.stats(e.source, value("compendium-grade") || s.stockGrade).base : Infinity;
+      if (key === "defense") return e.source?.type === "armor" ? -api.market.stats(e.source, value("compendium-grade") || s.stockGrade).rating : Infinity;
+      if (key === "level") return s.level ?? Infinity;
+      if (key === "rarity") return -grades.indexOf(s.stockGrade);
+      if (key === "views") return -(personal.history.find((h) => h.id === e.id)?.count || 0);
+      return 0;
+    };
+    const query = plain(value("compendium-search")).trim(), rank = (e) => plain(e.name) === query ? 0 : plain(e.name).startsWith(query) ? 1 : plain(e.name).includes(query) ? 2 : 3;
+    if (sort2 === "name" && query) return list.sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
+    return list.sort((a, b) => sort2 === "added" || sort2 === "updated" ? (b[sort2 === "added" ? "createdAt" : "updatedAt"] || "").localeCompare(a[sort2 === "added" ? "createdAt" : "updatedAt"] || "") || a.name.localeCompare(b.name) : num(a, sort2) - num(b, sort2) || a.name.localeCompare(b.name));
+  }
+  function render() {
+    refresh();
+    personal = normalizePersonal(api.getPersonal());
+    const characterId = api.character()?.id || "";
+    if (lastCharacter !== characterId) {
+      compare = compare.filter((r) => !r.equipped);
+      lastCharacter = characterId;
+    }
+    const active = filterIds.filter((id) => value(id)), fingerprint = JSON.stringify(active.map((id) => [id, value(id)]).concat([["sort", value("archive-sort")], ["personal", personalFilter], ["native", $("compendium-native").checked]]));
+    if (fingerprint !== lastFilter) {
+      page = 0;
+      lastFilter = fingerprint;
+      if (active.length || personalFilter) mode = "browse";
+    }
+    const matches = sort(filtered());
+    api.onResults?.(matches);
+    const pages = Math.max(1, Math.ceil(matches.length / 24));
+    page = Math.max(0, Math.min(page, pages - 1));
+    const slice = matches.slice(page * 24, page * 24 + 24);
+    $("archive-total").textContent = entries.length + " indexed records";
+    $("archive-manage").hidden = !api.canManage();
+    const personalName = personalFilter ? { favorites: "Favorites", bookmarks: "Bookmarks", wishlist: "Equipment wishlist", recent: "Recently viewed" }[personalFilter] || personal.collections.find((c) => c.id === personalFilter)?.name : "";
+    $("archive-active").textContent = personalName || publishedCategories.find((c) => c.id === value("compendium-category"))?.name || groupName(value("compendium-category"));
+    if (!value("compendium-category") && !personalName) $("archive-active").textContent = "All entries";
+    $("compendium-count").textContent = matches.length + " entries \xB7 " + (mode === "home" ? "Archive dashboard" : matches.length ? "Showing " + (page * 24 + 1) + "\u2013" + (page * 24 + slice.length) : "No matches");
+    $("archive-filter-summary").textContent = active.length ? " \xB7 " + active.length + " active" : "";
+    $("archive-active-filters").innerHTML = active.map((id) => `<button type="button" data-clear-filter="${id}">${escapeHTML(value(id))} \xD7</button>`).join("") + (personalName ? `<button type="button" data-archive-action="clear-personal">${escapeHTML(personalName)} \xD7</button>` : "") + (personal.collections.some((c) => c.id === personalFilter) ? '<button type="button" data-archive-action="collection-rename">Rename collection</button><button type="button" data-archive-action="collection-delete">Delete collection</button><button type="button" data-archive-action="collection-remove">Remove selected reference</button>' : "");
+    $("catalog-reset").hidden = !active.length && !personalFilter;
+    workbench.dataset.mode = mode;
+    $("archive-dashboard").hidden = mode !== "home";
+    $("compendium-entries").hidden = mode === "home";
+    $("library-page").parentElement.hidden = mode === "home" || pages <= 1;
+    if (mode === "home") {
+      dashboard();
+      $("compendium-entries").innerHTML = "";
+    } else {
+      if (!slice.some((e) => e.id === selected)) {
+        if (slice.length) choose(slice[0].id, false);
+        else selected = "";
+      }
+      $("compendium-entries").dataset.view = personal.view;
+      $("compendium-entries").innerHTML = slice.map(card).join("") || '<div class="filter-empty"><h2>No matching records</h2><p>Try fewer filters or a shorter search.</p><button type="button" data-reset-catalog>Clear filters</button></div>';
+    }
+    $("library-page").textContent = "Page " + (page + 1) + " of " + pages;
+    $("library-prev").disabled = page === 0;
+    $("market-more").disabled = page >= pages - 1;
+    const enemyView = ["enemy", "creature"].includes(value("compendium-category"));
+    $("enemy-book-pdf").hidden = $("enemy-rules").hidden = !enemyView;
+    for (const b of root.querySelectorAll("[data-archive-view]")) b.setAttribute("aria-pressed", String(b.dataset.archiveView === personal.view));
+    for (const b of root.querySelectorAll("[data-shelf]")) b.setAttribute("aria-pressed", String(b.dataset.shelf === value("compendium-category")));
+    if (selected && !index.has(selected)) selected = "";
+    preview();
+    comparisonTray();
+  }
+  function reset() {
+    for (const id of filterIds) $(id).value = "";
+    $("compendium-native").checked = false;
+    personalFilter = "";
+    page = 0;
+    mode = "browse";
+    render();
+  }
+  function browse(shelf) {
+    reset();
+    $("compendium-category").value = shelf;
+    mode = "browse";
+    render();
+    panel("browser");
+  }
+  function panel(name) {
+    workbench.dataset.panel = name;
+    if (matchMedia("(max-width:1100px)").matches) workbench.scrollIntoView({ block: "start" });
+    for (const b of root.querySelectorAll("[data-archive-panel]")) b.setAttribute("aria-pressed", String(b.dataset.archivePanel === name));
+  }
+  function toggleList(list, id) {
+    if (!index.has(id)) return;
+    personal[list] = personal[list].includes(id) ? personal[list].filter((x) => x !== id) : [...personal[list], id];
+    persist();
+    personalNavigation();
+    if (mode === "home") dashboard();
+    else render();
+    preview();
+  }
+  function addCompare(e, equipped = false, q = grade) {
+    if (!compareFamily(e)) return status("This reference has no comparable equipment statistics.");
+    if (compare.length && compareFamily(compare[0].entry) !== compareFamily(e)) return status("Compare items in the same equipment or program family.", true);
+    if (compare.length >= 4) return status("Compare up to four records at a time.", true);
+    if (!compare.some((r) => r.entry.id === e.id && r.grade === q)) compare.push({ entry: e, grade: q || e.source?.system.stockGrade || "Regular", equipped });
+    comparisonTray();
+  }
+  function comparisonTray() {
+    compare = compare.filter((r) => r.equipped || index.has(r.entry.id));
+    const tray = $("archive-compare-tray");
+    tray.hidden = !compare.length;
+    tray.innerHTML = `<span>COMPARE ${compare.length} / 4</span>${compare.map((r, i) => `<button type="button" data-remove-compare="${i}">${escapeHTML(r.entry.name)} \xD7</button>`).join("")}<button type="button" data-archive-action="compare-open" ${compare.length < 2 ? "disabled" : ""}>Open comparison</button><button type="button" data-archive-action="compare-clear">Clear</button>`;
+  }
+  function showComparison() {
+    if (compare.length < 2) return;
+    const rows = compare.map((r) => numericFacts(r.entry, api.market, r.grade)), keys = [...new Set(rows.flatMap(Object.keys))], dialog = document.createElement("dialog");
+    dialog.className = "archive-comparison";
+    dialog.id = "archive-comparison";
+    dialog.innerHTML = `<header><h2>Compare ${escapeHTML(compareFamily(compare[0].entry))}</h2><button type="button" data-close-compare>Close</button></header><p>Differences are relative to the first column. Higher costs and requirements are not benefits.</p><div class="table-scroll"><table><thead><tr><th>Statistic</th>${compare.map((r) => `<th>${escapeHTML(r.entry.name)}${r.equipped ? " \xB7 Equipped" : ""}<small>${escapeHTML(r.grade)}</small></th>`).join("")}</tr></thead><tbody>${keys.map((key) => `<tr><th>${escapeHTML(key)}</th>${rows.map((r, i) => {
+      const v = r[key], delta = i && v != null && rows[0][key] != null ? v - rows[0][key] : null;
+      return `<td>${v ?? "Not specified"}${delta != null ? `<span class="archive-delta">${delta > 0 ? "\u2191 +" : delta < 0 ? "\u2193 " : "= "}${delta}${delta === 0 ? " unchanged" : delta > 0 ? " higher" : " lower"}</span>` : ""}</td>`;
+    }).join("")}</tr>`).join("")}<tr><th>Requirements</th>${compare.map((r) => `<td>${escapeHTML(r.entry.source?.system.requirement || "Follow the stated effect")}</td>`).join("")}</tr><tr><th>Effects & tradeoffs</th>${compare.map((r) => `<td>${escapeHTML(r.entry.description)}</td>`).join("")}</tr><tr><th>Character compatibility</th>${compare.map((r) => `<td>${escapeHTML(compatibility(r.entry, api.character(), { powerLimit: api.powerLimit?.(api.character()) }).reasons.join(" "))}</td>`).join("")}</tr></tbody></table></div>`;
+    dialog.querySelector("[data-close-compare]").onclick = () => dialog.close();
+    dialog.addEventListener("close", () => dialog.remove(), { once: true });
+    document.body.append(dialog);
+    dialog.showModal();
+  }
+  function appearancePreview(e) {
+    const c = structuredClone(api.character());
+    if (!c || !e?.source) return;
+    const source = e.source, stats = api.market.stats(source, grade);
+    if (source.type === "armor") c.loadout = { ...c.loadout, armor: { name: source.name, quality: grade } };
+    else if (source.type === "weapon") c.weapons = [{ ...source.system, ...stats, name: source.name, quality: grade }];
+    else c.supplies = [...c.supplies || [], { name: source.name, quality: grade, qty: 1 }];
+    const dialog = document.createElement("dialog");
+    dialog.className = "archive-appearance-preview";
+    dialog.innerHTML = '<header><h2>Appearance preview</h2><button type="button" data-preview-close>Close</button></header><p>' + escapeHTML(e.name) + " / " + escapeHTML(grade) + '</p><div data-preview-figure></div><nav aria-label="Preview angle"><button type="button" data-preview-angle="front">Front</button><button type="button" data-preview-angle="profile">Profile</button><button type="button" data-preview-angle="back">Back</button></nav><p>Compatible cosmetic overlays only. Your inventory, equipment and statistics are unchanged.</p>';
+    const draw = (view) => {
+      dialog.querySelector("[data-preview-figure]").innerHTML = renderAppearance(c, { view, idPrefix: "archive-fit" });
+    };
+    dialog.onclick = (event) => {
+      const b = event.target.closest("button");
+      if (b?.hasAttribute("data-preview-close")) dialog.close();
+      if (b?.dataset.previewAngle) draw(b.dataset.previewAngle);
+    };
+    dialog.onclose = () => dialog.remove();
+    document.body.append(dialog);
+    draw("front");
+    dialog.showModal();
+  }
+  function collectionDialog(rename = false) {
+    const current = personal.collections.find((c) => c.id === personalFilter), dialog = document.createElement("dialog");
+    dialog.className = "archive-collection-dialog";
+    dialog.innerHTML = `<form><h2>${rename ? "Rename" : "Create"} personal collection</h2><label>Collection name<input name="collectionName" required maxlength="70" value="${escapeHTML(rename ? current?.name || "" : "")}"></label><button class="primary" type="submit">Save collection</button><button type="button">Cancel</button></form>`;
+    dialog.querySelector("form").onsubmit = (e) => {
+      e.preventDefault();
+      const name = dialog.querySelector("input").value.trim();
+      if (!name) return;
+      if (rename && current) current.name = name;
+      else {
+        if (personal.collections.length >= 40) return status("You have reached the 40-collection limit.", true);
+        personal.collections.push({ id: "personal-" + crypto.randomUUID(), name, ids: [] });
+      }
+      persist();
+      navigation();
+      render();
+      dialog.close();
+    };
+    dialog.querySelector("button[type=button]").onclick = () => dialog.close();
+    dialog.onclose = () => dialog.remove();
+    document.body.append(dialog);
+    dialog.showModal();
+  }
+  function manager(id) {
+    return openArchiveManager({ ...api, base, getManaged: api.getManaged, setManaged: api.setManaged, onPublished: () => {
+      publicKey = "";
+      refresh();
+      render();
+    } }, id);
+  }
+  root.addEventListener("input", (event) => {
+    if (filterIds.includes(event.target.id)) {
+      mode = "browse";
+      render();
+    }
+  });
+  root.addEventListener("change", (event) => {
+    const el = event.target;
+    if (el.id === "compendium-grade") grade = el.value || index.get(selected)?.source?.system.stockGrade || "Regular";
+    if (el.id === "archive-preview-grade") {
+      grade = el.value;
+      preview();
+      return;
+    }
+    if (filterIds.includes(el.id) && el.tagName === "INPUT") return;
+    if (el.id === "archive-add-collection" && el.value) {
+      const collection = personal.collections.find((c) => c.id === el.value);
+      if (collection && selected && !collection.ids.includes(selected)) {
+        collection.ids.push(selected);
+        persist();
+        personalNavigation();
+        status("Reference added to " + collection.name + ".");
+      }
+      return;
+    }
+    if (filterIds.includes(el.id) || ["compendium-native", "archive-sort"].includes(el.id)) {
+      mode = "browse";
+      render();
+    }
+  });
+  root.addEventListener("error", (event) => {
+    if (event.target.hasAttribute?.("data-archive-image")) event.target.hidden = true;
+  }, true);
+  root.addEventListener("click", async (event) => {
+    const b = event.target.closest("button");
+    if (!b) return;
+    try {
+      if (b.dataset.shelf != null) {
+        browse(b.dataset.shelf);
+        return;
+      }
+      if (b.dataset.archiveGroup) {
+        browse(b.dataset.archiveGroup);
+        return;
+      }
+      if (b.dataset.shortcut) {
+        browse(b.dataset.shortcut);
+        return;
+      }
+      if (b.dataset.archivePanel) {
+        panel(b.dataset.archivePanel);
+        return;
+      }
+      if (b.dataset.openEntry) {
+        const entry = index.get(b.dataset.openEntry);
+        if (!entry) throw Error("This record is unavailable.");
+        for (const id of filterIds) $(id).value = "";
+        personalFilter = "";
+        $("compendium-search").value = entry.source?.name || entry.name;
+        if (choose(entry.id)) {
+          mode = "browse";
+          render();
+          panel("preview");
+        }
+        return;
+      }
+      if (b.dataset.archiveView) {
+        personal.view = b.dataset.archiveView;
+        persist();
+        mode = "browse";
+        render();
+        return;
+      }
+      if (b.dataset.favorite) {
+        toggleList("favorites", b.dataset.favorite);
+        return;
+      }
+      if (b.dataset.bookmark) {
+        toggleList("bookmarks", b.dataset.bookmark);
+        return;
+      }
+      if (b.dataset.wishlist) {
+        toggleList("wishlist", b.dataset.wishlist);
+        return;
+      }
+      if (b.dataset.compare) {
+        const e2 = index.get(b.dataset.compare);
+        addCompare(e2, false, e2.id === selected ? grade : value("compendium-grade") || e2.source?.system.stockGrade || "Regular");
+        return;
+      }
+      if (b.dataset.removeCompare != null) {
+        compare.splice(Number(b.dataset.removeCompare), 1);
+        comparisonTray();
+        return;
+      }
+      if (b.dataset.personal) {
+        personalFilter = b.dataset.personal;
+        mode = "browse";
+        for (const id of filterIds) $(id).value = "";
+        render();
+        panel("browser");
+        return;
+      }
+      if (b.dataset.clearFilter) {
+        $(b.dataset.clearFilter).value = "";
+        render();
+        return;
+      }
+      if (b.id === "catalog-reset" || b.hasAttribute("data-reset-catalog")) {
+        reset();
+        return;
+      }
+      if (b.id === "library-prev" || b.id === "market-more") {
+        page += b.id === "library-prev" ? -1 : 1;
+        render();
+        root.querySelector(".archive-browser-heading").scrollIntoView({ block: "nearest" });
+        return;
+      }
+      if (b.id === "archive-manage") {
+        manager();
+        return;
+      }
+      const action = b.dataset.archiveAction, e = index.get(selected);
+      if (action === "home") {
+        reset();
+        mode = "home";
+        selected = "";
+        const url = new URL(location.href);
+        url.searchParams.delete("codex");
+        history.replaceState(history.state, "", url);
+        render();
+        panel("browser");
+        return;
+      }
+      if (action === "browse") {
+        reset();
+        return;
+      }
+      if (action === "clear-personal") {
+        personalFilter = "";
+        render();
+        return;
+      }
+      if (action === "collapse-navigation" || action === "collapse-preview") {
+        const collapsed = workbench.classList.toggle(action);
+        b.setAttribute("aria-expanded", String(!collapsed));
+        b.setAttribute("aria-label", (collapsed ? "Expand " : "Collapse ") + (action === "collapse-navigation" ? "navigation" : "preview"));
+        return;
+      }
+      if (action === "copy-link") {
+        await navigator.clipboard.writeText(location.href);
+        status("Entry link copied.");
+        return;
+      }
+      if (action === "collection-new") {
+        collectionDialog();
+        return;
+      }
+      if (action === "collection-rename") {
+        collectionDialog(true);
+        return;
+      }
+      if (action === "collection-remove") {
+        const collection = personal.collections.find((c) => c.id === personalFilter);
+        if (collection) {
+          collection.ids = collection.ids.filter((id) => id !== selected);
+          persist();
+          personalNavigation();
+          render();
+        }
+        return;
+      }
+      if (action === "collection-delete") {
+        personal.collections = personal.collections.filter((c) => c.id !== personalFilter);
+        personalFilter = "";
+        persist();
+        personalNavigation();
+        render();
+        return;
+      }
+      if (action === "compare-open") {
+        showComparison();
+        return;
+      }
+      if (action === "compare-clear") {
+        compare = [];
+        comparisonTray();
+        return;
+      }
+      if (action === "compare-equipped") {
+        if (!e || !api.character()) throw Error("Select a character and an equipment record first.");
+        addCompare(e);
+        const c = api.character(), family = compareFamily(e);
+        const installed = ["program", "ability"].includes(family) ? (c.powers || []).find((p) => p.type === family && p.name !== e.source?.name) : null;
+        const equipped = installed ? entries.find((r) => r.source?.name === installed.name && r.source?.type === installed.type) : family === "armor" ? entries.find((r) => r.source?.name === c.loadout?.armor?.name) : family === "weapon" ? entries.find((r) => r.source?.name === c.weapons?.[0]?.name) : null;
+        if (!equipped) throw Error("No corresponding equipped catalogue item is recorded for this character.");
+        addCompare(equipped, true, family === "armor" ? c.loadout.armor.quality : family === "weapon" ? c.weapons[0].quality : "Regular");
+        if (compare.length >= 2) showComparison();
+        return;
+      }
+      if (action === "appearance-preview") {
+        appearancePreview(e);
+        return;
+      }
+      if (action === "edit-entry") {
+        manager(e.id);
+        return;
+      }
+      if (action === "enemy-pdf") {
+        api.enemyDownload([e]);
+        return;
+      }
+      if (["equip", "learn", "skill"].includes(action)) {
+        const c = api.character();
+        if (!e || !c) throw Error("Select a character first.");
+        const access = compatibility(e, c, { powerLimit: api.powerLimit(c) });
+        if (access.state === "blocked") throw Error(access.reasons.join(" "));
+        await api.apply(action, e, grade);
+        render();
+        status("Character action completed through the existing sheet rules.");
+        return;
+      }
+      if (action === "shop") api.inspectShop(e);
+      if (action === "shipyard") await api.inspectShip(e);
+    } catch (error) {
+      status(error.message || "This archive action could not be completed.", true);
+    }
+  });
+  refresh();
+  render();
+  const deepLink = new URL(location.href).searchParams.get("codex");
+  if (deepLink) {
+    if (choose(deepLink, false)) {
+      for (const id of filterIds) $(id).value = "";
+      $("compendium-search").value = index.get(deepLink).name;
+      mode = "browse";
+      render();
+    } else status("This record is unavailable.");
+  }
+  return { render, inspect: (name, category) => {
+    const e = entries.find((r) => (r.source?.name === name || r.name === name) && (!category || r.category === category));
+    if (!e) return status("This record is unavailable.", true);
+    const d = document.createElement("dialog");
+    d.className = "archive-reference-dialog";
+    d.innerHTML = '<header><h2>Archive reference</h2><button type="button">Close</button></header>' + entryDetails(e, api, e.source?.system.stockGrade);
+    d.querySelector("button").onclick = () => d.close();
+    d.onclose = () => d.remove();
+    document.body.append(d);
+    d.showModal();
+  }, entries: () => entries, open: (name, category) => {
+    const e = entries.find((e2) => (e2.name === name || e2.source?.name === name) && (!category || e2.category === category));
+    if (!e) return status("This record is unavailable.", true);
+    reset();
+    $("compendium-search").value = e.source?.name || e.name;
+    mode = "browse";
+    choose(e.id);
+    render();
+    panel("preview");
+  }, base };
+}
+function openArchivePicker({ model, character, market, onChoose, illustration }) {
+  const entries = buildEntries(model.catalog.filter((item) => ["weapon", "armor", "gear"].includes(item.type) && !item.system.tags?.startsWith("Ship module,") && item.system.stockGrade !== "Archeo-tech").map((source) => ({ name: source.name, source, category: "equipment", description: source.system.description, detail: source.system.department })));
+  const dialog = document.createElement("dialog");
+  dialog.className = "archive-picker";
+  dialog.id = "archive-picker";
+  let selected = entries[0], grade = "Regular";
+  dialog.innerHTML = '<header><h2>Starting equipment archive</h2><button type="button" data-picker-close>Close</button></header><p>Choose issued starting equipment for this creator draft. No saved inventory changes until character creation.</p><label>Find equipment<input type="search" data-picker-search></label><div class="archive-picker-layout"><div data-picker-results></div><div data-picker-details></div></div><footer><label>Starting grade<select data-picker-grade></select></label><button type="button" class="primary" data-picker-confirm>Use in starting loadout</button></footer>';
+  const details = () => {
+    dialog.querySelector("[data-picker-details]").innerHTML = entryDetails(selected, { market, character: () => character }, grade);
+    dialog.querySelector("[data-picker-grade]").innerHTML = market.allowed(selected.source).map((q) => `<option ${q === grade ? "selected" : ""}>${escapeHTML(q)}</option>`).join("");
+    const access = compatibility(selected, character);
+    dialog.querySelector("[data-picker-confirm]").disabled = access.state === "blocked";
+  };
+  const list = () => {
+    const q = plain(dialog.querySelector("[data-picker-search]").value);
+    dialog.querySelector("[data-picker-results]").innerHTML = entries.filter((e) => e.search.includes(q)).slice(0, 48).map((e) => `<button type="button" data-pick-entry="${e.id}">${glyph(e)}<span>${escapeHTML(e.name)}<small>${escapeHTML(e.source.system.department)}</small></span></button>`).join("") || "<p>No matching equipment.</p>";
+  };
+  dialog.addEventListener("input", (event) => {
+    if (event.target.hasAttribute("data-picker-search")) list();
+  });
+  dialog.addEventListener("change", (event) => {
+    if (event.target.hasAttribute("data-picker-grade")) {
+      grade = event.target.value;
+      details();
+    }
+  });
+  dialog.addEventListener("click", (event) => {
+    const b = event.target.closest("button");
+    if (!b) return;
+    if (b.hasAttribute("data-picker-close")) dialog.close();
+    if (b.dataset.pickEntry) {
+      selected = entries.find((e) => e.id === b.dataset.pickEntry);
+      grade = selected.source.system.stockGrade || "Regular";
+      details();
+    }
+    if (b.hasAttribute("data-picker-confirm")) {
+      if (compatibility(selected, character).state === "blocked") return;
+      onChoose(selected.source, grade);
+      dialog.close();
+    }
+  });
+  dialog.onclose = () => dialog.remove();
+  document.body.append(dialog);
+  list();
+  details();
+  dialog.showModal();
+  return dialog;
+}
+
 // source/game/character-creator.js
 function openCharacterCreator(api) {
   const { model, game, normalize, normalizeWeapon, market, damageFormula, illustration, onCreate } = api;
@@ -10239,7 +11425,7 @@ function openCharacterCreator(api) {
     if (step === 0) return `<label>Character name<input name="creatorName" maxlength="90" required value="${html(draft.name)}"></label>${api.overseer ? `<label>Underlying sheet<select name="creatorRole">${option("crew", "Operator \xB7 Vitality and Focus", role)}${option("ai", "AI \xB7 Integrity and Bandwidth", role)}</select></label>` : ""}<button type="button" class="creator-appearance-button" data-creator-appearance>Customize appearance</button><label>Body or form<input name="creatorForm" maxlength="70" value="${html(draft.embodiment)}"></label><label>Class<select name="creatorClass">${model.classes.filter((k) => k.role === role && !k.legacy).map((k) => option(k.id, k.name, draft.classId)).join("")}</select></label><label>Specialization<select name="creatorPath">${klass().paths.map((p) => option(p, p, draft.path)).join("")}</select></label>${role === "ai" ? `<label>Host or assigned Operator<input name="creatorHost" maxlength="180" value="${html(draft.host || "")}" placeholder="Optional host name or roster ID"></label>` : '<p class="cmd-muted">Starting gear is issued equipment. It does not spend credits or count as a shop purchase.</p>'}`;
     if (step === 1) return `<h3>Distribute your starting values</h3><p>Use each starting value once: ${Object.values(game.scores[role]).join(", ")}. The preview calculates class resources as you edit.</p><div class="creator-attributes">${Object.entries(draft.scores).map(([key, value]) => `<label title="${html(game.attributes[key])}">${html(key)}<input type="number" min="0" max="100" step="1" data-creator-score="${key}" value="${value}"><small>${html(game.attributes[key])}</small></label>`).join("")}</div><button type="button" data-creator-reset>Reset distribution</button>`;
     if (step === 2) return `<h3>Skills & ${role === "ai" ? "programs" : "abilities"}</h3><p>Choose 3\u2013${game.slotsFor(1)[0].max} trained skills and two level 1 ${role === "ai" ? "programs" : "abilities"}.</p><h4>Skill training</h4><div class="creator-choices">${model.skills[role].map((s) => `<label class="creator-choice"><input type="checkbox" data-creator-skill="${html(s.name)}" ${draft.skills[s.name] ? "checked" : ""}><span><strong>${html(s.name)}</strong><small>${html(s.attribute)} \xB7 ${klass().trained.includes(s.name) ? "Class skill" : "Additional skill"}</small></span></label>`).join("")}</div><h4>${role === "ai" ? "Program slots" : "Ability slots"}</h4><div class="creator-choices">${powers().map((p) => `<label class="creator-choice" title="${html(p.system.description)}"><input type="checkbox" data-creator-power="${html(p.name)}" ${selectedPowers.includes(p.name) ? "checked" : ""}><span><strong>${html(p.name)}</strong><small>${p.system.cost} ${role === "ai" ? "BW" : "Focus"} \xB7 ${html(p.system.timing)}</small><small>${html(p.system.description)}</small></span></label>`).join("")}</div>`;
-    if (step === 3) return `<h3>Starting loadout</h3><p>Choose issued gear, then inspect its statistics. Augmentations retain their listed requirements and use rules.</p><label>Find equipment<input type="search" name="creatorFind" placeholder="Name or department"></label><label>Equipment<select name="creatorItem">${stock.map((p) => option(p.name, p.name + " \xB7 " + p.system.department, "")).join("")}</select></label><label>Grade<select name="creatorGrade">${market.allowed(stock[0]).map((q) => option(q, q, "Regular")).join("")}</select></label><div class="creator-comparison"></div><button type="button" data-creator-add>Add to loadout</button><div class="creator-equipment">${selectedEquipment.map((r, i) => `<div data-rarity="${html(r.quality)}"><strong>${html(r.name)}</strong><small>${html(r.quality)}</small><button type="button" data-creator-remove="${i}" aria-label="Remove ${html(r.name)}">Remove</button></div>`).join("") || "<p>No starting equipment selected.</p>"}</div>`;
+    if (step === 3) return `<h3>Starting loadout</h3><button type="button" data-creator-archive>Browse starting equipment archive</button><p>Choose issued gear, then inspect its statistics. Augmentations retain their listed requirements and use rules.</p><label>Find equipment<input type="search" name="creatorFind" placeholder="Name or department"></label><label>Equipment<select name="creatorItem">${stock.map((p) => option(p.name, p.name + " \xB7 " + p.system.department, "")).join("")}</select></label><label>Grade<select name="creatorGrade">${market.allowed(stock[0]).map((q) => option(q, q, "Regular")).join("")}</select></label><div class="creator-comparison"></div><button type="button" data-creator-add>Add to loadout</button><div class="creator-equipment">${selectedEquipment.map((r, i) => `<div data-rarity="${html(r.quality)}"><strong>${html(r.name)}</strong><small>${html(r.quality)}</small><button type="button" data-creator-remove="${i}" aria-label="Remove ${html(r.name)}">Remove</button></div>`).join("") || "<p>No starting equipment selected.</p>"}</div>`;
     const c = candidate(), issues = problems();
     return `<h3>Review ${html(draft.name)}</h3><p>${html(klass().name)} / ${html(draft.path)} \xB7 ${api.overseer ? "Overseer duty" : role === "ai" ? "AI core" : "Operator"} \xB7 Level 1</p><dl class="cmd-facts">${Object.entries(c.scores).map(([k, v]) => `<dt>${html(k)}</dt><dd>${v}</dd>`).join("")}</dl><h4>Appearance</h4><p>${html(formFor(c.appearance).name)}</p><h4>Training</h4><p>${html(Object.entries(draft.skills).filter(([, v]) => v > 0).map(([k]) => k).join(", "))}</p><h4>${role === "ai" ? "Programs" : "Abilities"}</h4><p>${html(selectedPowers.join(", "))}</p><h4>Issued loadout</h4><p>${html(selectedEquipment.map((r) => r.name + " (" + r.quality + ")").join(", ") || "No equipment")}</p><div class="creator-validation" role="status">${issues.length ? "<ul>" + issues.map((e) => "<li>" + html(e) + "</li>").join("") : "All required selections are valid. Ready to create."}</div><button type="button" class="primary" data-creator-commit ${issues.length ? "disabled" : ""}>Create ${api.overseer ? "Overseer" : role === "ai" ? "AI" : "Operator"}</button>`;
   }
@@ -10309,6 +11495,13 @@ function openCharacterCreator(api) {
   dialog.addEventListener("click", (event) => {
     const b = event.target.closest("button");
     if (!b) return;
+    if (b.hasAttribute("data-creator-archive")) {
+      openArchivePicker({ model, character: candidate(), market: { ...market, damageFormula }, onChoose: (item, quality) => {
+        if (!selectedEquipment.some((r) => r.name === item.name)) selectedEquipment.push({ name: item.name, quality });
+        draw();
+      } });
+      return;
+    }
     if (b.hasAttribute("data-creator-appearance")) {
       openAppearanceEditor({ character: candidate(), returnFocus: b, draftOnly: true, onApply: (appearance, appearancePresets) => {
         draft = { ...draft, appearance, appearancePresets };
@@ -10399,6 +11592,7 @@ function openShipCreator(render, initial, validate) {
 
 // source/game/runtime.js
 function initializeGame() {
+  installDiagnosticInteractions();
   window.AstariGemini = catalogue_default;
   ;
   const characterForms = ["Person", "AI", "Robot", "Android", "Cyborg", "Synthetic organism"];
@@ -10679,10 +11873,10 @@ function initializeGame() {
         page();
       }
     }
-    function row(str, heading = false) {
+    function row(str2, heading = false) {
       const font = heading ? "bold 25px sans-serif" : "22px sans-serif";
       ctx.font = font;
-      for (const paragraph of String(str).split(/\r?\n/)) {
+      for (const paragraph of String(str2).split(/\r?\n/)) {
         let line = "";
         const emit = () => {
           room(33);
@@ -10963,20 +12157,20 @@ function initializeGame() {
     return { roster, byName, active, score, apply, canUse, capacity, rules, duration, effectText };
   })();
   globalThis.AstariMarket = /* @__PURE__ */ (() => {
-    const grades = ["Crude", "Regular", "Rare", "Industrial", "Military"], relic = "Archeo-tech", rate = [0.6, 1, 1.5, 1.85, 2.25];
+    const grades2 = ["Crude", "Regular", "Rare", "Industrial", "Military"], relic = "Archeo-tech", rate = [0.6, 1, 1.5, 1.85, 2.25];
     function allowed(item) {
-      return item?.system?.stockGrade === relic ? [relic] : grades;
+      return item?.system?.stockGrade === relic ? [relic] : grades2;
     }
     function quality(item, g) {
       return allowed(item).includes(g) ? g : allowed(item)[0] === relic ? relic : g === relic ? "Military" : "Regular";
     }
     function price(item, g) {
-      return Math.round((item.system.cost || 0) * (quality(item, g) === relic ? 4 : rate[grades.indexOf(quality(item, g))]));
+      return Math.round((item.system.cost || 0) * (quality(item, g) === relic ? 4 : rate[grades2.indexOf(quality(item, g))]));
     }
     function stats(item, grade) {
-      const s = item.system, g = quality(item, grade), r = g === relic ? grades.length : grades.indexOf(g), delta = [-1, 0, 1, 1, 2, 0][r], ship = s.tags?.startsWith("Ship module,");
-      if (s.shieldMechanism) return { capacity: Math.max(1, s.capacity + (r === 5 ? 0 : r - grades.indexOf(s.stockGrade)) * 2) };
-      if (s.department === "Field utilities") return { uses: Math.max(1, s.uses + (r - grades.indexOf(s.stockGrade))) };
+      const s = item.system, g = quality(item, grade), r = g === relic ? grades2.length : grades2.indexOf(g), delta = [-1, 0, 1, 1, 2, 0][r], ship = s.tags?.startsWith("Ship module,");
+      if (s.shieldMechanism) return { capacity: Math.max(1, s.capacity + (r === 5 ? 0 : r - grades2.indexOf(s.stockGrade)) * 2) };
+      if (s.department === "Field utilities") return { uses: Math.max(1, s.uses + (r - grades2.indexOf(s.stockGrade))) };
       if (ship) return { wear: [35, 25, 20, 17, 15, 10][r], bonus: [0, 5, 10, 12, 15, 20][r] };
       if (item.type === "weapon") return { base: Math.max(1, (s.base || 1) + delta), pierce: Math.max(0, (s.pierce || 0) + (g === "Military" ? 1 : 0)), range: s.range || "Near", mag: s.mag || 0 };
       if (item.type === "armor") return { rating: Math.max(1, (s.rating || 1) + delta), slots: (s.slots || 0) + (["Industrial", "Military"].includes(g) ? 1 : 0) };
@@ -10998,7 +12192,7 @@ function initializeGame() {
     function upgrade(c, item, index) {
       const supplies = c.supplies.map((x) => ({ ...x })), row = supplies[index];
       if (!row || row.name !== item.name) throw Error("Select an owned item.");
-      const q = quality(item, row.quality), next = grades[grades.indexOf(q) + 1];
+      const q = quality(item, row.quality), next = grades2[grades2.indexOf(q) + 1];
       if (q === relic || !next) throw Error("This equipment is already at its final grade.");
       const unit = price(item, next), cost = unit - price(item, q);
       if (c.credits < cost) throw Error("The wallet needs " + (cost - c.credits) + " more Cr.");
@@ -11014,7 +12208,7 @@ function initializeGame() {
       }
       return { credits: c.credits - cost, supplies };
     }
-    return { grades, relic, allowed, quality, price, stats, detail, upgrade };
+    return { grades: grades2, relic, allowed, quality, price, stats, detail, upgrade };
   })();
   globalThis.AstariRelics = /* @__PURE__ */ new Set(["Ataros Balance Ring", "Sylene Echo Cochlea", "Asmodi Furnace Skin", "Luyra Compass Bone", "Wahlace Silver Heel", "Omi Witness Iris", "Sixgate Memory Lobe", "Faynor Root Hand", "Abode Courier Vein", "Dawnward Motion Knot", "Ataros Glass Tongue", "Sylene Star Tendon", "Antauri Map Retina", "Golden Choir Collar", "Pale Harbor Spine", "Orison Clock Nerve", "Vesper Moth Lens", "Shoals Echo Ribs", "Lantern Arc Knuckles", "Unlit Reef Gill", "Ataros Returning Mantle", "Mirror of Sylene", "Six Gardens Under Glass", "Asmodi Wakeplate", "Wahlace Sanctuary", "Undertow Harness", "Bell of the Last Gate", "Stillwater Cairn", "Pale Ferry Shroud", "Unlit Anchorage", "Phase-memory sextant", "Echo cistern", "Mantle of the Ninth Dawn", "Cuirass of the Hollow Sun", "Warden of Ataros", "Fourpoint Scepter", "Meridian of Asmodi", "Sylene's Quiet Edge", "Last Light of Faynor", "Amber Palimpsest", "Tablet of Six Returns", "Owen's Silent Cipher", "Curator of the First Orchard", "Throne Without a Pilot", "Custodian of Luyra", "Lattice of Unbroken Hands", "Riversteel Membrane", "The Patient Ingot", "Faynor's Folding Anvil", "Compass of the Second Shore", "Needle of the White Sun", "Golden Heart Coupling", "Spindle of Owen", "Luyra's Resonant Foil", "The Last Physician", "Omi's Breath", "Eclipse Folding Mirror", "Ataros Witness Stone", "The Unblinking Pearl", "Bell of the Far Bank", "Keel of Remembered Stars", "Choir of Withheld Names", "The Weightless Coat", "Archivist of Still Water", "Sixfold Orrery", "Asmodi Crown Array", "Sylene's Silver Carapace", "Abode Oracle Seat", "Ataros Sunwell", "The White Passage", "Owen's Harbor Gate", "Luyra's Folded Hall", "Omi Memory Tide", "Wahlace Living Foundry", "The Sixth Choir", "Golden Sleep Gallery", "Crown of the First Hammer", "Sylene's Oathblade", "Sixth Gate Halberd", "Pale Regent's Claw", "Votive Moon Axe", "Ataros Dawnfoil", "Vesper Halo Glaive", "Throneglass Saber", "Daybreak Coilblade", "Luyra Phase Needle", "Abode Starcaster", "Quiet Court Pistol", "Astral Seal Rifle", "Sovereign Glassbow", "Lodestone anti-materiel rifle", "Asmodi Sun Lance", "Drowned Sun Emitter", "Ivory Zenith", "White Choir Prism", "Last Aurora", "Orison Starfall", "Crownwake Orb", "Black Tide Bell", "Wahlace Fault Drum", "Sixfold Comet", "Ataros Axis Rail", "Sylene Horizon Driver", "Pale Orbit Railbow", "Kingless Meridian", "Sunward Rail Scepter", "Archive of Living Plates", "Regent's Silver Arm", "Abode Memory Seed", "Sylene Witness Core", "Asmodi Pilot Testament", "Crownward Aegis Code"]);
   var GeminiGame = /* @__PURE__ */ (() => {
@@ -11370,7 +12564,7 @@ function initializeGame() {
           shellBay: Tactical.bay(role === "ai" ? raw.shellBay : null),
           wornRating: role === "crew" && raw.wornRating != null ? base.clamp(base.integer(raw.wornRating), 0, 20) : null,
           loadout: { armor: raw.loadout?.armor && typeof raw.loadout.armor.name === "string" ? { name: shortText(raw.loadout.armor.name, 90), quality: base.qualities.includes(raw.loadout.armor.quality) ? raw.loadout.armor.quality : "Regular" } : null },
-          augmentationSites: Object.fromEntries(Object.entries(raw.augmentationSites || {}).filter(([name, site]) => name.length <= 90 && ["Unassigned", "Head", "Torso", "Arms", "Legs", "Left arm", "Right arm", "Left leg", "Right leg"].includes(site))),
+          augmentationSites: Object.fromEntries(Object.entries(raw.augmentationSites || {}).filter(([name, site]) => name.length <= 90 && ["Unassigned", "Head", "Torso", "Arms", "Legs", "Left arm", "Right arm", "Left leg", "Right leg", "Spine"].includes(site))),
           mode: modes.includes(raw.mode) ? raw.mode : "Overwatch",
           weapons: []
         };
@@ -11929,6 +13123,7 @@ function initializeGame() {
     const shortText = (value, max) => typeof value === "string" ? value.slice(0, max) : "";
     const { format: fmt, newId: makeId, hostedArtwork, maxArtworkLength } = AstariCampaign;
     let saved = [];
+    let archiveState = {};
     let selectedId = "";
     let storageAvailable = true;
     let lastSheetWrite = null;
@@ -11937,6 +13132,7 @@ function initializeGame() {
       lastSheetWrite = prior ?? null;
       if (prior) {
         const parsed = JSON.parse(prior);
+        archiveState = parsed.archive && typeof parsed.archive === "object" ? parsed.archive : {};
         saved = decodeSheets(parsed);
         selectedId = shortText(parsed.selectedId, 72);
       }
@@ -11956,7 +13152,7 @@ function initializeGame() {
         }
       }
       try {
-        const next = JSON.stringify({ version: 1, selectedId, characters: saved, mission: board });
+        const next = JSON.stringify({ version: 1, selectedId, characters: saved, mission: board, archive: archiveState });
         profileStorage.setItem(storageKey, next);
         lastSheetWrite = next;
         storageAvailable = true;
@@ -12053,12 +13249,12 @@ function initializeGame() {
         byId("index-toggle").setAttribute("aria-expanded", "false");
       }
     });
-    const plain = (text) => text.toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    const plain2 = (text) => text.toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
     refreshItemDescriptions(model.catalog);
-    const itemSearchIndex = model.catalog.map((item) => ({ item, name: plain(item.name), text: plain([item.name, item.system.department, item.system.description].filter(Boolean).join(" ")) }));
+    const itemSearchIndex = model.catalog.map((item) => ({ item, name: plain2(item.name), text: plain2([item.name, item.system.department, item.system.description].filter(Boolean).join(" ")) }));
     const index = model.pages.map((entry) => {
       const blocks = [...chapterNodes.get(entry.id).querySelectorAll(".prose p, .prose li, .prose tbody tr, .prose blockquote, .prose h2")].map((node) => (node.tagName === "TR" ? [...node.cells].map((cell) => cell.textContent).join(" \xB7 ") : node.textContent).replace(/\s+/g, " ").trim());
-      return { ...entry, blocks, heading: plain(entry.title), text: plain([entry.title, entry.part, ...blocks].join(" ")) };
+      return { ...entry, blocks, heading: plain2(entry.title), text: plain2([entry.title, entry.part, ...blocks].join(" ")) };
     });
     const dialog = byId("search-dialog");
     function openSearch() {
@@ -12080,7 +13276,7 @@ function initializeGame() {
       }
     });
     function renderSearch() {
-      const query = plain(byId("search-query").value);
+      const query = plain2(byId("search-query").value);
       const target = byId("search-results");
       target.replaceChildren();
       if (!query) {
@@ -12094,7 +13290,7 @@ function initializeGame() {
         let best = "";
         let weight = -1;
         for (const block of chapter.blocks) {
-          const value = plain(block);
+          const value = plain2(block);
           const score = words.filter((word) => value.includes(word)).length + 2 * value.includes(query);
           if (score > weight) {
             weight = score;
@@ -12141,7 +13337,7 @@ function initializeGame() {
           dialog.close();
           location.hash = chapter.id;
           setRoute();
-          const match = [...chapterNodes.get(chapter.id).querySelectorAll("[data-subclass],[data-specialization]")].find((path) => plain(path.dataset.specialization ?? path.dataset.subclass).includes(query));
+          const match = [...chapterNodes.get(chapter.id).querySelectorAll("[data-subclass],[data-specialization]")].find((path) => plain2(path.dataset.specialization ?? path.dataset.subclass).includes(query));
           if (match) {
             match.open = true;
             match.querySelector("summary").focus({ preventScroll: true });
@@ -12244,7 +13440,7 @@ function initializeGame() {
       byId("roll-result").textContent = hit.text;
     });
     let rollLabel = "";
-    const history = [];
+    const history2 = [];
     diceForm.addEventListener("input", updateDice);
     diceForm.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -12279,9 +13475,9 @@ function initializeGame() {
       const hit = field("damageEnabled").checked && win ? resolveDamage(first.degrees) : null;
       const dealt = hit?.total ?? null;
       byId("roll-result").innerHTML = '<p class="eyebrow">' + escape2(rollLabel || "D100 RESULT") + '</p><div class="roll-number">' + fmt(first.roll) + '</div><h2 class="' + (win ? "roll-success" : "roll-failure") + '">' + outcome + '</h2><p class="muted">' + detail + "</p>" + (aidNote ? "<p>" + escape2(aidNote) + "</p>" : "") + diceNote + (enemy ? '<p class="muted">' + enemy + "</p>" : "") + (defender && first.complication ? '<p class="muted">Attacker complication on 96\u2013100.</p>' : "") + (defender?.complication ? '<p class="muted">Defender complication on 96\u2013100.</p>' : "") + (dealt === null ? "" : '<p class="damage-result">' + escape2(hit.text) + "</p>");
-      history.unshift({ roll: fmt(first.roll), detail, outcome, label: rollLabel, enemy, dealt, aidNote });
-      history.length = Math.min(8, history.length);
-      byId("roll-history").innerHTML = history.map((entry) => "<li><strong>" + entry.roll + " \xB7 " + escape2(entry.outcome) + "</strong><span>" + (entry.label ? " \xB7 " + escape2(entry.label) : "") + "<br>" + entry.detail + (entry.aidNote ? " \xB7 " + escape2(entry.aidNote) : "") + (entry.dealt === null ? "" : " \xB7 " + entry.dealt + " damage") + "</span></li>").join("");
+      history2.unshift({ roll: fmt(first.roll), detail, outcome, label: rollLabel, enemy, dealt, aidNote });
+      history2.length = Math.min(8, history2.length);
+      byId("roll-history").innerHTML = history2.map((entry) => "<li><strong>" + entry.roll + " \xB7 " + escape2(entry.outcome) + "</strong><span>" + (entry.label ? " \xB7 " + escape2(entry.label) : "") + "<br>" + entry.detail + (entry.aidNote ? " \xB7 " + escape2(entry.aidNote) : "") + (entry.dealt === null ? "" : " \xB7 " + entry.dealt + " damage") + "</span></li>").join("");
       if (declared) {
         logEvent(rollLabel + " \xB7 " + fmt(first.roll) + " \xB7 " + outcome + (aidNote ? " \xB7 " + aidNote : ""));
         save();
@@ -12416,7 +13612,7 @@ function initializeGame() {
     }
     function renderWeapons(character) {
       byId("weapon-list").innerHTML = character.weapons.length ? character.weapons.map(
-        (weapon) => '<article class="weapon-card"><div class="weapon-artwork"><span aria-hidden="true">\u25C7</span>' + (weapon.img ? '<img data-weapon-image alt="" loading="lazy" referrerpolicy="no-referrer" src="' + escape2(weapon.img) + '">' : "") + '</div><div class="weapon-card-copy"><strong>' + escape2(weapon.name) + '</strong><p class="hint">' + escape2([weapon.skill, weapon.range, weapon.damageDice + " " + weapon.damageType, weapon.pierce ? "Pierce " + weapon.pierce : ""].filter(Boolean).join(" \xB7 ")) + "</p>" + weaponDetails(weapon) + '</div><div class="weapon-card-actions"><button type="button" class="button small" data-edit-weapon="' + weapon.id + '" aria-label="Edit ' + escape2(weapon.name) + '">Edit</button>' + ((character.supplies || []).some((r) => r.name === weapon.name && r.quality === weapon.quality) ? '<button type="button" class="button small" data-command-unready="' + weapon.id + '" aria-label="Unready ' + escape2(weapon.name) + '">Unready</button>' : "") + '<button type="button" class="button small" data-roll-weapon="' + weapon.id + '" aria-label="Set up an attack with ' + escape2(weapon.name) + '">Set attack</button></div></article>'
+        (weapon) => '<article class="weapon-card"><div class="weapon-artwork"><span aria-hidden="true">\u25C7</span>' + (weapon.img ? '<img data-weapon-image alt="" loading="lazy" referrerpolicy="no-referrer" src="' + escape2(weapon.img) + '">' : "") + '</div><div class="weapon-card-copy"><strong>' + escape2(weapon.name) + '</strong><p class="hint">' + escape2([weapon.skill, weapon.range, weapon.damageDice + " " + weapon.damageType, weapon.pierce ? "Pierce " + weapon.pierce : ""].filter(Boolean).join(" \xB7 ")) + "</p>" + weaponDetails(weapon) + '</div><div class="weapon-card-actions"><button type="button" class="button small" data-edit-weapon="' + weapon.id + '" aria-label="Edit ' + escape2(weapon.name) + '">Edit</button><button type="button" data-archive-name="' + escape2(weapon.name) + '">Archive</button>' + ((character.supplies || []).some((r) => r.name === weapon.name && r.quality === weapon.quality) ? '<button type="button" class="button small" data-command-unready="' + weapon.id + '" aria-label="Unready ' + escape2(weapon.name) + '">Unready</button>' : "") + '<button type="button" class="button small" data-roll-weapon="' + weapon.id + '" aria-label="Set up an attack with ' + escape2(weapon.name) + '">Set attack</button></div></article>'
       ).join("") : '<p class="hint">No custom weapons yet.</p>';
     }
     const samePower = (a, b) => a.type === b.type && a.name === b.name && (a.system.classId || "") === (b.system.classId || "");
@@ -12442,7 +13638,7 @@ function initializeGame() {
         const known = (character.powers || []).some((p) => samePower(p, item));
         return ['<article class="sheet-action-card"><div><strong>' + escape2(item.name) + '</strong><p class="hint">' + escape2("Level " + s.level + " \xB7 " + s.timing + " \xB7 " + s.cost + (ai ? " Bandwidth" : " Focus")) + "</p></div>" + effectMarkup(s.description) + guideMarkup(powerGuide(item)) + '<button type="button" class="button small" data-learn-power="' + index2 + '" aria-pressed="' + known + '">' + (known ? "Forget" : "Learn") + "</button>" + (!ai && !known ? "" : s.skill ? '<button type="button" class="button small" data-catalog-action="' + index2 + '" aria-label="Set ' + escape2(item.name) + ' roll">Set roll</button>' : '<button type="button" class="button small" data-catalog-action="' + index2 + '">Use</button>') + "</article>"];
       }).join("");
-      return '<section class="sheet-section" tabindex="-1" data-sheet-stop="Actions"><h3>' + (ai ? "Core operations" : "Standard actions") + '</h3><div class="sheet-actions-grid">' + standard + "</div>" + (!ai ? '<p class="hint">Learned abilities: ' + learned + " / " + powerLimit + " slots. Forget an ability to free its slot.</p>" : "") + ((character.powers || []).length ? "<h3>" + (ai ? "Installed programs" : "Learned techniques") + '</h3><div class="sheet-actions-grid">' + character.powers.map((p, i) => '<article class="sheet-action-card"><strong>' + escape2(p.name) + '</strong><p class="hint">' + escape2([p.system.timing, "Level " + p.system.level, p.system.cost + (ai ? " Bandwidth" : " Focus"), p.system.skill, p.system.range, p.system.damageDice].filter(Boolean).join(" \xB7 ")) + "</p>" + effectMarkup((model.catalog.find((item) => samePower(item, p)) || p).system.description) + guideMarkup(powerGuide(model.catalog.find((item) => samePower(item, p)) || p)) + '<button type="button" class="button small" data-known-power="' + i + '" ' + (p.system.level > character.rank || p.type === "ability" && p.system.classId && p.system.classId !== character.classId ? 'disabled title="Requires the listed level and class"' : "") + ">Use " + escape2(p.name) + '</button> <button type="button" class="button small" data-forget-power="' + i + '">' + (ai ? "Uninstall" : "Forget") + "</button></article>").join("") + "</div>" : "") + '<details class="subclass-card"><summary>' + (ai ? "Available programs" : "Available abilities") + '</summary><div class="sheet-actions-grid">' + catalog + "</div></details></section>";
+      return '<section class="sheet-section" tabindex="-1" data-sheet-stop="Actions"><h3>' + (ai ? "Core operations" : "Standard actions") + '</h3><div class="sheet-actions-grid">' + standard + "</div>" + (!ai ? '<p class="hint">Learned abilities: ' + learned + " / " + powerLimit + " slots. Forget an ability to free its slot.</p>" : "") + ((character.powers || []).length ? "<h3>" + (ai ? "Installed programs" : "Learned techniques") + '</h3><div class="sheet-actions-grid">' + character.powers.map((p, i) => '<article class="sheet-action-card"><strong>' + escape2(p.name) + '</strong><p class="hint">' + escape2([p.system.timing, "Level " + p.system.level, p.system.cost + (ai ? " Bandwidth" : " Focus"), p.system.skill, p.system.range, p.system.damageDice].filter(Boolean).join(" \xB7 ")) + "</p>" + effectMarkup((model.catalog.find((item) => samePower(item, p)) || p).system.description) + guideMarkup(powerGuide(model.catalog.find((item) => samePower(item, p)) || p)) + '<button type="button" data-archive-name="' + escape2(p.name) + '" data-archive-category="' + (ai ? "program" : "ability") + '">Archive</button><button type="button" class="button small" data-known-power="' + i + '" ' + (p.system.level > character.rank || p.type === "ability" && p.system.classId && p.system.classId !== character.classId ? 'disabled title="Requires the listed level and class"' : "") + ">Use " + escape2(p.name) + '</button> <button type="button" class="button small" data-forget-power="' + i + '">' + (ai ? "Uninstall" : "Forget") + "</button></article>").join("") + "</div>" : "") + '<details class="subclass-card"><summary>' + (ai ? "Available programs" : "Available abilities") + '</summary><div class="sheet-actions-grid">' + catalog + "</div></details></section>";
     }
     function overseer(c) {
       return onOverseerDuty(c.duty, c.fleet?.station);
@@ -12454,7 +13650,7 @@ function initializeGame() {
       const items = catalog.filter((item) => ["gear", "armor", "weapon"].includes(item.type) && !item.system.tags?.startsWith("Ship module,"));
       const stock = new Map(items.map((item) => [item.name, item]));
       const text = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-      const groups2 = {
+      const groups3 = {
         arms: "Weapons",
         armor: "Armor",
         cyber: "Cybernetics",
@@ -12498,20 +13694,20 @@ function initializeGame() {
         const plan = plans[overseer2 ? "overseer" : role] || plans.crew;
         const rows = bag.map((row, index2) => ({ ...row, index: index2, group: group(stock.get(row.name)) }));
         const keys = [.../* @__PURE__ */ new Set([...plan.keys, ...rows.map((r) => r.group)])];
-        return { plan, groups: keys.map((key) => ({ key, label: groups2[key], rows: rows.filter((r) => r.group === key) })) };
+        return { plan, groups: keys.map((key) => ({ key, label: groups3[key], rows: rows.filter((r) => r.group === key) })) };
       }
       const sorted = items.slice().sort((a, b) => a.name.localeCompare(b.name));
       function stockChoices(names, query = "") {
         const term = query.trim().toLowerCase();
         return names.map((key) => {
           const rows = sorted.filter((i) => group(i) === key && (!term || (i.name + " " + i.system.department + " " + i.system.stockGrade).toLowerCase().includes(term)));
-          return rows.length ? `<optgroup label="${groups2[key]}">${rows.map((i) => `<option value="${text(i.name)}">${text(i.name)}</option>`).join("")}</optgroup>` : "";
+          return rows.length ? `<optgroup label="${groups3[key]}">${rows.map((i) => `<option value="${text(i.name)}">${text(i.name)}</option>`).join("")}</optgroup>` : "";
         }).join("");
       }
       function ownedRow(r, editable, role) {
         const item = stock.get(r.name), s = item?.system;
         const use = editable && AstariField.canUse(r.name, role) ? `<button type="button" data-ag="field-use" data-id="${r.index}" data-stack="${text(JSON.stringify([r.name, r.quality, r.unit]))}">Use</button>` : "";
-        const remove = editable ? `${item && ["armor", "weapon"].includes(item.type) ? '<button type="button" data-command-equip="' + r.index + '">' + (item.type === "armor" ? "Equip armor" : "Ready weapon") + "</button>" : ""}<button type="button" data-ag="inventory-remove" data-id="${r.index}" data-stack="${text(JSON.stringify([r.name, r.quality, r.unit]))}" aria-label="Remove one ${text(r.name)}">Remove one</button>` : "";
+        const remove = editable ? `<button type="button" data-archive-name="${text(r.name)}">Inspect in archive</button>${item && ["armor", "weapon"].includes(item.type) ? '<button type="button" data-command-equip="' + r.index + '">' + (item.type === "armor" ? "Equip armor" : "Ready weapon") + "</button>" : ""}<button type="button" data-ag="inventory-remove" data-id="${r.index}" data-stack="${text(JSON.stringify([r.name, r.quality, r.unit]))}" aria-label="Remove one ${text(r.name)}">Remove one</button>` : "";
         return `<li data-bag-key="${text([r.name, r.quality, s?.department].filter(Boolean).join(" ").toLowerCase())}"><div class="owned-line">${stockIllustration(s?.department, item?.type)}<div><strong>${text(r.name)}</strong><small>${text(r.quality)} \xB7 Qty ${r.qty} \xB7 ${r.unit ? "Purchased" : "Issued / recovered"}</small></div></div>${s ? `<p class="ag-kit-facts">${text(AstariMarket.detail(item, r.quality))}</p><details><summary>Effect and requirements</summary>${effectMarkup(s.description)}${guideMarkup(equipmentGuide(item, AstariMarket.detail(item, r.quality)))}</details>` : ""}${use}${remove}</li>`;
       }
       function draw(role, overseer2, bag, editable, readied = [], character = {}) {
@@ -12525,7 +13721,7 @@ function initializeGame() {
         const categories = view.groups.filter((g) => g.rows.length);
         const categoryFilter = bag.length ? `<div class="inv-filterbar"><label>Collection<select data-bag-category><option value="">All carried items</option>${categories.map((g) => '<option value="' + g.key + '">' + g.label + " (" + g.rows.reduce((n, row) => n + row.qty, 0) + ")</option>").join("")}</select></label><label>Find carried items<input type="search" data-bag-filter placeholder="Name, grade or department"></label></div>` : "";
         const allowance = `<details class="ag-load-guide"><summary>Mission carry guide${capacity}</summary>${AstariField.rules}</details>`;
-        return `<section class="sheet-section ag-card role-inventory" tabindex="-1" data-sheet-stop="Inventory" aria-label="${view.plan.title}"><header><h3>${view.plan.title}</h3><span>${count} ${count === 1 ? "item" : "items"}</span></header><p>${view.plan.note}</p>${boost}${allowance}${categoryFilter}<small role="status" data-bag-result>${bag.length ? bag.length + " carried stacks" : "No items in storage. Issued gear and purchases appear here."}</small><div class="inv-grid">${list}</div>${readied.length ? `<details><summary>${role === "ai" ? "Installed programs and readied equipment" : "Readied equipment"} (${readied.length})</summary><ul>${readied.map((v) => "<li>" + text(v) + "</li>").join("")}</ul></details>` : ""}${editable ? `<details class="reward-editor" data-order="${names.join(",")}"><summary>Add equipment \xB7 issued or recovered gear</summary><p>Use this for starting gear and mission rewards. Purchases appear here automatically.</p><div class="inv-filterbar"><label>Collection<select data-inv-category><option value="">All equipment</option>${names.map((key) => '<option value="' + key + '">' + groups2[key] + "</option>").join("")}</select></label><label>Find equipment<input type="search" data-inv-find placeholder="Item, department or stock grade"></label></div><div class="inv-controls"><label>Item<select data-inv-item>${choices2}</select></label><label>Grade<select data-inv-grade>${gradeOptions(first, first.system.stockGrade)}</select></label><label>Quantity<input type="number" min="1" max="999" step="1" value="1" data-inv-qty></label><button type="button" data-ag="inventory-add">Add to inventory</button></div><div data-inv-preview>${preview(first, first.system.stockGrade)}</div></details>` : ""}</section>`;
+        return `<section class="sheet-section ag-card role-inventory" tabindex="-1" data-sheet-stop="Inventory" aria-label="${view.plan.title}"><header><h3>${view.plan.title}</h3><span>${count} ${count === 1 ? "item" : "items"}</span></header><p>${view.plan.note}</p>${boost}${allowance}${categoryFilter}<small role="status" data-bag-result>${bag.length ? bag.length + " carried stacks" : "No items in storage. Issued gear and purchases appear here."}</small><div class="inv-grid">${list}</div>${readied.length ? `<details><summary>${role === "ai" ? "Installed programs and readied equipment" : "Readied equipment"} (${readied.length})</summary><ul>${readied.map((v) => "<li>" + text(v) + "</li>").join("")}</ul></details>` : ""}${editable ? `<details class="reward-editor" data-order="${names.join(",")}"><summary>Add equipment \xB7 issued or recovered gear</summary><p>Use this for starting gear and mission rewards. Purchases appear here automatically.</p><div class="inv-filterbar"><label>Collection<select data-inv-category><option value="">All equipment</option>${names.map((key) => '<option value="' + key + '">' + groups3[key] + "</option>").join("")}</select></label><label>Find equipment<input type="search" data-inv-find placeholder="Item, department or stock grade"></label></div><div class="inv-controls"><label>Item<select data-inv-item>${choices2}</select></label><label>Grade<select data-inv-grade>${gradeOptions(first, first.system.stockGrade)}</select></label><label>Quantity<input type="number" min="1" max="999" step="1" value="1" data-inv-qty></label><button type="button" data-ag="inventory-add">Add to inventory</button></div><div data-inv-preview>${preview(first, first.system.stockGrade)}</div></details>` : ""}</section>`;
       }
       function gradeOptions(item, grade) {
         const allowed = AstariMarket.allowed(item);
@@ -12749,8 +13945,8 @@ function initializeGame() {
       const classOptions = options(roleClasses.map((entry) => [entry.id, entry.name + (entry.legacy ? " (legacy Operator)" : "")]), c.classId);
       const skillRows = model.skills[c.role].map(({ name, attribute, use }, i) => '<tr><td title="' + escape2(use) + '">' + escape2(name) + '<span class="skill-stat">' + escape2(attribute) + '</span><small class="ag-skill-help">' + escape2(use) + "</small>" + guideMarkup(skillGuide(model.skills[c.role][i], c.role), "When and how to roll") + '</td><td><select data-skill="' + i + '" aria-label="' + escape2(name) + ' training">' + options(tiers.map(([value, label]) => [value, label + " (+" + value + ")"]), c.skills[name]) + '</select></td><td class="skill-tn" data-tn="' + i + '">' + game.target({ attribute: AstariField.score(c, attribute), training: c.skills[name] }) + '</td><td><button type="button" class="button small" data-use-skill="' + i + '" aria-label="Set a ' + escape2(name) + ' roll">Set roll</button></td></tr>').join("");
       container.innerHTML = '<div class="sheet-header"><img class="ag-hero-art" alt="">' + identityFrame(c) + '<div class="identity-copy"><p class="eyebrow">' + (overseer(c) ? "OVERSEER \xB7 " + (ai ? "AI core" : "Operator") + " \xB7 " + (game.deployment(c) === "field" ? "In the field" : "At station") : ai ? "AI core" : "Operator") + "</p>" + (AstariField.active(c.activeStim) ? '<p class="ag-field-status">' + escape2(c.activeStim) + " \xB7 " + escape2(AstariField.effectText(AstariField.byName.get(c.activeStim))) + "</p>" : "") + '<h2 id="active-name" class="visually-hidden">' + escape2(displayName(c)) + '</h2><label class="identity-name"><span class="visually-hidden">Character name</span><input id="profile-name" data-text="name" maxlength="90" value="' + escape2(c.name) + '"></label><p>' + escape2(klass.name) + " \xB7 " + escape2(c.path) + " \xB7 Level " + c.rank + '</p></div><div class="sheet-head-actions"><button type="button" class="button small" id="sheet-back">\u2190 Back to characters</button><button type="button" class="button small" id="edit-stats">Edit Stats</button><a class="button small" href="#ranks">Resource rules</a><a class="button small" href="#' + (klass.guide || klass.id) + '">View class rules</a></div></div><nav class="sheet-jumps" aria-label="Jump to character sheet section">' + (overseer(c) ? ["Actions", "Skills", "Resources", "Inventory", "Notes", "Weapons"] : ai ? ["Resources", "Actions", "Skills", "Inventory", "Notes", "Weapons"] : ["Resources", "Weapons", "Inventory", "Skills", "Actions", "Notes"]).concat(["Configure", "Advancement"]).map((label) => '<button type="button" data-sheet-jump="' + label + '">' + (label === "Actions" && ai ? "Programs" : label === "Weapons" && ai ? "Armaments" : label) + "</button>").join("") + "</nav>" + sheetOverview(c, max, overseer(c)) + '<div class="dossier-grid"><section class="sheet-section"><h3>' + (overseer(c) ? "Command attributes" : ai ? "Processing attributes" : "Field attributes") + '</h3><div class="ag-score-strip">' + Object.entries(c.scores).map(([name, value]) => "<label>" + name + '<input data-score="' + name + '" type="number" min="0" max="100" value="' + value + '"></label>').join("") + '</div><details class="ag-definitions"><summary>Attribute guide</summary><dl>' + Object.keys(c.scores).map((name) => "<dt>" + escape2(name) + "</dt><dd>" + escape2(game.attributes[name]) + "</dd>").join("") + '</dl><p class="hint">Assign level 1 values ' + Object.values(game.scores[c.role]).join(", ") + ". Level increases cap attributes at " + game.progression.attributeCap + '.</p></details></section><section class="sheet-section" tabindex="-1" data-sheet-stop="Resources"><h3>' + (overseer(c) ? "Station readiness" : ai ? "Core diagnostics" : "Field readiness") + '</h3><div class="sheet-tracks">' + Object.entries(max).map(([key, value]) => track(c, key, value)).join("") + "</div>" + (ai ? '<p class="hint">Trace tracks exposure in the current hostile zone. Write additional zones under Links.</p>' : "") + ' </section></div><h3 tabindex="-1" data-sheet-stop="Configure">Configure character</h3><div class="input-grid"><label>Level<select id="profile-rank">' + options(Array.from({ length: game.progression.maxLevel }, (_, i) => [i + 1, i + 1]), c.rank) + "</select></label>" + identity(c) + '<label>Class<select id="profile-class">' + classOptions + "</select></label><label>" + (ai ? "Specialization" : "Subclass") + '<select id="profile-path">' + options(klass.paths.map((p) => [p, p]), c.path) + "</select></label>" + (ai ? "" : input("Background", "origin", c.origin, 'maxlength="180"') + input("Contact", "contact", c.contact, 'maxlength="180"')) + '</div><div class="class-brief"><p><b>' + escape2(klass.name) + "</b> \xB7 " + escape2(classNotes[c.classId]) + "</p><p><b>" + escape2(c.path) + "</b> \xB7 " + escape2(pathNotes[c.path]) + "</p>" + (overseer(c) ? "<details><summary>Overseer duty</summary><p>" + escape2(overseerNote) + "</p></details>" : "") + "</div>" + characterInventory.draw(c.role, overseer(c), c.supplies || [], true, [...c.weapons, ...ai ? c.powers || [] : []].map((v) => v.name), c) + (klass.trait ? '<p class="hint"><strong>' + escape2((ai ? "Protocol" : "Signature") + " \xB7 " + klass.trait.name) + ".</strong> " + escape2(klass.trait.text) + "</p>" : "") + '<section class="sheet-section" tabindex="-1" data-sheet-stop="Advancement"><div class="level-heading"><h3>' + (ai ? "Core architecture" : "Advancement") + '</h3><span class="level-damage" id="level-damage"></span></div><p class="hint" id="level-benefits"></p>' + awards(c) + '<p class="level-perk" id="level-perk" hidden></p><details class="subclass-card sheet-path"><summary>Unlocked path features</summary><div class="subclass-body" id="path-features"></div></details></section><section class="sheet-section" tabindex="-1" data-sheet-stop="Skills"><h3>' + (ai ? "AI Skills" : "Skills") + ' <a class="text-link" href="#' + (ai ? "ai-build" : "crew-skills") + '">Rules \u2192</a></h3><p id="trained-count" class="hint">' + skillCount(c) + '</p><div class="table-scroll skills-table" tabindex="0" role="region" aria-label="Skills and targets"><table><thead><tr><th scope="col">Skill</th><th scope="col">Training</th><th scope="col">TN</th><th scope="col">Dice</th></tr></thead><tbody>' + skillRows + "</tbody></table></div></section>" + guideMarkup(roleGuides[overseer(c) ? "overseer" : c.role], "Your role: " + (overseer(c) ? "Overseer" : ai ? "AI core" : "Operator")) + actionCards(c) + (ai ? '<section class="sheet-section"><h3>Links and backup</h3><div class="input-grid"><label>Link mode<select id="profile-mode">' + options(AstariCampaign.modes.map((m) => [m, m]), c.mode) + "</select></label>" + input("Host or relay", "host", c.host, 'maxlength="180" list="offline-hosts"') + '<datalist id="offline-hosts">' + saved.filter((h) => h.role === "crew").map((h) => '<option value="' + escape2(h.id) + '" label="' + escape2(displayName(h)) + '"></option>').join("") + "</datalist>" + input("Backup location", "backup", c.backup, 'maxlength="180"') + textarea("Zone and access notes", "access", c.access) + "</div></section>" : "") + '<section class="sheet-section" tabindex="-1" data-sheet-stop="Weapons" aria-label="Weapons"><div class="weapon-section-head"><h3>Weapons</h3><button type="button" class="button small" id="new-weapon">Create weapon</button></div><div class="weapon-list" id="weapon-list"></div></section><section class="sheet-section" tabindex="-1" data-sheet-stop="Notes"><h3>Character notes</h3><div class="input-grid">' + textarea(ai ? "Program notes" : "Ability notes", "abilities", c.abilities) + textarea(ai ? "Hardware and credits" : "Gear, ammo and credits", "gear", c.gear) + textarea("Notes", "notes", c.notes) + '</div></section><div class="sheet-actions-bottom"><a class="text-link" href="#ranks">Levels and recovery \u2192</a><button type="button" class="button small danger" id="remove-profile">Delete profile</button></div>';
-      const art2 = container.querySelector(".ag-hero-art"), cover = document.querySelector("#welcome .hero img");
-      if (art2 && cover) art2.src = cover.src;
+      const art = container.querySelector(".ag-hero-art"), cover = document.querySelector("#welcome .hero img");
+      if (art && cover) art.src = cover.src;
       const attributes = container.querySelector(".ag-score-strip")?.closest("section");
       if (attributes) {
         attributes.dataset.sheetStop = "Attributes";
@@ -12932,6 +14128,12 @@ function initializeGame() {
       const c = chosen();
       const button = event.target.closest("button");
       if (!button || !c) return;
+      if (button.dataset.archiveName) {
+        location.hash = "compendium";
+        setRoute();
+        archiveEngine.open(button.dataset.archiveName, button.dataset.archiveCategory);
+        return;
+      }
       if (button.hasAttribute("data-appearance-open")) {
         openAppearanceEditor({ character: c, returnFocus: button, onApply: (appearance, appearancePresets) => {
           financeCommit(c, { appearance, appearancePresets });
@@ -13195,12 +14397,12 @@ function initializeGame() {
     let weaponDraft;
     let pictureRequest = 0;
     function previewWeapon() {
-      const art2 = weaponDraft.img;
-      if (art2 && weaponPreview.getAttribute("src") !== art2) weaponPreview.src = art2;
-      if (!art2) weaponPreview.removeAttribute("src");
-      const broken = art2 && weaponPreview.complete && !weaponPreview.naturalWidth;
-      weaponPreview.hidden = !art2 || Boolean(broken);
-      weaponStatus.textContent = art2.startsWith("data:") ? "Image file embedded in this profile." : "";
+      const art = weaponDraft.img;
+      if (art && weaponPreview.getAttribute("src") !== art) weaponPreview.src = art;
+      if (!art) weaponPreview.removeAttribute("src");
+      const broken = art && weaponPreview.complete && !weaponPreview.naturalWidth;
+      weaponPreview.hidden = !art || Boolean(broken);
+      weaponStatus.textContent = art.startsWith("data:") ? "Image file embedded in this profile." : "";
       if (broken) weaponStatus.textContent = "Preview unavailable. Check that the URL opens the image directly.";
     }
     function openWeapon(character, existing) {
@@ -13376,7 +14578,7 @@ function initializeGame() {
         [JSON.stringify({ version: 1, selectedId, characters: saved.map((c) => {
           const records = JSON.parse(localStorage.getItem("astari-party-ships") || "[]");
           return { ...c, fleet: { ...c.fleet, ships: (c.fleet?.ships ?? []).map((s) => records.find((r) => r.source === c.id && r.ship.id === s.id)?.ship ?? s) } };
-        }), mission: board }, (key, value) => !byId("include-art").checked && ["portrait", "img", "art", "profilePortrait"].includes(key) ? void 0 : value, 2)],
+        }), mission: board, archive: archiveState }, (key, value) => !byId("include-art").checked && ["portrait", "img", "art", "profilePortrait"].includes(key) ? void 0 : value, 2)],
         { type: "application/json" }
       ));
       const link = document.createElement("a");
@@ -13395,6 +14597,7 @@ function initializeGame() {
       try {
         const fileData = JSON.parse(await file.text());
         const restoreMission = !saved.length && fileData.mission;
+        const restoreArchive = !saved.length && fileData.archive;
         const imported = decodeSheets(fileData);
         if (!imported.length) throw new Error("The export contains no characters.");
         const ids = new Set(saved.map((c) => c.id));
@@ -13410,6 +14613,7 @@ function initializeGame() {
         for (const p of imported) if (p.role === "ai" && remapped.has(p.host?.replace(/^Actor\./, ""))) p.host = remapped.get(p.host.replace(/^Actor\./, ""));
         for (const profile of imported) for (const chip of profile.fleet.chips) chip.to = remapped.get(chip.to) ?? chip.to;
         saved.push(...imported);
+        if (restoreArchive) archiveState = restoreArchive;
         if (restoreMission) board = readBoard(restoreMission);
         showRoster(false);
         selectedId = imported[0].id;
@@ -13633,168 +14837,121 @@ function initializeGame() {
         bankStatus.textContent = err.message;
       }
     });
-    const departments = [...new Set(equipment.map((i) => i.system.department))].filter(Boolean).sort();
-    byId("compendium-department").innerHTML = '<option value="">All departments</option>' + departments.map((x) => "<option>" + escape2(x) + "</option>").join("");
     const damageEffects = { "Blunt": "Impact or crushing force. Apply Armor after Pierce.", "Piercing": "Punctures. Use the weapon\u2019s listed Pierce to reduce Armor.", "Slashing": "Cuts. Apply Armor after Pierce.", "Acid": "Corrosion. Apply Armor. Ongoing corrosion requires an item effect.", "Burning": "Heat or flame. Ignition requires an explicit weapon or ability effect.", "Lightning": "Electrical discharge. The Shock tag can Daze on three degrees.", "Cold": "Freezing damage. Slowing a target requires a listed effect.", "Force": "Pressure or gravity. Forced movement uses the distance in the attack description.", "Neural": "Bypasses worn Armor. For innate mental protection, enter its rating in Target Armor and select the innate-protection checkbox.", "Digital": "Affects Integrity and bypasses physical Armor.", "Plasma": "Superheated matter. On a hit with three degrees, gain 1 additional Pierce for that hit.", "Ion": "Charged particles. On a three-degree hit against powered equipment, it loses its next Reaction this round.", "Gravitic": "Localized gravity. On a three-degree hit, pull a movable target 3 ft toward the attacker." };
-    const collections = [
-      ["", "All entries"],
-      ["weapon", "Weapons"],
-      ["armor", "Armor"],
-      ["equipment", "All equipment"],
-      ["Shields", "Shields"],
-      ["Cybernetics", "Cybernetics"],
-      ["Field utilities", "Field utilities"],
-      ["Stims", "Stims"],
-      ["Medical", "Medical equipment"],
-      ["gear", "Tools & other gear"],
-      ["ship-module", "Ship modules"],
-      ["operator-skills", "Operator skills"],
-      ["ability", "Operator abilities"],
-      ["ai-skills", "AI skills"],
-      ["program", "AI programs"],
-      ["enemy", "Enemies"],
-      ["creature", "Creatures"]
-    ];
-    function onShelf(e, key) {
-      if (!key) return true;
-      if (key === "creature") return e.category === "enemy" && e.kind === "Creature";
-      if (["weapon", "armor", "gear"].includes(key)) return e.category === "equipment" && e.source?.type === key;
-      if (["Shields", "Cybernetics", "Field utilities", "Stims", "Medical"].includes(key)) return e.category === "equipment" && e.source?.system.department === key;
-      return e.category === key;
+    const archiveCloud = (() => {
+      try {
+        return window.parent !== window ? window.parent.AstariOnline : null;
+      } catch {
+        return null;
+      }
+    })();
+    function commitArchive(key, value) {
+      if ((profileStorage.getItem(storageKey) ?? null) !== lastSheetWrite) throw Error("Another tab updated your workspace. Reload before saving archive preferences.");
+      const previous = archiveState;
+      archiveState = { ...archiveState, [key]: value };
+      save();
+      if (!storageAvailable) {
+        archiveState = previous;
+        throw Error("Could not save archive changes. Export your draft and check browser storage.");
+      }
     }
-    const categoryField = byId("compendium-category");
-    categoryField.replaceChildren(...collections.map(([key, label]) => new Option(label, key)));
-    const nav = byId("collection-list");
-    const art = { "": "book", "operator-skills": "skills", ability: "ability", "ai-skills": "chip", program: "scanner", enemy: "enemy", weapon: "ranged", armor: "suit", equipment: "case", Shields: "shield", Cybernetics: "implant", "Field utilities": "scanner", Stims: "stim", Medical: "medical", gear: "winch", "ship-module": "turret" };
-    nav.innerHTML = collections.map(([key, label]) => '<button type="button" data-shelf="' + key + '" aria-label="' + label + '">' + (art[key] ? '<i aria-hidden="true" class="stock-illustration stock-' + art[key] + '"></i>' : "") + "<span>" + label + "</span><small>" + compendiumEntries.filter((e) => onShelf(e, key)).length + "</small></button>").join("");
-    const shelfButtons = [...nav.children];
-    let currentPage = 0, lastQuery = "", lastShelf = null, lastFacet = "";
-    const pageSize = 24;
-    function renderCompendium() {
-      const cat = categoryField.value, enemies = cat === "enemy" || cat === "creature";
-      const stock = ["equipment", "weapon", "gear", "armor", "ship-module", "Shields", "Cybernetics", "Field utilities", "Stims", "Medical"].includes(cat), skills = cat.endsWith("-skills");
-      const records = compendiumEntries.filter((e) => onShelf(e, cat));
-      const department = byId("compendium-department");
-      if (lastShelf !== cat) {
-        const values = [...new Set(records.map((e) => e.source?.system.department).filter(Boolean))].sort();
-        department.replaceChildren(new Option("All departments", ""), ...values.map((d) => new Option(d, d)));
-        lastShelf = cat;
-      }
-      const dept = stock ? department.value : "", grade = stock ? byId("compendium-grade").value : "", goal = skills ? byId("compendium-intent").value : "";
-      byId("compendium-native-label").hidden = !stock || !grade;
-      const nativeOnly = stock && grade && byId("compendium-native").checked;
-      const facetSelect = byId("compendium-facet");
-      const facetKey = cat + "|" + dept;
-      const facetOf = (item) => {
-        const v = item?.system;
-        if (!v) return [];
-        if (v.department === "Shields") return [v.shieldCoverage, v.shieldMechanism, v.origin].filter(Boolean);
-        if (v.department === "Field utilities") return [v.timing];
-        return [v.damageType, v.construction].filter(Boolean);
-      };
-      if (facetKey !== lastFacet) {
-        const relevant = stock ? records.map((e) => e.source).filter((it) => it && (!dept || it.system.department === dept)) : [];
-        const facets = [...new Set(relevant.flatMap(facetOf))].sort();
-        facetSelect.innerHTML = '<option value="">All specifications</option>' + facets.map((v) => "<option>" + escape2(v) + "</option>").join("");
-        byId("facet-label").hidden = !stock || !facets.length;
-        lastFacet = facetKey;
-      }
-      const facet = stock ? facetSelect.value : "";
-      for (const btn of shelfButtons) btn.setAttribute("aria-pressed", String(btn.dataset.shelf === cat));
-      const terms = plain(byId("compendium-search").value).trim().split(/\s+/).filter(Boolean);
-      byId("enemy-faction-label").hidden = byId("enemy-kind-label").hidden = !enemies;
-      for (const [id, show] of [["compendium-grade", stock], ["compendium-department", stock && department.options.length > 2], ["compendium-intent", skills]]) {
-        const label = byId(id).closest?.("label");
-        if (label) label.hidden = !show;
-      }
-      byId("enemy-rules").hidden = !enemies;
-      if (cat === "creature") {
-        byId("enemy-faction-label").hidden = true;
-        byId("enemy-kind-label").hidden = true;
-      }
-      const faction = cat === "creature" ? "" : byId("enemy-faction").value, kind = cat === "creature" ? "Creature" : byId("enemy-kind").value;
-      byId("catalog-reset").hidden = !(terms.length || dept || grade || goal || facet || enemies && (kind || faction));
-      const matches = records.filter((e) => {
-        if (e.category === "enemy") return (!cat || enemies) && (!enemies ? !dept && !grade && !goal && !facet : (!faction || e.faction === faction) && (!kind || e.kind === kind)) && terms.every((t) => plain(e.name + " " + e.description).includes(t));
-        const it = e.source, d = it?.system.department;
-        return (!facet || facetOf(it).includes(facet)) && (!dept || d === dept) && (!grade || it && (nativeOnly ? it.system.stockGrade === grade : market.allowed(it).includes(grade))) && (!goal || e.category.endsWith("-skills") && Tactical.goals(e.name).includes(goal)) && terms.every((t) => plain([e.name, e.description, e.detail, e.example, d, compendiumCategories[e.category], it?.type, it?.system.tags, it?.system.origin, it?.system.construction, it?.system.timing, it?.system.damageType, it?.system.requirement].join(" ")).includes(t));
-      });
-      visibleEnemies = enemies ? matches.filter((e) => e.category === "enemy") : [];
-      byId("enemy-book-pdf").hidden = !enemies;
-      byId("enemy-book-pdf").disabled = !visibleEnemies.length;
-      matches.sort((a, b) => a.name.localeCompare(b.name));
-      const query = JSON.stringify([cat, dept, grade, goal, facet, nativeOnly, faction, kind, terms]);
-      if (query !== lastQuery) {
-        currentPage = 0;
-        lastQuery = query;
-      }
-      const pages2 = Math.max(1, Math.ceil(matches.length / pageSize));
-      currentPage = Math.max(0, Math.min(currentPage, pages2 - 1));
-      const start = currentPage * pageSize, end = Math.min(start + pageSize, matches.length);
-      byId("compendium-count").textContent = matches.length + " entries \xB7 " + (collections.find(([k]) => k === cat)?.[1] || "All entries") + (matches.length ? " \xB7 Showing " + (start + 1) + "\u2013" + end : "");
-      byId("library-page").textContent = "Page " + (currentPage + 1) + " of " + pages2;
-      byId("library-prev").disabled = currentPage === 0;
-      byId("market-more").disabled = currentPage >= pages2 - 1;
-      byId("library-page").parentElement.hidden = pages2 <= 1;
-      byId("compendium-entries").innerHTML = matches.slice(start, end).map((e) => {
-        if (e.category === "enemy") return enemyCard(e);
-        const it = ["equipment", "ship-module"].includes(e.category) ? e.source : null, s = it?.system, q = it ? market.quality(it, grade || s.stockGrade || "Regular") : "";
-        if (["ability", "program"].includes(e.category)) {
-          const power = e.source.system;
-          const facts = [["Class", classes.get(power.classId)?.name || "General"], ["Level", power.level], ["Timing", power.timing], ["Cost", power.cost + (e.category === "program" ? " Bandwidth" : " Focus")], ["Check", power.skill], ["Range", power.range], ["Damage", [power.damageDice, power.damageType].filter(Boolean).join(" ")]];
-          return '<article class="panel compendium-entry"><small>' + escape2(compendiumCategories[e.category]) + "</small><h2>" + escape2(e.name) + '</h2><dl class="market-spec">' + facts.filter(([, v]) => v !== void 0 && v !== "").map(([k, v]) => "<dt>" + k + "</dt><dd>" + escape2(String(v)) + "</dd>").join("") + "</dl>" + effectMarkup(e.description) + guideMarkup(powerGuide(e.source)) + "</article>";
+    const archiveEngine = createCompendiumArchive({
+      entries: compendiumEntries,
+      extraEntries: [...model.pages.map((p) => ({ name: p.title, category: "rule", description: Array.from(byId(p.id)?.closest("article")?.querySelectorAll("h1,h2,h3,p,li,tr") || []).map((n) => n.tagName === "TR" ? Array.from(n.cells).map((cell) => cell.textContent).join(" | ") : n.textContent).join("\n").slice(0, 6e3) || p.title + " reference in the Astari rulebook.", detail: p.part, link: p.id })), ...overseerPrograms.map((p) => ({ name: p.name, category: "overseer-actions", description: p.effect, detail: p.timing || "Station action", facts: [["Operator skill", p.crew], ["AI skill", p.ai]], link: "characters" }))],
+      market: { ...market, damageFormula: AstariDamage.formula },
+      damageEffects,
+      character: chosen,
+      powerLimit: (c) => c ? 2 + game.progression.learn.filter((l) => l <= c.rank).length : Infinity,
+      skillGoals: Tactical.goals,
+      enemyDownload,
+      onResults: (matches) => {
+        visibleEnemies = matches.filter((e) => e.category === "enemy");
+      },
+      getPersonal: () => archiveState.personal,
+      setPersonal: (personal) => commitArchive("personal", personal),
+      canManage: () => Boolean(archiveCloud?.canPublish),
+      getManaged: () => archiveCloud?.canPublish ? archiveState.management : null,
+      setManaged: (managed) => {
+        if (!archiveCloud?.canPublish) throw Error("Administrator publishing is unavailable.");
+        commitArchive("management", managed);
+      },
+      getPublic: () => archiveCloud?.board?.archive || { entries: [] },
+      publish: async (publication) => {
+        if (!archiveCloud?.canPublish) throw Error("Administrator publishing is unavailable.");
+        const current = archiveCloud.board;
+        return archiveCloud.publishBoard({ ...current, archive: publication }, current.revision);
+      },
+      apply: (action, e, q) => {
+        const c = chosen();
+        if (!c) throw Error("Select a character first.");
+        const original = e.source;
+        if (action === "skill") {
+          setSkillRoll(c, e.sourceSkill);
+          return;
         }
-        if (!it) return '<article class="panel compendium-entry"><div class="stock-heading"><i class="stock-illustration stock-' + (art[e.category] || "book") + '" aria-hidden="true"></i><div><small>' + escape2(compendiumCategories[e.category]) + "</small><h2>" + escape2(e.name) + "</h2></div></div>" + effectMarkup(e.description) + guideMarkup(skillGuide(e.sourceSkill, e.role), "When and how to roll") + "</article>";
-        return '<article class="panel compendium-entry"><div class="stock-heading">' + stockIllustration(it.system.department, it.type, it.system.tags?.startsWith("Ship module,")) + "<div><small>" + escape2(s.department) + " \xB7 " + q + "</small><h2>" + escape2(it.name) + "</h2></div></div>" + effectMarkup(s.description) + guideMarkup(equipmentGuide(it, market.detail(it, q))) + (s.tags ? "<p><b>Traits</b> \xB7 " + escape2(s.tags) + "</p>" + (it.type === "weapon" && weaponTraits(s.tags) ? "<p>" + escape2(weaponTraits(s.tags)) + "</p>" : "") : "") + '<dl class="market-spec"><dt>Performance</dt><dd>' + escape2(market.detail(it, q)) + "</dd><dt>Requires</dt><dd>" + escape2(s.requirement) + "</dd></dl>" + (s.damageType ? '<p class="damage-note">' + escape2(damageEffects[s.damageType] || "") + "</p>" : "") + "</article>";
-      }).join("") || '<div class="filter-empty"><h2>No matching records</h2><p>Try a shorter keyword or clear the filters to explore this collection.</p><button type="button" data-reset-catalog>Clear filters</button></div>';
-      byId("compendium-entries").querySelectorAll("article.compendium-entry").forEach((card, index2) => {
-        const entry = matches[start + index2];
-        card.dataset.kind = entry.category;
-        card.dataset.department = entry.source?.system.department || entry.category;
-        card.insertAdjacentHTML("afterbegin", cardRibbon(entry, start + index2));
-      });
-      byId("archive-active").textContent = collections.find(([key]) => key === cat)?.[1] || "All entries";
-      byId("archive-total").textContent = matches.length + " records";
-      byId("market-more").hidden = false;
+        if (action === "learn") {
+          const i = model.catalog.indexOf(original);
+          if (i < 0) throw Error("This is a reference, not a learnable catalogue power.");
+          changeLearned(c, i);
+          return;
+        }
+        const owned = c.supplies.find((row) => row.name === original?.name && row.quality === q);
+        if (!owned) throw Error("You do not own this item at the selected grade. Viewing a record does not grant ownership.");
+        const stats = market.stats(original, owned.quality);
+        if (original.type === "armor") {
+          if (c.role !== "crew") throw Error("Equip body armor on an Operator sheet.");
+          financeCommit(c, { wornRating: stats.rating, loadout: { ...c.loadout, armor: { name: owned.name, quality: owned.quality } } });
+        } else if (original.type === "weapon") {
+          if (c.weapons.some((w) => w.name === owned.name && w.quality === owned.quality)) throw Error("This weapon is already readied.");
+          financeCommit(c, { weapons: [...c.weapons, normalizeWeapon({ ...original.system, ...stats, name: owned.name, quality: owned.quality, damageDice: AstariDamage.formula(stats.base) }, c.role)] });
+        } else throw Error("Manage this item through its existing inventory controls.");
+        renderProfiles();
+      },
+      inspectShop: (e) => {
+        byId("store-dept").value = "";
+        byId("store-grade").value = "";
+        byId("store-search").value = e.source.name;
+        storeShelf = "";
+        storePage = 0;
+        location.hash = "shop";
+        setRoute();
+        renderShop();
+      },
+      inspectShip: async (e) => {
+        location.hash = "shipyard";
+        for (let i = 0; i < 300; i++) {
+          await new Promise(requestAnimationFrame);
+          const root = byId("shipyard-mount");
+          if (root.dataset.ready !== "yes") continue;
+          root.querySelector('[data-ship-panel="Components"]')?.click();
+          const select = root.querySelector('[data-field="module"]'), option = select && [...select.options].find((o) => o.textContent.startsWith(e.source.name + " "));
+          if (option) {
+            select.value = option.value;
+            select.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+          break;
+        }
+      }
+    });
+    window.addEventListener("astari:archive-open", (event) => {
+      if (event.detail.preview) {
+        archiveEngine.inspect(event.detail.name, event.detail.category);
+        return;
+      }
+      location.hash = "compendium";
+      setRoute();
+      archiveEngine.open(event.detail.name, event.detail.category);
+    });
+    function renderCompendium() {
+      archiveEngine.render();
     }
-    for (const button of shelfButtons) button.addEventListener("click", () => {
-      for (const id of ["compendium-search", "compendium-grade", "compendium-intent", "enemy-faction", "enemy-kind", "compendium-facet"]) byId(id).value = "";
-      byId("compendium-native").checked = false;
-      byId("compendium-category").value = button.dataset.shelf;
-      byId("compendium-department").value = "";
-      marketLimit = 48;
-      renderCompendium();
-    });
-    byId("compendium-facet").addEventListener("change", renderCompendium);
-    byId("compendium-category").addEventListener("change", () => {
-      byId("compendium-department").value = "";
-      marketLimit = 48;
-    });
-    byId("compendium-native").addEventListener("change", renderCompendium);
-    byId("catalog-reset").addEventListener("click", () => {
-      for (const id of ["compendium-search", "compendium-facet", "compendium-department", "compendium-grade", "compendium-intent", "enemy-faction", "enemy-kind"]) byId(id).value = "";
-      byId("compendium-native").checked = false;
-      marketLimit = 48;
-      renderCompendium();
-      byId("compendium-search").focus();
-    });
-    for (const id of ["enemy-faction", "enemy-kind"]) byId(id).addEventListener("change", renderCompendium);
-    byId("compendium-entries").addEventListener("click", (event) => {
-      if (event.target.closest("[data-reset-catalog]")) byId("catalog-reset").click();
-    });
-    for (const [id, step] of [["market-more", 1], ["library-prev", -1]]) byId(id).addEventListener("click", () => {
-      currentPage += step;
-      renderCompendium();
-      byId("compendium-count").scrollIntoView({ block: "center" });
-    });
-    byId("compendium-department").addEventListener("change", renderCompendium);
     let shopLimit = 36;
     let storeShelf = "", storePage = 0;
     const saleItems = equipment.filter((it) => it.system.stockGrade !== market.relic && !it.system.tags?.startsWith("Ship module,"));
     const shopShelves = [["", "All merchandise", "book"], ["weapon", "Weapons", "ranged"], ["armor", "Armor", "suit"], ["Shields", "Shields", "shield"], ["Cybernetics", "Cybernetics", "implant"], ["Field utilities", "Field utilities", "scanner"], ["Stims", "Stims", "stim"], ["Medical", "Medical equipment", "medical"], ["gear", "Tools & other gear", "winch"]];
     const inStoreShelf = (it, key) => !key || it.type === key || it.system.department === key;
     const storeNav = byId("store-shelves");
-    storeNav.innerHTML = shopShelves.map(([key, label, icon]) => '<button type="button" data-store-shelf="' + key + '"><i class="stock-illustration stock-' + icon + '" aria-hidden="true"></i><span>' + label + "</span><small>" + saleItems.filter((it) => inStoreShelf(it, key)).length + "</small></button>").join("");
+    storeNav.innerHTML = shopShelves.map(([key, label, icon2]) => '<button type="button" data-store-shelf="' + key + '"><i class="stock-illustration stock-' + icon2 + '" aria-hidden="true"></i><span>' + label + "</span><small>" + saleItems.filter((it) => inStoreShelf(it, key)).length + "</small></button>").join("");
     storeNav.onclick = (e) => {
       const button = e.target.closest("[data-store-shelf]");
       if (!button) return;
@@ -13805,9 +14962,9 @@ function initializeGame() {
     };
     function renderShop() {
       for (const button of storeNav.children) button.setAttribute("aria-pressed", button.dataset.storeShelf === storeShelf);
-      const search = plain(byId("store-search").value).trim().split(/\s+/).filter(Boolean);
+      const search = plain2(byId("store-search").value).trim().split(/\s+/).filter(Boolean);
       const dept = byId("store-dept").value, grade = byId("store-grade").value, c = chosen() || saved[0];
-      const stock = saleItems.filter((it) => inStoreShelf(it, storeShelf) && (!dept || it.system.department === dept) && (!grade || market.allowed(it).includes(grade)) && search.every((t) => plain(it.name + " " + it.system.department + " " + it.system.description).includes(t))).sort((a, b) => a.name.localeCompare(b.name));
+      const stock = saleItems.filter((it) => inStoreShelf(it, storeShelf) && (!dept || it.system.department === dept) && (!grade || market.allowed(it).includes(grade)) && search.every((t) => plain2(it.name + " " + it.system.department + " " + it.system.description).includes(t))).sort((a, b) => a.name.localeCompare(b.name));
       byId("store-account").textContent = c ? displayName(c) + " \xB7 Wallet " + (c.credits || 0) + " Cr \xB7 Bank " + (c.bank?.balance || 0) + " Cr" : "Select a character to make purchases.";
       const sort = byId("store-sort").value;
       if (sort !== "name") stock.sort((a, b) => (market.price(a, grade || a.system.stockGrade) - market.price(b, grade || b.system.stockGrade)) * (sort === "price-desc" ? -1 : 1) || a.name.localeCompare(b.name));
@@ -13992,12 +15149,12 @@ function initializeGame() {
       return '<button type="button" class="button small" data-bridge="' + action + '" data-key="' + escape2(key) + '" ' + extra + ">" + escape2(label) + "</button>";
     }
     function turnTools(c) {
-      const groups2 = favoriteChoices(c), pins = Tactical.pins(c.pins);
+      const groups3 = favoriteChoices(c), pins = Tactical.pins(c.pins);
       const activeShell = c.role === "ai" ? Tactical.bay(c.shellBay).active : "";
       return '<div class="bridge-tray">' + (board.clock.revealed ? clockBar(board.clock) : "") + (inRoster(c) ? '<div class="bridge-buttons"><strong>Round ' + board.round + "</strong>" + Tactical.slots(c.role).map((k) => bridgeButton("turn", k + (spent(c, k) ? " \xB7 spent" : " \xB7 ready"), k, 'aria-pressed="' + spent(c, k) + '"')).join("") + "</div>" : "") + '<div class="bridge-buttons">' + pins.map((k) => {
-        const item = groups2.find((a) => a[0] === k);
+        const item = groups3.find((a) => a[0] === k);
         return item ? bridgeButton("use-pin", item[1], k) : "";
-      }).join("") + '<details class="bridge-favorites"><summary>Actions and pins</summary><label>HUD shortcut <select id="pin-choice">' + options(groups2, "") + "</select></label>" + bridgeButton("use-choice", "Take action") + bridgeButton("pin", "Pin or remove") + "</details></div>" + (activeShell ? '<div class="bridge-buttons"><strong>' + escape2(Tactical.shells[activeShell].name) + " \xB7 Hull " + c.shellBay.units[activeShell] + " / " + Tactical.shells[activeShell].max + "</strong>" + Tactical.shells[activeShell].actions.map((a, i) => bridgeButton("shell-act", a.name, activeShell + ":" + i)).join("") + "</div>" : "") + (board.devices.length ? "<details><summary>Scene devices (" + board.devices.length + ")</summary><ul>" + board.devices.map((x) => "<li>" + escape2(x) + "</li>").join("") + "</ul>" + bridgeButton("device-scan", c.role === "ai" ? "Scan a device" : "Inspect a device") + "</details>" : "") + "</div>";
+      }).join("") + '<details class="bridge-favorites"><summary>Actions and pins</summary><label>HUD shortcut <select id="pin-choice">' + options(groups3, "") + "</select></label>" + bridgeButton("use-choice", "Take action") + bridgeButton("pin", "Pin or remove") + "</details></div>" + (activeShell ? '<div class="bridge-buttons"><strong>' + escape2(Tactical.shells[activeShell].name) + " \xB7 Hull " + c.shellBay.units[activeShell] + " / " + Tactical.shells[activeShell].max + "</strong>" + Tactical.shells[activeShell].actions.map((a, i) => bridgeButton("shell-act", a.name, activeShell + ":" + i)).join("") + "</div>" : "") + (board.devices.length ? "<details><summary>Scene devices (" + board.devices.length + ")</summary><ul>" + board.devices.map((x) => "<li>" + escape2(x) + "</li>").join("") + "</ul>" + bridgeButton("device-scan", c.role === "ai" ? "Scan a device" : "Inspect a device") + "</details>" : "") + "</div>";
     }
     function useKnownAction(c, entry) {
       if (!entry) return;
@@ -14113,10 +15270,6 @@ function initializeGame() {
       location.hash = "dice";
     }
     byId("mission-console").addEventListener("click", missionClick);
-    byId("compendium-intent").addEventListener("change", renderCompendium);
-    byId("compendium-search").addEventListener("input", renderCompendium);
-    byId("compendium-category").addEventListener("change", renderCompendium);
-    byId("compendium-grade").addEventListener("change", renderCompendium);
     byId("player-hud").addEventListener("click", (event) => {
       if (event.target.closest("[data-bridge]")?.dataset.bridge) return bridgeClick(event);
       const button = event.target.closest("[data-player-action]");
@@ -14149,7 +15302,7 @@ function initializeGame() {
   })();
   ;
   (() => {
-    const groups2 = ["Small Craft & Fighters", "Escorts & Sub-Capital Ships", "Capital Ships & Fleet Anchors", "Auxiliary & Civilian Vessels"];
+    const groups3 = ["Small Craft & Fighters", "Escorts & Sub-Capital Ships", "Capital Ships & Fleet Anchors", "Auxiliary & Civilian Vessels"];
     const hulls = [
       ["Interceptor / Fighter", 0, 22, 8, 9, "Short-range interception and fleet screening."],
       ["Bomber", 0, 28, 10, 12, "Strike craft with reinforced payload bays."],
@@ -14247,10 +15400,10 @@ function initializeGame() {
       return '<div class="module-info">' + stockIllustration(m[1], "gear", true) + "<div><small>" + escapeShip(m[1]) + " \xB7 " + escapeShip(q) + "</small><h4>" + escapeShip(m[0]) + "</h4>" + effectMarkup(m[5]) + guideMarkup(componentGuide(m), "Component operation") + '<div class="fit-specs"><span>' + m[2] + " blocks</span><span>" + m[3] + " power</span><span>" + (q === "Archeo-tech" ? "Recovery only" : gradePrice(m[4], q) + " Cr") + '</span></div><dl class="part-spec"><dt>Condition loss</dt><dd>' + wearAt(q) + "% per damage step</dd><dt>Crew benefit</dt><dd>" + escapeShip(fitBenefit(q)) + "</dd></dl>" + available + "</div></div>";
     }
     function marketView(open, category, grade, button, opt) {
-      const groups3 = [...new Set(catalog.map((m) => m[1]))].sort();
+      const groups4 = [...new Set(catalog.map((m) => m[1]))].sort();
       if (!open) return '<section class="sd-market">' + button("catalog", "Browse module compendium", 'aria-expanded="false"') + "</section>";
       const list = catalog.filter((m) => !category || m[1] === category).slice().sort((a, b) => a[1].localeCompare(b[1]) || a[0].localeCompare(b[0]));
-      return '<section class="sd-market">' + button("catalog", "Close module compendium", 'aria-expanded="true"') + '<label>Department<select data-field="marketCategory">' + opt("", category, "All departments") + groups3.map((g) => opt(g, category)).join("") + '</select></label><div class="sd-market-grid">' + list.map((m) => {
+      return '<section class="sd-market">' + button("catalog", "Close module compendium", 'aria-expanded="true"') + '<label>Department<select data-field="marketCategory">' + opt("", category, "All departments") + groups4.map((g) => opt(g, category)).join("") + '</select></label><div class="sd-market-grid">' + list.map((m) => {
         const q = stockGrades[m[0]] || "Regular";
         return "<article>" + moduleInfo(m, q) + (q === "Archeo-tech" ? "" : "<details><summary>Compare fitting grades</summary><table><thead><tr><th>Grade</th><th>Price</th><th>Wear</th><th>Bonus</th></tr></thead><tbody>" + permitted(m[0]).map((g) => "<tr><th>" + escapeShip(g) + "</th><td>" + gradePrice(m[4], g) + " Cr</td><td>" + wearAt(g) + "%</td><td>+" + fitBonus(g) + "</td></tr>").join("") + "</tbody></table></details>") + "</article>";
       }).join("") + "</div></section>";
@@ -14287,34 +15440,35 @@ function initializeGame() {
       [[78, 50], [55, 50], [32, 50], [13, 50], [45, 22], [60, 78]]
     ];
     function deckImage(h) {
-      const g = h[1], variant = hulls.indexOf(h), tint = ["#a7613a", "#497986", "#62788c", "#9a7147"][g];
+      const g = h[1], variant = hulls.indexOf(h), tint = ["#245264", "#295d6b", "#315366", "#2a5663"][g];
       const profiles = [
         "45,100 87,92 133,46 201,35 212,55 238,82 317,91 376,108 396,119 374,132 317,149 238,158 212,185 201,205 133,194 87,148 45,140",
         "24,100 79,95 102,66 193,48 255,67 283,85 345,96 398,120 345,144 283,155 255,173 193,192 102,174 79,145 24,140",
         "20,83 78,80 99,54 252,38 300,62 313,78 364,88 404,112 404,128 364,152 313,162 300,178 252,202 99,186 78,160 20,157",
         "24,88 65,84 80,63 137,51 240,46 264,67 299,76 366,92 395,107 395,133 366,148 299,164 264,173 240,194 137,189 80,177 65,156 24,152"
       ];
-      const polygon = '<polygon points="' + profiles[g] + '" fill="url(#deck)" stroke="#a6b3b3" stroke-width="2"/>';
+      const polygon = '<polygon points="' + profiles[g] + '" fill="url(#deck)" stroke="#79cbd5" stroke-width=".9"/>';
       let plates = "";
       for (let j = 0; j < 2; j++) {
         const y = j ? 150 : 58;
         for (let i = 0; i < 3 + g; i++) {
           const x = 74 + i * 36;
-          plates += '<path d="M' + x + " " + y + 'h30l5 6v20h-35z" fill="' + (i % 3 === variant % 3 ? tint : "#59626a") + '" stroke="#303c43" stroke-width="2"/><path d="M' + (x + 5) + " " + (y + 7) + 'h19m-18 4h16" stroke="#b3bbb9" stroke-width="1"/>';
+          plates += '<path d="M' + x + " " + y + 'h30l5 6v20h-35z" fill="' + (i % 3 === variant % 3 ? tint : "#102c3c") + '" stroke="#538997" stroke-width=".6"/><path d="M' + (x + 5) + " " + (y + 7) + 'h19m-18 4h16" stroke="#83c3ce" stroke-width=".5"/>';
         }
-        plates += '<g transform="translate(30 ' + (j ? 147 : 65) + ')"><path d="M0 0l14 -8h48l9 8v24l-9 7h-48L0 24z" fill="#647078" stroke="#262e35" stroke-width="3"/><path d="M3 3h9v18H3z" fill="#95d3dd"/><path d="M19 -6v33m7-33v33m8-33v34" stroke="#354550" stroke-width="3"/></g>';
+        plates += '<g transform="translate(30 ' + (j ? 147 : 65) + ')"><path d="M0 0l14 -8h48l9 8v24l-9 7h-48L0 24z" fill="#102c3d" stroke="#79cbd5" stroke-width=".8"/><path d="M3 3h9v18H3z" fill="#95d3dd"/><path d="M19 -6v33m7-33v33m8-33v34" stroke="#375f72" stroke-width="1"/></g>';
       }
-      const struts = '<path d="M57 119h312m-269-24 62-18 99 13 32 13m-193 42 62 18 99-13 32-13" fill="none" stroke="#566874" stroke-width="3"/>';
+      const struts = '<path d="M57 119h312m-269-24 62-18 99 13 32 13m-193 42 62 18 99-13 32-13" fill="none" stroke="#5d9fad" stroke-width=".7"/>';
       const cockpit = '<path d="M291 107l24 -7 24 12v16l-24 11-24-7z" fill="#284350" stroke="#88a8ad" stroke-width="2"/><path d="M314 103v33m-18-16h37" stroke="#83b8c3" opacity=".65"/>';
-      const grid = '<defs><pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#224050" stroke-width=".55"/></pattern><linearGradient id="deck" x2="0" y2="1"><stop stop-color="#a0a7a4"/><stop offset=".53" stop-color="#818b8d"/><stop offset="1" stop-color="#57646e"/></linearGradient></defs>';
+      const grid = '<defs><pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#224050" stroke-width=".55"/></pattern><linearGradient id="deck" x2="0" y2="1"><stop stop-color="#173b4d" stop-opacity=".7"/><stop offset=".53" stop-color="#244858" stop-opacity=".5"/><stop offset="1" stop-color="#0a1e2d" stop-opacity=".8"/></linearGradient></defs>';
       return "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 240">' + grid + '<rect width="420" height="240" fill="#101d29"/><rect width="420" height="240" fill="url(#grid)"/>' + polygon + struts + plates + cockpit + "</svg>");
     }
     function blockView(bays, h, d, active) {
       return bays.map((bay, i) => {
         const [x, y] = deckLayouts[h[1]][i];
-        const fittings = d.fittings.filter((f) => f.section === bay).map((f) => f.module);
+        const bayFittings = d.fittings.filter((f) => f.section === bay), condition = bayFittings.length ? Math.min(...bayFittings.map((f) => f.condition)) : null;
+        const fittings = bayFittings.map((f) => f.module + " / " + f.condition + "% condition");
         const name = escapeShip(i + 1 + ". " + bay + " \xB7 " + (fittings.join(", ") || "Empty"));
-        return '<button type="button" class="sd-section-marker" style="left:' + x + "%;top:" + y + '%" data-ship="bay" data-bay="' + escapeShip(bay) + '" aria-label="' + name + '" title="' + name + '" aria-pressed="' + (bay === active) + '">' + (i + 1) + "</button>";
+        return '<button type="button" class="sd-section-marker" data-diagnostic-state="' + (condition === 0 ? "offline" : condition != null && condition < 100 ? "alert" : condition == null ? "empty" : "nominal") + '" style="left:' + x + "%;top:" + y + '%" data-ship="bay" data-bay="' + escapeShip(bay) + '" aria-label="' + name + '" title="' + name + '" aria-pressed="' + (bay === active) + '">' + (i + 1) + "</button>";
       }).join("");
     }
     function combatState(raw, fittings) {
@@ -14336,13 +15490,13 @@ function initializeGame() {
       } };
     }
     function combatBoard(d, editable, button) {
-      const c = d.combat, active = c?.active, E = escapeShip;
-      const parts = d.fittings.map((f, i) => '<option value="' + i + '">' + E(f.section + " \xB7 " + f.module + " \xB7 " + f.condition + "%") + "</option>").join("");
+      const c = d.combat, active = c?.active, E3 = escapeShip;
+      const parts = d.fittings.map((f, i) => '<option value="' + i + '">' + E3(f.section + " \xB7 " + f.module + " \xB7 " + f.condition + "%") + "</option>").join("");
       const orders = (c?.orders || []).map((o) => {
         const f = d.fittings[o.index], spec = catalog.find((m) => m[0] === f.module);
-        return "<li><strong>" + E(f.module) + "</strong> \xB7 " + E(f.section) + "<p>" + E(o.caller) + " called for " + (o.job === "repair" ? "a repair. Roll Engineering." : "operation. " + spec[5]) + "</p>" + (editable ? button("combatPass", "Record success", 'data-i="' + o.index + '"') + button("combatFail", "Record failure", 'data-i="' + o.index + '"') : "") + "</li>";
+        return "<li><strong>" + E3(f.module) + "</strong> \xB7 " + E3(f.section) + "<p>" + E3(o.caller) + " called for " + (o.job === "repair" ? "a repair. Roll Engineering." : "operation. " + spec[5]) + "</p>" + (editable ? button("combatPass", "Record success", 'data-i="' + o.index + '"') + button("combatFail", "Record failure", 'data-i="' + o.index + '"') : "") + "</li>";
       }).join("");
-      return '<section class="sd-mods ship-combat"><header><h3>Ship combat</h3>' + (active ? "<b>Round " + c.round + "</b>" : "") + "</header>" + (!active ? "<p>Coordinate at the stations to operate fittings and bring damaged components online.</p>" + (editable ? button("combatStart", "Begin encounter") : "") : "<p>One crew member calls the job with a Bonus Action. A different crew member spends an Action to resolve it. Use the character sheet for any roll.</p>" + (editable ? '<label>Acting crew member<input data-crew-name maxlength="60" placeholder="Character name or callsign"></label>' : "") + (editable && parts ? '<div class="crew-order"><label>Installed component<select data-crew-part>' + parts + '</select></label><label>Job<select data-crew-job><option value="operate">Operate</option><option value="repair">Repair +25% condition</option></select></label>' + button("combatCall", "Call job") + "</div>" : "") + (!parts ? "<p>This ship has no fittings. End the encounter to install a component.</p>" : "") + (orders ? '<h4>Awaiting a second crew member</h4><ul class="crew-orders">' + orders + "</ul>" : "<p>No open crew orders.</p>") + (editable ? '<details><summary>Record an incoming hit</summary><div class="crew-order"><label>Final Hull damage<input type="number" min="0" max="9999" step="1" data-hit-hull></label><label>Affected component<select data-hit-part><option value="">Hull only</option>' + parts + "</select></label>" + button("combatHit", "Apply hit") + '</div></details><div class="crew-turn">' + button("combatRound", "Next round") + button("combatEnd", "End encounter") + "</div>" : "")) + (c?.log.length ? "<details><summary>Combat log</summary><ol>" + c.log.slice().reverse().map((v) => "<li>" + E(v) + "</li>").join("") + "</ol></details>" : "") + "</section>";
+      return '<section class="sd-mods ship-combat"><header><h3>Ship combat</h3>' + (active ? "<b>Round " + c.round + "</b>" : "") + "</header>" + (!active ? "<p>Coordinate at the stations to operate fittings and bring damaged components online.</p>" + (editable ? button("combatStart", "Begin encounter") : "") : "<p>One crew member calls the job with a Bonus Action. A different crew member spends an Action to resolve it. Use the character sheet for any roll.</p>" + (editable ? '<label>Acting crew member<input data-crew-name maxlength="60" placeholder="Character name or callsign"></label>' : "") + (editable && parts ? '<div class="crew-order"><label>Installed component<select data-crew-part>' + parts + '</select></label><label>Job<select data-crew-job><option value="operate">Operate</option><option value="repair">Repair +25% condition</option></select></label>' + button("combatCall", "Call job") + "</div>" : "") + (!parts ? "<p>This ship has no fittings. End the encounter to install a component.</p>" : "") + (orders ? '<h4>Awaiting a second crew member</h4><ul class="crew-orders">' + orders + "</ul>" : "<p>No open crew orders.</p>") + (editable ? '<details><summary>Record an incoming hit</summary><div class="crew-order"><label>Final Hull damage<input type="number" min="0" max="9999" step="1" data-hit-hull></label><label>Affected component<select data-hit-part><option value="">Hull only</option>' + parts + "</select></label>" + button("combatHit", "Apply hit") + '</div></details><div class="crew-turn">' + button("combatRound", "Next round") + button("combatEnd", "End encounter") + "</div>" : "")) + (c?.log.length ? "<details><summary>Combat log</summary><ol>" + c.log.slice().reverse().map((v) => "<li>" + E3(v) + "</li>").join("") + "</ol></details>" : "") + "</section>";
     }
     function combatAction(d, key, el, root) {
       if (key === "combatStart") {
@@ -14436,12 +15590,12 @@ function initializeGame() {
     }
     function shipEditor(root, api) {
       let shipPanel = "Overview";
-      const E = escapeShip;
-      let selectedModule = 0, selectedGrade = "Regular", catalogOpen = false, category = "", showArt = Boolean(api.get()?.system?.design?.art);
+      const E3 = escapeShip;
+      let selectedModule = 0, selectedGrade = "Regular", catalogOpen = false, category = "", showArt = false;
       let pending = null, busy = false, notice = "", activeBay = api.initialBay || "";
       const editable = api.editable !== false;
       const button = (k, t, more = "") => '<button type="button" data-ship="' + k + '" ' + more + ">" + t + "</button>";
-      const opt = (k, s, t) => '<option value="' + E(k) + '" ' + (k === s ? "selected" : "") + ">" + E(t ?? k) + "</option>";
+      const opt = (k, s, t) => '<option value="' + E3(k) + '" ' + (k === s ? "selected" : "") + ">" + E3(t ?? k) + "</option>";
       let raw = api.get(), ship = readShip(raw);
       function draw() {
         const d = ship.system.design, h = hulls.find((x) => x[0] === d.hull), bays = bayNames[h[1]], used = d.fittings.reduce((v, x) => {
@@ -14454,9 +15608,9 @@ function initializeGame() {
         const meter = (label, value, max) => "<span>" + label + "<b>" + value + " / " + max + '</b><progress aria-label="' + label + '" value="' + value + '" max="' + max + '"></progress></span>';
         const entry = ([x, i]) => {
           const mod = catalog.find((m) => m[0] === x.module);
-          return '<article class="sd-fitting"><div class="owned-line">' + stockIllustration(mod[1], "gear", true) + "<div><b>" + E(x.module) + "</b><small>" + E(x.quality) + " \xB7 Tier " + x.tier + " \xB7 " + x.condition + "% condition \xB7 " + (x.condition ? "Online" : "Offline") + "</small></div></div>" + effectMarkup(mod[5]) + guideMarkup(componentGuide(mod), "Component operation") + "<p>" + fitBenefit(x.quality) + "</p>" + (editable ? "<div>" + button("swap", "Replace", 'data-i="' + i + '" title="Replace with selected module"') + button("upgrade", "Upgrade", 'data-i="' + i + '" ' + (["Military", "Archeo-tech"].includes(x.quality) ? "disabled" : "")) + button("damage", "Damage", 'data-i="' + i + '" ' + (!x.condition ? "disabled" : "")) + button("repair", "Repair", 'data-i="' + i + '" ' + (x.condition === 100 ? "disabled" : "")) + button("remove", "Unfit", 'data-i="' + i + '"') + "</div>" : "") + "</article>";
+          return '<article class="sd-fitting"><div class="owned-line">' + stockIllustration(mod[1], "gear", true) + "<div><b>" + E3(x.module) + "</b><small>" + E3(x.quality) + " \xB7 Tier " + x.tier + " \xB7 " + x.condition + "% condition \xB7 " + (x.condition ? "Online" : "Offline") + "</small></div></div>" + effectMarkup(mod[5]) + '<button type="button" data-archive-module="' + E3(x.module) + '">Inspect in archive</button>' + guideMarkup(componentGuide(mod), "Component operation") + "<p>" + fitBenefit(x.quality) + "</p>" + (editable ? "<div>" + button("swap", "Replace", 'data-i="' + i + '" title="Replace with selected module"') + button("upgrade", "Upgrade", 'data-i="' + i + '" ' + (["Military", "Archeo-tech"].includes(x.quality) ? "disabled" : "")) + button("damage", "Damage", 'data-i="' + i + '" ' + (!x.condition ? "disabled" : "")) + button("repair", "Repair", 'data-i="' + i + '" ' + (x.condition === 100 ? "disabled" : "")) + button("remove", "Unfit", 'data-i="' + i + '"') + "</div>" : "") + "</article>";
         };
-        root.innerHTML = '<div class="ship-design"><div class="sd-heading"><div><small>ASTARI GEMINI / SHIPYARD</small><h2>Ship Design</h2></div><div>' + button("export", "Export Actor JSON") + button("downloadPdf", "Download PDF") + button("pdf", "Print") + (api.close ? button("close", "\u2190 Back") : "") + "</div></div>" + (api.register ? '<div class="sd-register">' + api.register() + "</div>" : "") + '<div aria-live="polite" class="sd-feedback">' + E(notice) + "</div>" + shipDashboard(ship, h, catalog, { hull: hullMax(h, d), powerUsed: used[1], power: h[4] + d.extra, blocksUsed: used[0], blocks: h[3] + d.extra }) + '<div class="sd-body"><div class="sd-plate"><div class="sd-caption"><small>' + E(groups2[h[1]]) + "</small><h3>" + E(ship.name) + "</h3><p>" + E(h[0]) + " \xB7 " + E(h[5]) + '</p></div><div class="sd-figure"><img src="' + E(picture) + '" alt="' + E(h[0]) + ' top view">' + (showArt && d.art ? "" : blockView(bays, h, d, activeBay)) + "</div>" + (d.art ? button("layer", showArt ? "Show module blocks" : "View ship artwork") : "") + '<div class="sd-stats">' + meter("Hull", d.integrity, hullMax(h, d)) + meter("Blocks used", used[0], h[3] + d.extra) + meter("Power used", used[1], h[4] + d.extra) + "</div></div><div><fieldset " + (editable ? "" : "disabled") + '><legend>Ship record</legend><label>Registered name<input data-field="name" maxlength="90" value="' + E(ship.name) + '"></label><label>Hull class<select data-field="hull">' + groups2.map((g, i) => '<optgroup label="' + E(g) + '">' + hulls.filter((row) => row[1] === i).map((row) => opt(row[0], h[0])).join("") + "</optgroup>").join("") + "</select></label><div>" + button("priorHull", "Previous hull", hulls.indexOf(h) === 0 ? "disabled" : "") + button("nextHull", "Next hull", hulls.indexOf(h) === hulls.length - 1 ? "disabled" : "") + '</div><label>Current Hull<input type="number" min="0" max="' + hullMax(h, d) + '" data-field="integrity" value="' + d.integrity + '"></label><label>Ship artwork<input data-field="art" placeholder="Image URL or Foundry asset path" value="' + E(d.art.startsWith("data:") ? "" : d.art) + '"></label><div>' + button("artfile", "Choose image") + (d.art ? button("clearart", "Use hull illustration") : "") + '</div></fieldset><div class="sd-bays"><h3>Section register</h3>' + bays.map((b, i) => button("bay", '<span class="sd-key-number">' + (i + 1) + "</span>" + E(b) + " <small>(" + d.fittings.filter((x) => x.section === b).length + ")</small>", 'data-bay="' + E(b) + '" aria-pressed="' + (b === activeBay) + '"')).join("") + "</div></div></div>" + combatBoard(d, editable, button) + '<section class="sd-mods"><h3>' + E(activeBay) + " fittings</h3><p>" + E(bayPurpose[activeBay]) + "</p>" + (editable ? '<div class="fit-controls"><label>Component<select data-field="module">' + groupedModules(selectedModule, opt) + '</select></label><div class="sd-spec">' + moduleInfo(catalog[selectedModule], selectedGrade, [h[3] + d.extra - used[0], h[4] + d.extra - used[1]]) + '</div><label>Fitting grade<select data-field="grade">' + permitted(catalog[selectedModule][0]).map((q) => opt(q, selectedGrade)).join("") + "</select></label>" + button("fit", "Install in " + E(activeBay)) + "</div>" : "") + (fitted.length ? fitted.map(entry).join("") : "<p>No modules fitted in this section.</p>") + "</section>" + marketView(catalogOpen, category, selectedGrade, button, opt) + reserveView(d, h, editable, button) + orderView(d, h, editable, button) + '<footer role="status">' + E(notice) + "</footer></div>";
+        root.innerHTML = '<div class="ship-design"><div class="sd-heading"><div><small>ASTARI GEMINI / SHIPYARD</small><h2>Ship Design</h2></div><div>' + button("export", "Export Actor JSON") + button("downloadPdf", "Download PDF") + button("pdf", "Print") + (api.close ? button("close", "\u2190 Back") : "") + "</div></div>" + (api.register ? '<div class="sd-register">' + api.register() + "</div>" : "") + '<div aria-live="polite" class="sd-feedback">' + E3(notice) + "</div>" + shipDashboard(ship, h, catalog, { hull: hullMax(h, d), powerUsed: used[1], power: h[4] + d.extra, blocksUsed: used[0], blocks: h[3] + d.extra }) + '<div class="sd-body"><div class="sd-plate"><div class="sd-caption"><small>' + E3(groups3[h[1]]) + "</small><h3>" + E3(ship.name) + "</h3><p>" + E3(h[0]) + " \xB7 " + E3(h[5]) + '</p></div><div class="sd-figure"><img src="' + E3(picture) + '" alt="' + E3(h[0]) + ' top view">' + (showArt && d.art ? "" : blockView(bays, h, d, activeBay)) + "</div>" + (d.art ? button("layer", showArt ? "Show module blocks" : "View ship artwork") : "") + '<div class="sd-stats">' + meter("Hull", d.integrity, hullMax(h, d)) + meter("Blocks used", used[0], h[3] + d.extra) + meter("Power used", used[1], h[4] + d.extra) + "</div></div><div><fieldset " + (editable ? "" : "disabled") + '><legend>Ship record</legend><label>Registered name<input data-field="name" maxlength="90" value="' + E3(ship.name) + '"></label><label>Hull class<select data-field="hull">' + groups3.map((g, i) => '<optgroup label="' + E3(g) + '">' + hulls.filter((row) => row[1] === i).map((row) => opt(row[0], h[0])).join("") + "</optgroup>").join("") + "</select></label><div>" + button("priorHull", "Previous hull", hulls.indexOf(h) === 0 ? "disabled" : "") + button("nextHull", "Next hull", hulls.indexOf(h) === hulls.length - 1 ? "disabled" : "") + '</div><label>Current Hull<input type="number" min="0" max="' + hullMax(h, d) + '" data-field="integrity" value="' + d.integrity + '"></label><label>Ship artwork<input data-field="art" placeholder="Image URL or Foundry asset path" value="' + E3(d.art.startsWith("data:") ? "" : d.art) + '"></label><div>' + button("artfile", "Choose image") + (d.art ? button("clearart", "Use hull illustration") : "") + '</div></fieldset><div class="sd-bays"><h3>Section register</h3>' + bays.map((b, i) => button("bay", '<span class="sd-key-number">' + (i + 1) + "</span>" + E3(b) + " <small>(" + d.fittings.filter((x) => x.section === b).length + ")</small>", 'data-bay="' + E3(b) + '" aria-pressed="' + (b === activeBay) + '"')).join("") + "</div></div></div>" + combatBoard(d, editable, button) + '<section class="sd-mods"><h3>' + E3(activeBay) + " fittings</h3><p>" + E3(bayPurpose[activeBay]) + "</p>" + (editable ? '<div class="fit-controls"><label>Component<select data-field="module">' + groupedModules(selectedModule, opt) + '</select></label><div class="sd-spec">' + moduleInfo(catalog[selectedModule], selectedGrade, [h[3] + d.extra - used[0], h[4] + d.extra - used[1]]) + '<button type="button" data-archive-module="' + E3(catalog[selectedModule][0]) + '">Inspect in archive</button></div><label>Fitting grade<select data-field="grade">' + permitted(catalog[selectedModule][0]).map((q) => opt(q, selectedGrade)).join("") + "</select></label>" + button("fit", "Install in " + E3(activeBay)) + "</div>" : "") + (fitted.length ? fitted.map(entry).join("") : "<p>No modules fitted in this section.</p>") + "</section>" + marketView(catalogOpen, category, selectedGrade, button, opt) + reserveView(d, h, editable, button) + orderView(d, h, editable, button) + '<footer role="status">' + E3(notice) + "</footer></div>";
         organizeShip(root, shipPanel);
       }
       function exportData() {
@@ -14471,7 +15625,7 @@ function initializeGame() {
         const d = ship.system.design, h = hulls.find((row) => row[0] === d.hull);
         const win = window.open("", "_blank");
         if (!win) throw Error("Allow the print window to save the ship as PDF.");
-        win.document.write('<!doctype html><meta charset="utf-8"><title>' + E(ship.name) + " \u2014 Ship Design</title><style>body{font:12pt Segoe UI,Arial;margin:8%}h1,h2{font-family:Georgia}img{width:90%;height:200px;object-fit:contain}section{break-inside:avoid}small{letter-spacing:.1em}li{margin:.4em}</style><small>ASTARI GEMINI / SHIP DESIGN \xB7 v0.36.0</small><h1>" + E(ship.name) + "</h1><p>" + E(h[0]) + " \xB7 " + E(groups2[h[1]]) + " \xB7 Hull " + d.integrity + " / " + hullMax(h, d) + " \xB7 " + (d.custom ? "Custom" : "Standard") + " \xB7 " + (h[3] + d.extra) + " blocks \xB7 Quote " + quote(d, h).total + " Cr \xB7 Paid " + d.paid + ' Cr</p><img src="' + E(d.art || deckImage(h)) + '">' + bayNames[h[1]].map((b) => "<section><h2>" + E(b) + "</h2>" + (d.fittings.filter((m) => m.section === b).map((m) => "<li>" + E(m.module) + " \xB7 " + E(m.quality) + " \xB7 Tier " + m.tier + " \xB7 " + m.condition + "% condition</li>").join("") || "Unfitted") + "</section>").join(""));
+        win.document.write('<!doctype html><meta charset="utf-8"><title>' + E3(ship.name) + " \u2014 Ship Design</title><style>body{font:12pt Segoe UI,Arial;margin:8%}h1,h2{font-family:Georgia}img{width:90%;height:200px;object-fit:contain}section{break-inside:avoid}small{letter-spacing:.1em}li{margin:.4em}</style><small>ASTARI GEMINI / SHIP DESIGN \xB7 v0.36.0</small><h1>" + E3(ship.name) + "</h1><p>" + E3(h[0]) + " \xB7 " + E3(groups3[h[1]]) + " \xB7 Hull " + d.integrity + " / " + hullMax(h, d) + " \xB7 " + (d.custom ? "Custom" : "Standard") + " \xB7 " + (h[3] + d.extra) + " blocks \xB7 Quote " + quote(d, h).total + " Cr \xB7 Paid " + d.paid + ' Cr</p><img src="' + E3(d.art || deckImage(h)) + '">' + bayNames[h[1]].map((b) => "<section><h2>" + E3(b) + "</h2>" + (d.fittings.filter((m) => m.section === b).map((m) => "<li>" + E3(m.module) + " \xB7 " + E3(m.quality) + " \xB7 Tier " + m.tier + " \xB7 " + m.condition + "% condition</li>").join("") || "Unfitted") + "</section>").join(""));
         win.document.close();
         await Promise.allSettled([...win.document.images].map((img) => img.decode()));
         win.focus();
@@ -14511,7 +15665,7 @@ function initializeGame() {
             const d2 = ship.system.design, h2 = hulls.find((v) => v[0] === d2.hull);
             const fit2 = (m) => m.module + " \xB7 " + m.quality + " \xB7 Tier " + m.tier + " \xB7 " + m.condition + "% condition";
             const cost = quote(d2, h2);
-            await downloadGeminiSheet(ship.name, "Ship design", [["Ship record", [h2[0] + " \xB7 " + groups2[h2[1]], "Hull " + d2.integrity + " / " + hullMax(h2, d2) + " \xB7 Capacity " + (h2[3] + d2.extra) + " blocks / " + (h2[4] + d2.extra) + " power", "Quote " + cost.total + " Cr \xB7 Paid " + d2.paid + " Cr \xB7 Wallet " + d2.wallet + " Cr"]], ...bayNames[h2[1]].map((b) => [b, d2.fittings.some((m) => m.section === b) ? d2.fittings.filter((m) => m.section === b).map(fit2) : ["No fittings"]]), ["Reserve bay", d2.storage.map(fit2)]], d2.art, deckImage(h2));
+            await downloadGeminiSheet(ship.name, "Ship design", [["Ship record", [h2[0] + " \xB7 " + groups3[h2[1]], "Hull " + d2.integrity + " / " + hullMax(h2, d2) + " \xB7 Capacity " + (h2[3] + d2.extra) + " blocks / " + (h2[4] + d2.extra) + " power", "Quote " + cost.total + " Cr \xB7 Paid " + d2.paid + " Cr \xB7 Wallet " + d2.wallet + " Cr"]], ...bayNames[h2[1]].map((b) => [b, d2.fittings.some((m) => m.section === b) ? d2.fittings.filter((m) => m.section === b).map(fit2) : ["No fittings"]]), ["Reserve bay", d2.storage.map(fit2)]], d2.art, deckImage(h2));
             return;
           }
           if (k === "pdf") {
@@ -14627,6 +15781,11 @@ function initializeGame() {
         }
       }
       root.onclick = (e) => {
+        const archive = e.target.closest("[data-archive-module]");
+        if (archive) {
+          window.dispatchEvent(new CustomEvent("astari:archive-open", { detail: { name: archive.dataset.archiveModule, category: "ship-module", preview: Boolean(root.closest("dialog")) } }));
+          return;
+        }
         const tab = e.target.closest("[data-ship-panel]");
         if (tab) {
           shipPanel = tab.dataset.shipPanel;
@@ -14966,7 +16125,7 @@ function initializeGame() {
       $("contract-form-title").textContent = "Edit mission";
       form.scrollIntoView({ block: "start" });
     }
-    function download(envelope) {
+    function download2(envelope) {
       const url = URL.createObjectURL(new Blob([JSON.stringify(envelope)], { type: "application/json" })), link = document.createElement("a");
       link.href = url;
       link.download = "Astari-Gemini-Contracts-r" + board.revision + ".json";
@@ -15049,7 +16208,7 @@ function initializeGame() {
       notify("Admin publishing locked.");
     };
     $("contract-export").onclick = () => {
-      if (admin && snapshot) download(snapshot);
+      if (admin && snapshot) download2(snapshot);
     };
     $("contract-import").onclick = () => $("contract-file").click();
     $("contract-file").onchange = (e) => {

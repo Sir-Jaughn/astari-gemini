@@ -57,6 +57,7 @@ test("redesigned tools have visible headings, consistent layouts and functional 
       "data-transitioning",
       "true",
     );
+    if(view === "compendium") await game.getByRole("button",{name:"Browse all",exact:true}).click();
     if (view === "shop" || view === "compendium")
       expect(
         await game

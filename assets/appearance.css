@@ -1,8 +1,41 @@
 /* Appearance studio: bounded procedural vector assets, with no gameplay style coupling. */
+.anatomy-region { cursor:pointer;outline:none; }
+.anatomy-region .anatomy-shell { transition:stroke .16s,fill-opacity .16s; }
+.anatomy-region[data-region-state=augmented] .anatomy-shell { stroke:#b7a6e8; }
+.anatomy-region[data-region-state=protected] .anatomy-shell { stroke:#7ad3c8; }
+.anatomy-region[data-region-state=alert] .anatomy-shell { stroke:#d7b77f; }
+.anatomy-region[data-region-state=offline] .anatomy-shell { stroke:#de9496; }
+.anatomy-region:hover .anatomy-shell,.anatomy-region:focus-visible .anatomy-shell { stroke:#d5ffff;stroke-width:1.8;fill-opacity:.8; }
+.anatomy-region:focus-visible { outline:1px solid #b6f2f4;outline-offset:3px; }
+.anatomy-template>[data-overlay=armor],.anatomy-template>[data-overlay=weapon],.anatomy-template>path { pointer-events:none; }
+.anatomy-region.core-region:hover circle,.anatomy-region.core-region:focus-visible circle { stroke-width:2;fill-opacity:.6; }
+.anatomy-armor { pointer-events:none; }
+.anatomy-template .augment-node { fill:#102b3c;stroke:#bbaaff;stroke-width:1.2;filter:none; }
+body.game-shell .appearance-avatar:has(.anatomy-template) { filter:drop-shadow(0 0 1px #6fcbd955); }
+body.game-shell .cmd-entity-stage>.appearance-avatar { height:410px;max-width:365px; }
+.anatomy-help { margin:5px 15px 15px;text-align:center;font:9px/1.6 Consolas,monospace;color:#85aab9; }
+.body-diagnostic-dialog { width:min(680px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:85dvh;overflow:auto;margin:auto;padding:24px;border:1px solid #477180;border-radius:3px 16px 3px 3px;background:linear-gradient(130deg,#142c39,#091a28);color:#c8dee7; }
+.body-diagnostic-dialog::backdrop { background:#020a13bd;backdrop-filter:blur(5px); }
+.body-diagnostic-dialog>header { position:sticky;top:0;z-index:1;display:flex;align-items:start;justify-content:space-between;gap:18px;border-bottom:1px solid #335465;padding:8px 0 16px;background:#102533; }
+.body-diagnostic-dialog small { font:9px/1.5 Consolas,monospace;letter-spacing:.1em;color:#82d3d8; }
+body.game-shell .body-diagnostic-dialog h2 { margin:8px 0;font-size:25px; }
+.body-diagnostic-dialog header p { margin:0;font-size:12px;color:#86aabd; }
+.diagnostic-report { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0; }
+.diagnostic-report>section { padding:15px;border:1px solid #315162;background:#0a1d2a; }
+body.game-shell .diagnostic-report h3 { margin:0 0 13px;font:10px/1.5 Consolas,monospace;text-transform:uppercase;letter-spacing:.06em;color:#8ad8dc; }
+.diagnostic-report :is(p,li) { font-size:12px;line-height:1.75;overflow-wrap:anywhere; }
+.diagnostic-report ul { padding-left:16px;margin:0; }
+.diagnostic-note { font-size:11px;line-height:1.8;color:#7ea1b3; }
+.diagnostic-notes { white-space:pre-wrap;font-size:12px;line-height:1.8; }
+.sd-section-marker[data-diagnostic-state=alert] { border-color:#d7b77f!important;color:#ebca91!important;box-shadow:0 0 0 3px #d7b77f22; }
+.sd-section-marker[data-diagnostic-state=offline] { border-color:#df9297!important;color:#f5b1b5!important;box-shadow:0 0 0 3px #df929722; }
+body.game-shell #shipyard-mount .sd-figure>img[src^="data:image/svg+xml"] { filter:drop-shadow(0 0 2px #66d1dc33); }
+@media(max-width:600px) { .diagnostic-report { grid-template-columns:1fr; }.body-diagnostic-dialog { padding:18px; } }
 body.game-shell .appearance-avatar { fill:none;stroke:none;filter:drop-shadow(0 0 calc(var(--av-strength, .5) * 7px) var(--av-glow, #75dfee)); }
 .appearance-avatar .av-ground { opacity:.65; }
 .appearance-avatar .av-subject { transition:opacity .2s; }
-body.game-shell .cmd-entity-stage>.appearance-avatar { height:350px;max-width:350px; }
+.appearance-avatar .av-ground,.appearance-avatar .av-subject>rect,.appearance-avatar .av-subject>path,.appearance-avatar .av-particle { pointer-events:none; }
+body.game-shell .cmd-entity-stage>.appearance-avatar { height:410px;max-width:365px; }
 body.game-shell .cmd-appearance-open { display:block;position:absolute;right:10px;top:12px;z-index:2;padding:6px 8px;min-height:28px;font-size:9px;background:#102331dc;border-color:#5f8d9b; }
 .cmd-stage-label { padding-top:48px; }
 .cmd-stage-hotspots { z-index:1; }
@@ -117,3 +150,5 @@ body.game-shell .look-presets button[aria-pressed=true] { border-color:#8ce7e8; 
   body.game-shell .cmd-entity-stage>.appearance-avatar { height:290px; }
   body.game-shell .creator-entity .appearance-avatar { height:145px; }
 }
+
+.cmd-entity-stage:has(.anatomy-template)::after { display:none; }
