@@ -9842,27 +9842,46 @@ function areaItems(c, site, catalog) {
 
 // source/game/body-equipment.js
 var views = /* @__PURE__ */ new Map();
+var regionArt = (site) => /arm|Actuators/.test(site) ? 2 : /leg/.test(site) ? 3 : site === "Spine" ? 4 : /core|Optical|Head/.test(site) ? 0 : /Program|link/.test(site) ? 5 : 1;
+var componentArt = (index) => `<span class="equipment-component-art" data-component="${index}" aria-hidden="true"></span>`;
 function bodyEquipmentMarkup(c) {
-  return `<section class="body-system3d" data-character="${escapeHTML(c.id)}" aria-label="3D ${c.role === "ai" ? "AI systems" : "body equipment"} interface"><p role="status">Loading equipment interface...</p></section>`;
+  return `<section class="body-equipment" data-character="${escapeHTML(c.id)}" data-system="${c.role === "ai" ? "ai" : "operator"}" aria-label="${c.role === "ai" ? "AI systems" : "Body equipment"} interface"><p role="status">Loading equipment interface...</p></section>`;
 }
 function mountBodyEquipment(root, api) {
-  const initial = api.character(), view = views.get(initial.id) || { site: initial.role === "ai" ? "Cognitive core" : "Torso", camera: null };
+  const initial = api.character(), view = views.get(initial.id) || { site: initial.role === "ai" ? "Cognitive core" : "Torso" };
   views.set(initial.id, view);
-  let scene = null, disposed = false, loading = false, page = 0, selected = "", catalogue = false, status = "", error = false, sceneStatus = "Loading rotatable 3D model...";
+  let disposed = false, page = 0, selected = "", catalogue = false, status = "", error = false;
   const areas = initial.role === "ai" ? systemAreas : bodyAreas;
   if (!areas.includes(view.site)) view.site = areas[0];
-  root.innerHTML = `<header class="body-system-heading"><div><small>ASTARI / ${initial.role === "ai" ? "CORE ARCHITECTURE" : "CYBERNETIC LOADOUT"}</small><h3>${initial.role === "ai" ? "AI system interface" : "Body equipment interface"}</h3></div><span data-body-capacity></span></header><div class="body-system-grid"><nav class="body-area-nav" aria-label="${initial.role === "ai" ? "System areas" : "Body regions"}">${areas.map((a) => `<button type="button" data-select-area="${escapeHTML(a)}">${escapeHTML(a)}</button>`).join("")}</nav><div class="body-model-column"><div class="body-canvas-host" data-body-canvas></div><div class="body-camera-controls" aria-label="3D camera controls"><button type="button" data-camera="left" aria-label="Rotate body left">\u21B6</button><button type="button" data-camera="right" aria-label="Rotate body right">\u21B7</button><button type="button" data-camera="in" aria-label="Zoom body in">+</button><button type="button" data-camera="out" aria-label="Zoom body out">\u2212</button><button type="button" data-camera="reset">Reset view</button><button type="button" data-body-retry hidden>Retry 3D</button></div><p class="body-model-status" data-scene-status role="status"></p><p class="body-gesture-help">Drag to rotate \xB7 Scroll or pinch to zoom \xB7 Select a region</p></div><section class="body-area-panel" aria-label="Selected area equipment"><header><small>SELECTED REGION</small><h4 data-area-title tabindex="-1"></h4></header><div data-area-installed></div><details class="body-sheet-stats"><summary>Sheet statistics & active effects</summary><div data-body-stats></div></details><div class="body-available-heading"><h4>Compatible equipment</h4><label><input type="checkbox" data-show-catalogue>Include unowned catalogue items</label><label>Find an item<input type="search" data-body-find placeholder="Name, effects or requirements"></label></div><div data-available-items></div><div class="body-item-pages"><button type="button" data-body-page="prev">Previous</button><span data-body-page-label></span><button type="button" data-body-page="next">Next</button></div><div data-body-item-detail></div><p class="body-action-status" data-body-status role="status" aria-live="polite"></p></section></div><p class="body-system-note">Installation uses owned inventory and the existing shared slot allowance. Removing an installed item returns it to stored inventory. Site assignment does not add bonuses; resolve the listed effects and installation requirements through the existing game rules.</p>`;
+  const ai = initial.role === "ai";
+  const points = ai ? [[50, 50], [50, 18], [20, 50], [80, 50], [35, 78], [65, 78]] : [[50, 9], [50, 32], [75, 38], [25, 38], [62, 74], [38, 74], [50, 48]];
+  root.innerHTML = `<header class="body-system-heading"><div><small>ASTARI / ${initial.role === "ai" ? "CORE ARCHITECTURE" : "AUGMENTATION SYSTEMS"}</small><h3>${initial.role === "ai" ? "AI system loadout" : "Cybernetic loadout"}</h3></div><span data-body-capacity></span></header>
+    <div class="body-system-grid"><div class="body-diagram" data-body-diagram>
+      <div class="body-diagram-heading"><span>${ai ? "HOLOGRAPHIC CORE / SUBSYSTEM MAP" : "ANATOMICAL OVERVIEW"}</span><span>${ai ? "LOGICAL ARCHITECTURE / AI" : "FRONT / OPERATOR"}</span></div>
+      <div class="body-figure"><img src="assets/images/${ai ? "equipment-ai-orb" : "equipment-anatomy"}.png" alt="${ai ? "Luminous holographic AI orb with concentric light rings, radial circuits and a bright central core" : "Translucent synthetic anatomy showing the rib cage, spine and mechanical limbs"}" draggable="false" data-body-artwork><p class="body-artwork-fallback" hidden>${ai ? "Core" : "Body"} illustration unavailable. Select a ${ai ? "system" : "region"} card to manage equipment.</p>${areas.map((a, i) => `<button type="button" class="body-region-point" data-body-region="${escapeHTML(a)}" style="left:${points[i][0]}%;top:${points[i][1]}%" aria-label="Select ${escapeHTML(a)}" title="${escapeHTML(a)}"><span></span></button>`).join("")}</div>
+      <nav class="body-area-nav" aria-label="${initial.role === "ai" ? "System areas" : "Body regions"}">${areas.map((a, i) => `<button type="button" data-select-area="${escapeHTML(a)}" data-side="${i % 2 ? "right" : "left"}" style="--region-row:${Math.floor(i / 2) + 1}"></button>`).join("")}</nav>
+      <p class="body-diagram-caption">${ai ? "Select a subsystem to manage software, programs and host connections" : "Select a region to inspect and manage its equipment"}</p>
+    </div>
+    <section class="body-area-panel" aria-label="Selected area equipment"><div class="body-installed-column"><header><small>${ai ? "SELECTED SYSTEM" : "SELECTED REGION"}</small><h4 data-area-title tabindex="-1"></h4></header><div data-area-installed></div><details class="body-sheet-stats"><summary>Sheet statistics & active effects</summary><div data-body-stats></div></details></div><div class="body-catalog-column"><div class="body-available-heading"><h4>${ai ? "Compatible software & hardware" : "Compatible equipment"}</h4><label><input type="checkbox" data-show-catalogue>Include unowned catalogue items</label><label>Find an item<input type="search" data-body-find placeholder="Name, effects or requirements"></label></div><div data-available-items></div><div class="body-item-pages"><button type="button" data-body-page="prev">Previous</button><span data-body-page-label></span><button type="button" data-body-page="next">Next</button></div><div data-body-item-detail></div><p class="body-action-status" data-body-status role="status" aria-live="polite"></p></div></section></div><p class="body-system-note">${ai ? "Software upgrades share three slots across all systems." : "Implants share two slots across all regions."} Region assignment records location; apply listed effects through the game rules. Component illustrations indicate equipment categories.</p>`;
+  const artwork = root.querySelector("[data-body-artwork]");
+  const artworkFailed = () => {
+    artwork.hidden = true;
+    root.querySelector(".body-artwork-fallback").hidden = false;
+    root.dataset.artwork = "unavailable";
+  };
+  artwork.addEventListener("error", artworkFailed);
+  if (artwork.complete && !artwork.naturalWidth) artworkFailed();
   const $ = (s) => root.querySelector(s), current = () => {
     const c = api.character();
     if (!c || c.id !== initial.id) throw Error("This character is no longer selected. Reopen its equipment interface.");
     return c;
   };
   function compatibleType(item) {
-    const ai = current().role === "ai";
-    if (item.type === "program") return ai && view.site === "Program slots";
-    if (implantItem(item)) return !ai;
-    if (softwareItem(item)) return ai;
-    if (item.type === "armor") return !ai && view.site === "Torso";
+    const ai2 = current().role === "ai";
+    if (item.type === "program") return ai2 && view.site === "Program slots";
+    if (implantItem(item)) return !ai2;
+    if (softwareItem(item)) return ai2;
+    if (item.type === "armor") return !ai2 && view.site === "Torso";
     if (item.type === "weapon") return view.site.endsWith("arm") || view.site === "Actuators";
     return false;
   }
@@ -9906,10 +9925,15 @@ function mountBodyEquipment(root, api) {
     $("[data-body-capacity]").textContent = slots.label + ": " + slots.used + " / " + slots.limit + " \xB7 " + Math.max(0, slots.limit - slots.used) + " available across " + (c.role === "ai" ? "the core" : "the body");
     $("[data-area-title]").textContent = view.site;
     for (const b of root.querySelectorAll("[data-select-area]")) {
-      b.setAttribute("aria-pressed", String(b.dataset.selectArea === view.site));
-      const count = areaItems(c, b.dataset.selectArea, api.catalog).length;
-      b.innerHTML = escapeHTML(b.dataset.selectArea) + (count ? "<small>" + count + " installed</small>" : "");
+      const site = b.dataset.selectArea, items = areaItems(c, site, api.catalog).map((r) => r.name);
+      if (site === "Torso" && c.loadout?.armor) items.push(c.loadout.armor.name);
+      if (site === "Program slots") items.push(...(c.powers || []).filter((p) => p.type === "program").map((p) => p.name));
+      if (site.endsWith("arm") || site === "Actuators") items.push(...(c.weapons || []).map((w) => w.name));
+      b.setAttribute("aria-pressed", String(site === view.site));
+      const linked = site === "Operator link" && Boolean(c.host), count = items.length ? String(items.length) : linked ? "\u2197" : "+";
+      b.innerHTML = `<span class="body-region-label">${escapeHTML(site)}<i aria-hidden="true"></i></span><span class="body-region-slots">${componentArt(ai ? systemAreas.indexOf(site) : regionArt(site))}<span class="body-region-count"><b>${count}</b><small>${linked ? "LINKED" : items.length ? ai ? "LOADED" : "EQUIPPED" : "EMPTY"}</small></span></span><span class="body-region-summary">${escapeHTML(items.join(", ") || (site === "Operator link" ? c.host || "No host assigned" : ai ? "No module assigned" : "No equipment assigned"))}</span>`;
     }
+    for (const point of root.querySelectorAll("[data-body-region]")) point.setAttribute("aria-pressed", String(point.dataset.bodyRegion === view.site));
     const rows = installed.map((r) => `<li><strong>${escapeHTML(r.name)}</strong><small>${escapeHTML(r.quality)} \xB7 ${escapeHTML(r.site)}</small><button type="button" data-uninstall="${escapeHTML(r.name)}">Remove installation</button></li>`);
     if (view.site === "Operator link") rows.push("<li><strong>Operator connection</strong><small>" + escapeHTML(c.host || "No assigned host recorded") + " / " + escapeHTML(c.mode) + "</small></li>");
     if (c.loadout?.armor) rows.push(`<li><strong>${escapeHTML(c.loadout.armor.name)}</strong><small>Worn suit \xB7 ${escapeHTML(c.loadout.armor.quality)} \xB7 Armor ${c.wornRating} \xB7 sheet-wide protection</small><button type="button" data-remove-armor>Unequip armor</button></li>`);
@@ -9918,13 +9942,10 @@ function mountBodyEquipment(root, api) {
     $("[data-area-installed]").innerHTML = "<h5>Installed & applied</h5>" + (rows.length ? '<ul class="body-installed">' + rows.join("") + "</ul>" : '<p class="body-empty">No installed items in this region.</p>') + '<p class="body-slot-note">Shared capacity: ' + slots.used + " / " + slots.limit + ". Regional slots are not separately limited by the game rules.</p>";
     const context = api.context(c);
     $("[data-body-stats]").innerHTML = "<dl>" + Object.entries(c.resources).filter(([k]) => ["vitality", "integrity", "focus", "bandwidth", "wounds", "trace"].includes(k)).map(([k, v]) => "<dt>" + escapeHTML(k) + "</dt><dd>" + escapeHTML(v) + (context.max[k] != null ? " / " + context.max[k] : "") + "</dd>").join("") + "<dt>Effective Armor</dt><dd>" + context.armor + "</dd></dl><p>" + escapeHTML(c.resources.wounds ? c.resources.wounds + " Wounds (global; no injury site recorded)" : "No tracked Wounds") + "</p>" + (c.activeStim ? "<p>" + escapeHTML(c.activeStim) + " / " + c.activeStimRounds + " turns</p>" : "") + (c.temporaryHP?.value ? "<p>" + c.temporaryHP.value + " temporary HP / " + c.temporaryHP.decay + " decay per own turn</p>" : "");
-    scene?.update({ installed: [...installations(c, api.catalog).flatMap((r) => visualAreas(c, r.site)), ...c.role === "ai" && c.powers?.length ? ["Program slots"] : []], armor: Boolean(c.loadout?.armor), offline: c.resources[c.role === "ai" ? "integrity" : "vitality"] === 0 });
-    scene?.select(view.site);
     list();
     details();
     $("[data-body-status]").textContent = status;
     $("[data-body-status]").dataset.error = String(error);
-    $("[data-scene-status]").textContent = sceneStatus;
   }
   function select(site, focus = false) {
     if (!areas.includes(site)) return;
@@ -9933,38 +9954,6 @@ function mountBodyEquipment(root, api) {
     selected = "";
     update();
     if (focus) $("[data-area-title]").focus({ preventScroll: true });
-  }
-  async function loadScene() {
-    if (loading || disposed) return;
-    loading = true;
-    try {
-      const { createBodyScene } = await import("./assets/chunks/body-scene3d-ZOMLZQVN.js");
-      if (disposed) return;
-      scene?.dispose();
-      $("[data-body-canvas]").innerHTML = "";
-      scene = createBodyScene($("[data-body-canvas]"), { ai: initial.role === "ai", view, onSelect: (site) => select(site), onError: (message) => {
-        if (disposed) return;
-        for (const button of root.querySelectorAll("[data-camera]")) button.disabled = true;
-        sceneStatus = message;
-        root.dataset.scene = "fallback";
-        $("[data-body-retry]").hidden = false;
-        $("[data-scene-status]").textContent = message;
-      } });
-      sceneStatus = "3D model ready. Use the body or region buttons to manage equipment.";
-      root.dataset.scene = "ready";
-      for (const button of root.querySelectorAll("[data-camera]")) button.disabled = false;
-      $("[data-body-retry]").hidden = true;
-      update();
-    } catch {
-      for (const button of root.querySelectorAll("[data-camera]")) button.disabled = true;
-      sceneStatus = "3D is unavailable on this device. Use the region buttons to manage all equipment, or retry 3D.";
-      root.dataset.scene = "fallback";
-      $("[data-body-retry]").hidden = false;
-      $("[data-scene-status]").textContent = sceneStatus;
-      $("[data-body-canvas]").innerHTML = '<div class="body-graphics-fallback">Graphics unavailable<br>Region controls remain available.</div>';
-    } finally {
-      loading = false;
-    }
   }
   root.addEventListener("input", (e) => {
     if (e.target.hasAttribute("data-body-find")) {
@@ -9987,15 +9976,8 @@ function mountBodyEquipment(root, api) {
         select(b.dataset.selectArea);
         return;
       }
-      if (b.hasAttribute("data-body-retry")) {
-        await loadScene();
-        return;
-      }
-      if (b.dataset.camera) {
-        const command = b.dataset.camera;
-        if (command === "left" || command === "right") scene?.turn(command === "left" ? -1 : 1);
-        else if (command === "reset") scene?.reset();
-        else scene?.zoom(command === "in" ? -1 : 1);
+      if (b.dataset.bodyRegion) {
+        select(b.dataset.bodyRegion, true);
         return;
       }
       if (b.dataset.bodyPage) {
@@ -10038,10 +10020,8 @@ function mountBodyEquipment(root, api) {
     }
   });
   update();
-  loadScene();
   return { update, dispose() {
     disposed = true;
-    scene?.dispose();
   } };
 }
 
@@ -10551,7 +10531,7 @@ function commandDashboard(c, context) {
       <section class="cmd-panel"><h3>Active effects</h3><ul class="cmd-status">${status.length ? status.map((s) => `<li>${html(s)}</li>`).join("") : '<li class="cmd-muted">No active tracked effects</li>'}</ul>${jump("Effects & recovery", "Resources")}</section>
       <section class="cmd-panel"><h3>${ai ? "Installed programs" : "Learned abilities"}</h3><div class="cmd-powers">${(c.powers || []).map((p, i) => `<button type="button" data-known-power="${i}" ${p.system.level > c.rank || p.system.classId && p.system.classId !== c.classId ? "disabled" : ""} title="${html(p.system.description)}"><strong>${html(p.name)}</strong><small>LV ${p.system.level} \xB7 ${p.system.cost} ${ai ? "BW" : "Focus"}</small></button>`).join("") || '<p class="cmd-muted">No learned powers. Choose eligible options in Operations.</p>'}</div>${jump(ai ? "Manage programs" : "Manage abilities", "Actions")}</section></div></div>
     <section class="cmd-skill-panel cmd-panel"><header><h3>Trained capabilities</h3>${jump("All skills & training", "Skills")}</header><div class="cmd-skills">${trained.map((s) => `<button type="button" data-use-skill="${s.index}" title="${html(s.use)}"><span>${html(s.name)}</span><strong>${target(effective[s.attribute], s.rank)}<small> TN</small></strong><small>${html(s.attribute)} ${effective[s.attribute]} + ${s.rank}</small></button>`).join("") || '<p class="cmd-muted">No trained skills recorded.</p>'}</div></section>
-    ${cyber.length ? `<section class="cmd-panel"><h3>Augmentation register</h3><div class="cmd-augmentations">${cyber.map((r) => `<button type="button" data-sheet-jump="Inventory" data-rarity="${html(r.quality)}"><strong>${html(r.name)}</strong><small>${html(r.department)} \xB7 ${html(r.quality)} \xB7 Owned ${r.qty}</small></button>`).join("")}</div>${overseer ? `<div class="cmd-augmentation-mapping">${cyber.map((r) => `<label class="cmd-site">${html(r.name)} location<select data-augmentation-site="${html(r.name)}" aria-label="Map ${html(r.name)}">${["Unassigned", "Head", "Torso", "Arms", "Legs", "Left arm", "Right arm", "Left leg", "Right leg", "Spine"].map((site) => `<option ${site === (c.augmentationSites?.[r.name] || "Unassigned") ? "selected" : ""}>${site}</option>`).join("")}</select></label>`).join("")}</div>` : '<p class="cmd-muted">Install, move or remove owned components through the 3D loadout interface.</p>'}<p class="cmd-muted">Owned components. Follow each component\u2019s installation, requirements and use rules.</p></section>` : ""}
+    ${cyber.length ? `<section class="cmd-panel"><h3>Augmentation register</h3><div class="cmd-augmentations">${cyber.map((r) => `<button type="button" data-sheet-jump="Inventory" data-rarity="${html(r.quality)}"><strong>${html(r.name)}</strong><small>${html(r.department)} \xB7 ${html(r.quality)} \xB7 Owned ${r.qty}</small></button>`).join("")}</div>${overseer ? `<div class="cmd-augmentation-mapping">${cyber.map((r) => `<label class="cmd-site">${html(r.name)} location<select data-augmentation-site="${html(r.name)}" aria-label="Map ${html(r.name)}">${["Unassigned", "Head", "Torso", "Arms", "Legs", "Left arm", "Right arm", "Left leg", "Right leg", "Spine"].map((site) => `<option ${site === (c.augmentationSites?.[r.name] || "Unassigned") ? "selected" : ""}>${site}</option>`).join("")}</select></label>`).join("")}</div>` : '<p class="cmd-muted">Install, move or remove owned components through the Body loadout interface.</p>'}<p class="cmd-muted">Owned components. Follow each component\u2019s installation, requirements and use rules.</p></section>` : ""}
     <div class="cmd-progression"><span>LEVEL ${c.rank} / 20 \xB7 ${html(c.path)}</span><progress max="20" value="${c.rank}" aria-label="Character level"></progress>${jump("Progression & specialization", "Advancement")}</div>
   </section>`;
 }
@@ -10561,7 +10541,7 @@ function organizeSheet(root, active = "Overview") {
   const nav = root.querySelector(".sheet-jumps");
   if (!nav) return;
   nav.setAttribute("aria-label", "Character workspaces");
-  nav.innerHTML = groups3.map((g) => `<button type="button" data-command-tab="${g}" aria-pressed="false">${g}</button>`).join("") + (root.querySelector(".command-dashboard")?.dataset.entity === "overseer" ? '<button type="button" data-appearance-open>Appearance</button>' : '<button type="button" data-body-focus>3D loadout</button>') + '<button type="button" data-command-tab="All" aria-pressed="false">All information</button>';
+  nav.innerHTML = groups3.map((g) => `<button type="button" data-command-tab="${g}" aria-pressed="false">${g}</button>`).join("") + (root.querySelector(".command-dashboard")?.dataset.entity === "overseer" ? '<button type="button" data-appearance-open>Appearance</button>' : '<button type="button" data-body-focus>Body loadout</button>') + '<button type="button" data-command-tab="All" aria-pressed="false">All information</button>';
   let current = "Overview";
   const panels = new Map(groups3.map((g) => [g, document.createElement("div")]));
   for (const [g, panel] of panels) {
@@ -14208,7 +14188,7 @@ function initializeGame() {
     const classNotes = { "vanguard": "Take the position the rest of the crew needs to survive. At a boarding ramp, decide whether to screen the medic, lead the crossing or keep the approach covered.", "operative": "Choose the route and timing of an encounter. You give the crew options by spotting danger, reaching an objective quietly or drawing a guard away from a teammate.", "ace": "Treat the vehicle as part of the team. Decide where it must be next, who needs a ride and how long you can hold that position.", "engineer": "Turn a failing machine into a decision the crew can act on. At a powerless airlock, you might restore local controls, send a drone through or rig an alternate route.", "field-medic": "Keep a casualty stable while the mission changes around you. Decide who needs immediate care, who can move and what the team needs for extraction.", "envoy": "Learn who can change the outcome and what they need in return. In combat, an order or a negotiated pause can give a teammate room to act.", "technomancer": "Use anomalous power through machinery. A live circuit, a failing generator or a prepared ward can become the point where you influence a scene.", "void-adept": "Read and shape the forces ordinary sensors struggle to measure. Your path determines whether the team relies on you for movement, foresight or guidance through the mind.", "operator": "Work through reachable devices. Before committing Bandwidth, identify the device, the access you have and the concrete result the field team needs.", "sentinel": "Protect a partner\u2019s ability to keep operating. Watch the critical link, decide when it needs intervention and preserve a route back after a failure.", "tactician": "Build one operational picture from several imperfect reports. Tell a gunner, pilot or signal operator what changed and when to act on it.", "empath": "Notice strain that a normal status feed misses. Help a partner regain their bearings or give two parties a way to understand each other.", "void-ranger": "Take responsibility for the route beyond reliable charts. On approach, pick the last safe beacon. At the wreck, mark an exit the rest of the crew can follow.", "fleet-steward": "Keep several crews moving as one operation. When two ships need the same berth, decide who enters first and who can provide cover or supplies.", "wayfinder": "Test a route against live telemetry. When the plotted course stops matching the sky, give the pilot a new bearing and explain the uncertainty.", "archivist": "Preserve evidence that will still make sense after the mission. Track the source, compare independent records and explain what you can actually establish.", "rescue-marshal": "Organize evacuation around people, pressure and time. Mark a route, count who has passed and keep a safe compartment available for those still waiting.", "signal-custodian": "Tell a reliable report from a convincing imitation. Compare the timing and provenance of feeds before the field crew acts on an order.", "rescue-marshal-ai": "Organize evacuation around people, pressure and time. Mark a route, count who has passed and keep a safe compartment available for those still waiting.", "psion": "Choose whose attention, perception or position matters most. Coordinate with your companion so a psychic opening comes when an ally can use it." }, pathNotes = { "Gadgeteer": "Prepare an arsenal before a job and deploy field gadgets or a Mirage Unit when the crew needs a distraction, cover or a route out.", "Bulwark": "Stand beside the ally most likely to draw fire. Your line is strongest when nobody has to cross open ground alone.", "Breach Trooper": "Turn a narrow entrance into a route the rest of the team can use. Go first and make room for the second person through.", "Heavy Gunner": "Cover a lane while allies move. Choose a firing position with a clear view of the approach they need.", "Infiltrator": "Reach an objective without announcing the team. Learn the routines of a place and leave a way out.", "Blade Ghost": "Work at arm\u2019s length in the gaps between enemy positions. Isolate one threat before the fight spreads.", "Recon Scout": "Move ahead, mark what you can verify and report back before the team commits.", "Courier": "Deliver people, evidence or cargo through a closing window. Plan around what has to arrive intact.", "Interceptor": "Read another craft\u2019s intentions and take the position it needs next.", "Rescue Pilot": "Bring the ship close enough for an extraction and keep it steady until the last passenger is aboard.", "Dronewright": "Extend the crew\u2019s reach through remote bodies. Send a machine where a person cannot safely work.", "Saboteur": "Recognize the machine a hostile plan depends on and create an opening for the team by disabling it in play.", "Systems Architect": "Keep power, controls and backups working as a whole. Decide what can go offline while the crew repairs the rest.", "Drydock Rigger": "Handle damaged fittings, awkward loads and emergency repairs where a vessel meets the dock.", "Habitat Tender": "Keep a shelter habitable under pressure. Look after air, heat and the routes residents use to evacuate.", "Trauma Surgeon": "Keep a critically injured ally alive long enough to extract. Triage scarce time between casualties.", "Biohacker": "Read biological signals and adapt field treatment to unfamiliar bodies or augmentations.", "Hazard Medic": "Reach patients in contaminated or failing environments and bring them out with the rescue team.", "Commander": "Give the team a shared priority and make sure the person best placed to act hears the order.", "Diplomat": "Find the promise each side can actually keep, then turn it into an agreement.", "Fixer": "Know who has a berth, a spare part or a favor to trade when official channels close.", "Circuit Mage": "Use a machine as the focus of anomalous power. Work where the physical and digital problems meet.", "Storm Smith": "Shape unstable energy into a brief advantage and leave allies a safe path around the discharge.", "Wardcrafter": "Prepare a threshold against anomalous interference. Decide what needs protection before the event begins.", "Gravitist": "Manipulate local weight and direction to reposition people and objects.", "Star Oracle": "Read a pattern in uncertain events. Warn the crew early enough to change its course.", "Mindwalker": "Reach another mind across sensory confusion and guide attention through anomalous effects.", "Echo Reader": "Interpret the psychic impressions a scene leaves behind and distinguish a clear memory from a misleading echo.", "Kinetic Savant": "Turn concentration into directed force, moving an obstacle or creating space for an ally.", "Exploit Specialist": "Study a fictional system\u2019s defenses and choose the program that opens the team\u2019s objective.", "Hijacker": "Take the controls of an accessible device during a mission and use its listed functions for the crew.", "Network Cartographer": "Map connections and dead ends so another crew member knows where a command can reach.", "Shield": "Interpose your processes when an allied core comes under pressure. Decide which link most needs protection.", "Counterintelligence": "Compare a message with its source and expose false orders before the crew acts on them.", "Recovery Core": "Preserve a usable backup and restore essential services after a system failure.", "Watchtower": "Watch several feeds from one station and alert the crew when a contact breaks its pattern.", "Channel Guard": "Keep an essential communications path available under interference and prioritize the traffic it carries.", "Fire Controller": "Correlate allied sensors and call a shared firing solution against a selected target.", "Navigator": "Convert uncertain bearings into a route the pilot can follow during an encounter.", "Signals Coordinator": "Keep different teams on the same clock and relay the right observation to the right station.", "Anchor": "Help a linked partner stay oriented when fear or an anomaly disrupts their judgment.", "Liaison": "Translate human intent into a request a synthetic mind can act on, and explain its answer to the crew.", "Mediator": "Give opposing parties a way to communicate and identify one step both sides can accept.", "Beacon Warden": "Maintain a chain of reliable signals so a crew can find its way home through unreliable space.", "Wreck Diver": "Read the hazards of a drifting hull, enter it and bring the team back with what it came for.", "Convoy Marshal": "Keep scattered ships in formation and choose which escort answers a threat.", "Dockmaster": "Turn a crowded berth into an orderly transfer. Match arriving ships with repairs, cargo space and crews.", "Echo Cartographer": "Reconstruct a route from weak echoes when ordinary navigation marks disappear.", "Route Weaver": "Link several viable bearings into a passage and feed the pilot a replacement when one leg closes.", "Archive Custodian": "Preserve the origin and integrity of evidence so later crews can establish what actually happened.", "Mirror Core": "Compare independent copies of a record and recover the part one version has lost.", "Passage Lead": "Track evacuees and guide them between safe points. A missed headcount matters as much as a blocked door.", "Seal Keeper": "Keep a refuge separated from a failing compartment and tell rescuers when it is safe to open a passage.", "Witness Array": "Cross-check independent feeds and identify which observation can support a decision.", "Relay Cantor": "Keep messages intelligible across unreliable relays and sequence competing transmissions." }, overseerNote = "An Overseer is the crew member who sees the mission from its station. An Operator might watch the docking cameras while an AI coordinates suit telemetry. On your turn, tell one teammate what you can verify and use an available action to help. Choose the beginning or end of the round for your station turn. You have one Action and one Bonus Action. With an Operator body you can deploy into the field. Track that body\u2019s position and use only feeds and devices you can still reach. Your class and its subclass or AI specialization continue to describe how you work.";
     let bodyEquipmentController = null, bodyEquipmentRoot = null;
     function refreshBodyEquipment() {
-      const root = byId("sheet-content").querySelector(".body-system3d");
+      const root = byId("sheet-content").querySelector(".body-equipment");
       if (root !== bodyEquipmentRoot) {
         bodyEquipmentController?.dispose();
         bodyEquipmentController = null;
@@ -14282,10 +14262,10 @@ function initializeGame() {
           refreshBodyEquipment();
           return;
         }
-        const oldBody = surface.querySelector(".body-system3d");
+        const oldBody = surface.querySelector(".body-equipment");
         root._commandMarkup = markup;
         surface.outerHTML = markup;
-        const newBody = root.querySelector(".body-system3d");
+        const newBody = root.querySelector(".body-equipment");
         if (oldBody && newBody && oldBody.dataset.character === newBody.dataset.character) newBody.replaceWith(oldBody);
         refreshBodyEquipment();
       }
@@ -14504,7 +14484,7 @@ function initializeGame() {
       }
       if (button.hasAttribute("data-body-focus")) {
         byId("sheet-content")._activateCommandTab("Overview");
-        const body = byId("sheet-content").querySelector(".body-system3d");
+        const body = byId("sheet-content").querySelector(".body-equipment");
         body?.scrollIntoView({ block: "start" });
         body?.querySelector("[data-select-area][aria-pressed=true]")?.focus({ preventScroll: true });
         return;
