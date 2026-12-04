@@ -9677,6 +9677,201 @@ function syncSheetOverview(root, c, max) {
   badge.dataset.ready = String(c.resources[key] > 0);
 }
 
+// source/game/appearance-data.js
+var bodyForms = [
+  { id: "human", name: "Standard Human", description: "Balanced organic proportions with personal facial details.", width: 1, legs: 1, mechanical: 0 },
+  { id: "athletic", name: "Athletic", description: "Defined shoulders, tapered torso and long, agile limbs.", width: 1.08, legs: 1.08, mechanical: 0 },
+  { id: "heavy", name: "Heavy Build", description: "Broad shoulders, powerful arms and a substantial frame.", width: 1.35, legs: 0.92, mechanical: 0 },
+  { id: "light", name: "Lightweight", description: "Narrow silhouette and elongated, delicate proportions.", width: 0.8, legs: 1.12, mechanical: 0 },
+  { id: "cybernetic", name: "Cybernetic", description: "Organic anatomy with exposed limb interfaces and cranial circuitry.", width: 1.02, legs: 1, mechanical: 1 },
+  { id: "synthetic", name: "Synthetic", description: "Segmented artificial anatomy and an illuminated chest lattice.", width: 0.94, legs: 1.04, mechanical: 2 },
+  { id: "soldier", name: "Augmented Soldier", description: "Reinforced shoulders, armored joints and a military chassis.", width: 1.25, legs: 0.98, mechanical: 2 },
+  { id: "biomechanical", name: "Biomechanical", description: "Organic curves interlaced with mechanical tendons.", width: 1.08, legs: 1.05, mechanical: 1 },
+  { id: "exoskeletal", name: "Exoskeletal", description: "An external load frame with visible struts and actuator rings.", width: 1.32, legs: 1.02, mechanical: 2 },
+  { id: "android", name: "Advanced Android", description: "A precise humanoid shell with a seamless face and luminous seams.", width: 0.96, legs: 1.1, mechanical: 2 }
+];
+var aiForms = [
+  { id: "hologram", name: "Holographic Humanoid", description: "A human-shaped projection built from luminous contour layers.", humanoid: true },
+  { id: "core", name: "Digital Core", description: "A suspended crystalline processor inside orbiting containment rings." },
+  { id: "geometric", name: "Geometric Construct", description: "A faceted intelligence arranged around a polyhedral lattice." },
+  { id: "drone", name: "Mechanical Drone", description: "A compact robotic chassis with articulated arms and sensor pods." },
+  { id: "entity", name: "Cybernetic Entity", description: "A floating cognitive mask with mechanical neural connections." },
+  { id: "orb", name: "Energy Orb", description: "A spherical consciousness surrounded by flowing energy ribbons." },
+  { id: "spectral", name: "Spectral Intelligence", description: "A translucent apparition with trailing projection filaments." },
+  { id: "humanoid", name: "Synthetic Humanoid", description: "An artificial humanoid avatar with segmented surface plates.", humanoid: true },
+  { id: "swarm", name: "Swarm Intelligence", description: "A distributed constellation of connected computational nodes." },
+  { id: "celestial", name: "Celestial Construct", description: "A stellar intelligence suspended inside an astronomical armature." }
+];
+var choices = {
+  face: ["Soft", "Angular", "Round", "Visor"],
+  hair: ["None", "Cropped", "Swept", "Long", "Crest"],
+  limbs: ["Organic", "Left arm", "Right arm", "Both arms", "Left leg", "Right leg", "Both legs", "Full mechanical"],
+  markings: ["None", "Scar", "Circuit tattoo", "Stripes", "Constellation"],
+  facialAugment: ["None", "Optic", "Temple", "Jaw"],
+  armorStyle: ["Fitted", "Plated", "Ceremonial", "Utility"],
+  pattern: ["None", "Scanlines", "Circuit", "Hexagonal", "Stars"],
+  coreStyle: ["Crystal", "Reactor", "Iris"],
+  components: ["Minimal", "Fins", "Antennae", "Halo"],
+  expression: ["Neutral", "Focused", "Friendly", "Symbol"],
+  aura: ["None", "Ring", "Nebula", "Radiant"],
+  idle: ["Off", "Breathe", "Float", "Orbit"]
+};
+var clamp = (v, lo, hi, fallback) => Number.isFinite(Number(v)) ? Math.max(lo, Math.min(hi, Number(v))) : fallback;
+var color = (v, fallback) => /^#[0-9a-f]{6}$/i.test(v || "") ? v.toLowerCase() : fallback;
+function appearanceDefaults(role = "crew") {
+  return {
+    version: 1,
+    family: role === "ai" ? "ai" : "body",
+    form: role === "ai" ? "core" : "human",
+    accent: "cyan",
+    frame: "hex",
+    primary: role === "ai" ? "#8c83de" : "#234d66",
+    secondary: "#a6c5d2",
+    emissive: role === "ai" ? "#b9a6ff" : "#6ee9f2",
+    skin: "#b98f78",
+    hairColor: "#253446",
+    eyeColor: "#74e6f5",
+    height: 1,
+    physique: 1,
+    headSize: 1,
+    shoulders: 1,
+    face: "Angular",
+    hair: "Cropped",
+    limbs: "Organic",
+    markings: "None",
+    facialAugment: "None",
+    armorStyle: "Fitted",
+    pattern: role === "ai" ? "Scanlines" : "None",
+    coreStyle: "Crystal",
+    components: "Minimal",
+    expression: "Neutral",
+    aura: role === "ai" ? "Ring" : "None",
+    idle: "Float",
+    opacity: role === "ai" ? 0.82 : 1,
+    glow: 0.55,
+    particles: role === "ai" ? 12 : 0,
+    eyeGlow: true,
+    showEquipment: true,
+    showAugmentations: true,
+    projection: role === "ai"
+  };
+}
+function normalizeAppearance(raw, role = "crew") {
+  const base = appearanceDefaults(role), source = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+  const family = ["body", "ai"].includes(source.family) ? source.family : base.family;
+  const forms = family === "ai" ? aiForms : bodyForms;
+  const out = { ...base, family, form: forms.some((f) => f.id === source.form) ? source.form : forms[0].id };
+  if (!source.form) out.form = family === base.family ? base.form : forms[0].id;
+  out.accent = ["cyan", "violet", "rose", "amber", "mint"].includes(source.accent) ? source.accent : base.accent;
+  out.frame = ["hex", "round", "square"].includes(source.frame) ? source.frame : base.frame;
+  for (const key of ["primary", "secondary", "emissive", "skin", "hairColor", "eyeColor"]) out[key] = color(source[key], base[key]);
+  for (const [key, values] of Object.entries(choices)) out[key] = values.includes(source[key]) ? source[key] : base[key];
+  for (const key of ["height", "physique", "headSize", "shoulders"]) out[key] = Math.round(clamp(source[key], 0.75, 1.3, base[key]) * 100) / 100;
+  for (const key of ["opacity", "glow"]) out[key] = Math.round(clamp(source[key], key === "opacity" ? 0.25 : 0, 1, base[key]) * 100) / 100;
+  out.particles = Math.round(clamp(source.particles, 0, 40, base.particles));
+  for (const key of ["eyeGlow", "showEquipment", "showAugmentations", "projection"]) out[key] = typeof source[key] === "boolean" ? source[key] : base[key];
+  return out;
+}
+function normalizePresets(raw, role = "crew") {
+  const seen = /* @__PURE__ */ new Set();
+  return (Array.isArray(raw) ? raw : []).filter((p) => p && typeof p.id === "string" && /^[\w-]{1,80}$/.test(p.id) && !seen.has(p.id) && seen.add(p.id)).slice(0, 30).map((p) => ({ id: p.id, name: String(p.name || "Appearance").slice(0, 60), appearance: normalizeAppearance(p.appearance, role) }));
+}
+function formFor(appearance) {
+  return (appearance.family === "ai" ? aiForms : bodyForms).find((f) => f.id === appearance.form) || bodyForms[0];
+}
+function randomAppearance(role = "crew", family = role === "ai" ? "ai" : "body", random = Math.random) {
+  const pick = (list) => list[Math.min(list.length - 1, Math.floor(random() * list.length))];
+  const palette = ["#3b6b88", "#79548a", "#b67b53", "#59796a", "#a2b5c8", "#3f405e", "#ae616f"];
+  const raw = {
+    ...appearanceDefaults(role),
+    family,
+    form: pick(family === "ai" ? aiForms : bodyForms).id,
+    primary: pick(palette),
+    secondary: pick(palette),
+    emissive: pick(["#68efff", "#c4a6ff", "#ffb86e", "#8bf6bd", "#ff8bb7"]),
+    skin: pick(["#f1c7ac", "#c99775", "#91654b", "#604232", "#d8b698", "#b08370"]),
+    hairColor: pick(["#172531", "#684738", "#c8c2b5", "#96596d", "#e0c89a"]),
+    height: 0.85 + random() * 0.35,
+    physique: 0.85 + random() * 0.35,
+    shoulders: 0.85 + random() * 0.35,
+    particles: Math.floor(random() * 25)
+  };
+  for (const [key, values] of Object.entries(choices)) raw[key] = pick(values);
+  return normalizeAppearance(raw, role);
+}
+
+// source/game/appearance-visual.js
+var esc2 = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var serial = 0;
+var poly = (cx, cy, r, n, rotation = -90) => Array.from({ length: n }, (_, i) => {
+  const a = (rotation + i * 360 / n) * Math.PI / 180;
+  return (cx + Math.cos(a) * r).toFixed(2) + "," + (cy + Math.sin(a) * r).toFixed(2);
+}).join(" ");
+function human(a, form, c, view, id) {
+  const mechanical = form.mechanical || 0, side = view === "profile", back = view === "back";
+  const width = (form.width || 1) * a.physique, shoulder = a.shoulders, leg = form.legs || 1;
+  const scaleX = side ? 0.57 : 1, neck = side ? 8 : 0;
+  const actual = Object.entries(c.augmentationSites || {}).filter(([name]) => (c.supplies || []).some((r) => r.name === name));
+  const mapped = (site) => a.showAugmentations && actual.some(([, s]) => s === site);
+  const cyber = (part) => a.limbs === "Full mechanical" || a.limbs === part || a.limbs === (part.includes("arm") ? "Both arms" : "Both legs") || mechanical === 2 || form.id === "cybernetic" && part === "Left arm" || mapped(part) || mapped(part.includes("arm") ? "Arms" : "Legs");
+  const metalPart = (part, organic) => cyber(part) ? `url(#${id}-metal)` : organic;
+  const stroke = `stroke="${a.secondary}" stroke-width="1.1"`, glow = `stroke="${a.emissive}" fill="none"`;
+  const segments = [[-1, "Left arm"], [1, "Right arm"]].map(([direction, part]) => `<g transform="translate(${180 + direction * 49 * width * shoulder} 140) rotate(${-direction * 7})"><path d="M-13 0Q0-8 13 0L15 64 10 78H-10L-16 64Z" fill="${metalPart(part, `url(#${id}-suit)`)}" ${stroke}/><ellipse cy="79" rx="10" ry="8" fill="${a.primary}" ${stroke}/><path d="M-10 87 10 87 8 137 4 150H-7L-13 137Z" fill="${metalPart(part, a.skin)}" ${stroke}/><path d="m-7 150 12 0 5 16-7 10-10-4-3-10z" fill="${metalPart(part, a.skin)}" ${stroke}/>${cyber(part) ? `<path d="M-7 14 6 14 8 52-7 58ZM-6 99 5 99 3 135H-5" fill="${a.primary}" ${stroke}/><path d="M0 20V48M0 105v25" ${glow} stroke-width="2"/><circle cy="79" r="4" fill="${a.emissive}"/>` : ""}</g>`).join("");
+  const legs = [[-1, "Left leg"], [1, "Right leg"]].map(([direction, part]) => `<g transform="translate(${180 + direction * 22 * width} 278) rotate(${-direction * 3}) scale(1 ${leg})"><path d="M-19 0H19L15 78 9 90H-11L-17 78Z" fill="${metalPart(part, `url(#${id}-suit)`)}" ${stroke}/><ellipse cy="91" rx="12" ry="9" fill="${a.primary}" ${stroke}/><path d="m-11 101 23 0 1 64-26 0z" fill="${metalPart(part, `url(#${id}-suit)`)}" ${stroke}/><path d="m-14 165 27 0 8 14-1 8h-41v-12z" fill="${a.primary}" ${stroke}/>${cyber(part) ? `<path d="M-10 15H10L7 65H-7ZM-5 115H7v37H-5Z" fill="${a.secondary}" opacity=".6"/><path d="M0 25v30M0 121v24" ${glow} stroke-width="2"/><circle cy="91" r="4" fill="${a.emissive}"/>` : ""}</g>`).join("");
+  let face = a.face === "Round" ? "M158 64Q180 40 202 64L204 90Q200 116 180 119Q160 116 156 90Z" : a.face === "Soft" ? "M161 62Q180 47 199 62L201 92Q197 114 180 119Q163 114 159 92Z" : "M161 59 197 59 205 81 199 103 186 119 173 119 158 104 154 81Z";
+  if (side) face = "M166 60Q188 45 198 65L199 80 211 89 199 93 197 108 183 119 165 110 157 88Z";
+  const hair = { None: "", Cropped: "M156 76 158 59 171 48 194 52 202 64 201 78 192 64 166 68Z", Swept: "M152 85Q149 52 178 46Q202 41 209 67L193 61 159 83Z", Long: "M151 76Q149 46 180 47Q213 46 210 82L215 145 201 136 197 69 162 69 158 137 145 145Z", Crest: "M173 57 174 33 180 24 188 37 188 59Z" }[a.hair];
+  const facial = back ? "" : `<path d="M167 83h10m8 0h10" stroke="${a.eyeColor}" stroke-width="${a.eyeGlow ? 3 : 1.5}" ${a.eyeGlow ? `filter="url(#${id}-glow)"` : ""}/><path d="m181 87-3 10 6 1m-10 8h13" stroke="${mechanical ? a.emissive : "#593e3b"}" stroke-width="1" fill="none"/>${a.face === "Visor" ? `<path d="M157 78Q180 69 203 78L200 94H160Z" fill="${a.primary}" stroke="${a.emissive}"/><path d="M164 86h32" stroke="${a.eyeColor}" stroke-width="2"/>` : ""}${a.facialAugment === "Optic" ? `<circle cx="193" cy="83" r="8" ${glow}/><path d="m201 83 8-7v-10" ${glow}/>` : a.facialAugment === "Temple" ? `<path d="m159 76 9-5v-8m-11 19 10-3" ${glow} stroke-width="2"/>` : a.facialAugment === "Jaw" ? `<path d="m160 98 7 15h25l8-15" ${glow} stroke-width="3"/>` : ""}${a.markings === "Scar" ? '<path d="m169 73 5 22" stroke="#6f3737" stroke-width="2"/>' : ""}`;
+  const armor = a.showEquipment && (c.loadout?.armor || (c.wornRating || 0) > 0 || a.armorStyle !== "Fitted") ? `<g class="av-equipment" data-overlay="armor"><path d="m${180 - 43 * width} 147 43-13 43 13-8 54-35 20-35-20Z" fill="url(#${id}-metal)" stroke="${a.secondary}" stroke-width="2"/><path d="m150 154 30 13 30-13-7 37-23 14-23-14Z" fill="${a.primary}" ${glow}/>${a.armorStyle === "Plated" ? `<path d="m122 142-12-12-13 16 4 27 25 1m108-32 12-12 13 16-4 27-25 1" fill="${a.secondary}" ${stroke}/>` : a.armorStyle === "Ceremonial" ? `<path d="m142 140-23 126 27 81 12-137m60-70 23 126-27 81-12-137" fill="${a.primary}" ${stroke}/>` : a.armorStyle === "Utility" ? `<g fill="${a.secondary}"><rect x="138" y="190" width="19" height="23" rx="3"/><rect x="203" y="190" width="19" height="23" rx="3"/></g>` : ""}</g>` : "";
+  const tailoring = { human: "M154 145v42l10 20m42-62v42l-10 20", athletic: "M150 146l30 13 30-13m-51 36 21 10 21-10m-39 20 18 8 18-8", heavy: "M136 221h88v16h-88m-11-89h20m70 0h20", light: "M158 139l11 69-15 29m48-98-11 69 15 29", cybernetic: "M157 77l9-7v-9m-9 36 9 10", synthetic: "M160 156h40v41h-40zm10 0v41m10-41v41m10-41v41", android: "M164 65l16 7 16-7m-32 38 16 7 16-7M164 146l16 14 16-14" }[form.id] || "";
+  return `<g class="av-human" transform="translate(180 250) scale(${scaleX} ${a.height}) translate(-180 -250)">${segments}${legs}<path d="M${180 - 44 * width * shoulder} 133 163 121H197L${180 + 44 * width * shoulder} 133 ${180 + 32 * width} 210 209 260 198 280H162L151 260 ${180 - 32 * width} 210Z" fill="url(#${id}-suit)" ${stroke}/><path d="m162 219 18 10 18-10 6 40-24 13-24-13Z" fill="${a.primary}" ${stroke}/><path d="M167 116h26v14l-13 8-13-8Z" fill="${mechanical === 2 ? a.secondary : a.skin}" ${stroke}/>${mechanical ? `<path d="M152 144 180 158 208 144M158 185 180 199 202 185M180 159v62" ${glow}/><circle cx="180" cy="178" r="9" fill="${a.primary}" stroke="${a.emissive}"/><circle cx="180" cy="178" r="3" fill="${a.emissive}"/>` : ""}${form.id === "exoskeletal" ? `<g ${glow} stroke-width="4"><path d="M113 127 101 204 119 278 136 406M247 127 259 204 241 278 224 406M114 125h132"/></g>` : form.id === "biomechanical" ? `<path d="M147 140q45 30 7 68m59-68q-45 30-7 68" stroke="${a.secondary}" stroke-width="5" fill="none"/>` : form.id === "soldier" ? `<path d="m124 132-16-7-11 16 3 30 32-2m104-37 16-7 11 16-3 30-32-2" fill="${a.primary}" ${stroke}/>` : ""}${tailoring ? `<path d="${tailoring}" fill="none" ${glow} stroke-width="1.4"/>` : ""}${armor}<g transform="translate(180 84) scale(${a.headSize}) translate(-180 -84)"><path d="${face}" fill="${mechanical === 2 ? `url(#${id}-metal)` : a.skin}" ${stroke}/>${facial}${hair && (mechanical < 2 || a.family === "body") ? `<path d="${hair}" fill="${a.hairColor}" stroke="${a.secondary}" stroke-width=".7"/>` : ""}${back ? `<path d="M180 63v39m-9-23h18" ${glow}/>` : ""}</g>${a.markings === "Circuit tattoo" ? `<path d="M164 156v29l-13 10v20m44-55v32l13 10v18" ${glow} stroke-width="2"/>` : a.markings === "Stripes" ? `<path d="m146 151 15 5m-17 2 15 5m-17 2 15 5" stroke="${a.secondary}" stroke-width="4"/>` : a.markings === "Constellation" ? `<path d="m153 158 15 22-6 23 20 12" ${glow}/><g fill="${a.emissive}"><circle cx="153" cy="158" r="3"/><circle cx="168" cy="180" r="3"/><circle cx="162" cy="203" r="3"/></g>` : ""}${a.showAugmentations ? actual.map(([name, site]) => {
+    const [x, y] = { Head: [194, 82], Torso: [180, 177], Arms: [121, 210], Legs: [157, 359], "Left arm": [116, 208], "Right arm": [244, 208], "Left leg": [157, 359], "Right leg": [203, 359] }[site] || [180, 177];
+    return `<g data-overlay="augmentation"><title>${esc2(name)} \xB7 ${esc2(site)}</title><circle class="augment-node" cx="${x}" cy="${y}" r="8" fill="${a.primary}" stroke="${a.emissive}" stroke-width="2"/><path d="M${x - 4} ${y}h8m-4-4v8" ${glow}/></g>`;
+  }).join("") : ""}${a.showEquipment && (c.weapons || []).length ? `<g data-overlay="weapon" transform="translate(244 224) rotate(12)"><title>${esc2(c.weapons[0].name)}</title><path d="m0 0h17v18h8v38h-9v-26h-10v-11h-6z" fill="${a.primary}" ${stroke}/><path d="M9 8v33" ${glow} stroke-width="2"/></g>` : ""}</g>`;
+}
+function intelligence(a, c, id, view) {
+  const lines = `stroke="${a.emissive}" stroke-width="1.4"`, metal = `fill="url(#${id}-metal)" stroke="${a.secondary}"`;
+  const circle = (r, extra = "") => `<circle cx="180" cy="229" r="${r}" fill="none" ${lines} ${extra}/>`;
+  const core = a.coreStyle === "Reactor" ? `<g fill="${a.primary}" ${lines}>${[0, 60, 120, 180, 240, 300].map((deg) => `<path d="m180 195 19 11v25l-19 11-19-11v-25z" transform="rotate(${deg} 180 229) translate(0 -23)"/>`).join("")}</g>${circle(14)}` : a.coreStyle === "Iris" ? `${circle(32)}${circle(22, 'stroke-dasharray="6 4"')}<path d="M144 229q36-38 72 0-36 38-72 0Z" fill="${a.primary}" ${lines}/><circle cx="180" cy="229" r="11" fill="${a.emissive}"/>` : `<path d="m180 183 36 25v43l-36 24-36-24v-43z" fill="url(#${id}-glass)" ${lines}/><path d="m180 183v92m-36-67 36 22 36-22m-36 22v45" fill="none" ${lines}/>`;
+  const forms = {
+    core: `${circle(103, 'opacity=".45"')}${circle(83, 'stroke-dasharray="3 12"')}<g class="av-orbit" ${lines} fill="none"><ellipse cx="180" cy="229" rx="118" ry="43" transform="rotate(40 180 229)"/><ellipse cx="180" cy="229" rx="118" ry="43" transform="rotate(-40 180 229)"/></g>${core}`,
+    geometric: `<g fill="url(#${id}-glass)" ${lines}><polygon points="${poly(180, 229, 119, 6)}"/><polygon points="${poly(180, 229, 77, 3)}"/><polygon points="${poly(180, 229, 77, 3, 90)}"/></g><g ${lines}>${[0, 1, 2, 3, 4, 5].map((i) => {
+      const angle = i * Math.PI / 3;
+      return `<path d="M180 229 ${180 + 119 * Math.cos(angle)} ${229 + 119 * Math.sin(angle)}"/>`;
+    }).join("")}</g>${core}`,
+    drone: `<g ${metal}><path d="m127 200 26-27h54l26 27-4 56-24 28h-50l-24-28Z"/><path d="m132 211-58-43-12 13 62 63m104-33 58-43 12 13-62 63M132 250l-45 63 16 11 47-58m78-16 45 63-16 11-47-58"/>${[[69, 174], [291, 174], [95, 317], [265, 317]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="31" ry="13" fill="${a.primary}" ${lines}/><ellipse cx="${x}" cy="${y}" rx="21" ry="6" fill="none"/>`).join("")}</g><circle cx="180" cy="226" r="34" fill="${a.primary}" ${lines}/><circle cx="180" cy="226" r="20" fill="${a.eyeColor}" opacity=".6"/><circle cx="180" cy="226" r="9" fill="${a.emissive}"/>`,
+    entity: `<g ${metal}><path d="M126 149 153 125h54l27 24-7 101-31 45h-32l-31-45Z"/><path d="M139 133 122 104h17l13 25m57 0 12-25h17l-16 29M141 201l-18 56-26 16v39m122-111 18 56 26 16v39" fill="none" stroke-width="6"/></g><path d="M145 170h26m18 0h26m-45 25h20l-10 13m-19 25h38" ${lines} stroke-width="4"/><g fill="none" ${lines}>${[0, 1, 2, 3, 4, 5].map((i) => `<path d="M${147 + i * 13} 285q${i % 2 ? 50 : -50} 47 ${i % 2 ? 12 : -12} 85"/>`).join("")}</g>`,
+    orb: `<circle cx="180" cy="229" r="93" fill="url(#${id}-orb)" ${lines}/><g class="av-orbit" fill="none" ${lines}><ellipse cx="180" cy="229" rx="125" ry="34" transform="rotate(-25 180 229)"/><ellipse cx="180" cy="229" rx="112" ry="49" transform="rotate(61 180 229)"/></g><path d="M104 197q70 57 151 12M112 263q66-64 142-18" stroke="${a.secondary}" stroke-width="3" fill="none" opacity=".7"/>`,
+    spectral: `<path d="M123 220q-18-101 57-112 83 12 57 112l31 100-44-22-15 50-28-30-27 34-18-61-38 25Z" fill="url(#${id}-glass)" ${lines}/><path d="M152 176q10-15 19 0m18 0q10-15 19 0m-33 24h12M147 235q-22 58 6 91m30-98q-12 66 10 96m21-87q-5 34 16 47" ${lines} fill="none"/><ellipse cx="180" cy="140" rx="62" ry="18" ${lines} fill="none"/>`,
+    swarm: `<g ${lines} opacity=".5">${Array.from({ length: 25 }, (_, i) => {
+      const a1 = i * 2.399, x = 180 + Math.cos(a1) * (35 + i * 3.4), y = 225 + Math.sin(a1) * (35 + i * 4);
+      const next = i + 1;
+      return `<path d="M180 229 ${x} ${y} ${180 + Math.cos(next * 2.399) * (35 + next * 3.4)} ${225 + Math.sin(next * 2.399) * (35 + next * 4)}"/>`;
+    }).join("")}</g><g fill="${a.primary}" ${lines}>${Array.from({ length: 25 }, (_, i) => `<polygon points="${poly(180 + Math.cos(i * 2.399) * (35 + i * 3.4), 225 + Math.sin(i * 2.399) * (35 + i * 4), i % 3 ? 5 : 10, 6)}"/>`).join("")}</g>${core}`,
+    celestial: `<path d="M216 115a120 120 0 1 0 0 225 102 102 0 1 1 0-225Z" fill="url(#${id}-glass)" ${lines}/><g class="av-orbit" fill="none" ${lines}><ellipse cx="180" cy="229" rx="135" ry="45" transform="rotate(22 180 229)"/><ellipse cx="180" cy="229" rx="135" ry="45" transform="rotate(-52 180 229)"/></g><polygon points="${poly(180, 229, 65, 4)}" fill="${a.primary}" ${lines}/><path d="m180 175 13 41 41 13-41 13-13 41-13-41-41-13 41-13Z" fill="${a.emissive}" opacity=".8"/>`
+  };
+  let visual = forms[a.form];
+  if (a.form === "hologram" || a.form === "humanoid") visual = human(a, { width: 0.98, legs: 1.03, mechanical: a.form === "humanoid" ? 2 : 0 }, c, view, id);
+  return `<g class="av-intelligence">${visual || forms.core}</g>`;
+}
+function renderAppearance(character = {}, options = {}) {
+  const a = normalizeAppearance(character.appearance, character.role), form = formFor(a), id = "av-" + (options.idPrefix ? String(options.idPrefix).replace(/[^a-z0-9_-]/gi, "") : ++serial), view = options.view || "front";
+  const thumb = options.thumbnail === true, animated = !thumb && a.idle !== "Off";
+  const humanoid = a.family === "body" || form.humanoid;
+  const top = humanoid ? Math.min(0, 250 + (24 - (a.headSize - 1) * 60 - 250) * a.height - 8) : 0;
+  const bottom = humanoid ? Math.max(480, 250 + (278 + 187 * (form.legs || 1) - 250) * a.height + 14) : 480;
+  const groundY = humanoid ? Math.max(470, bottom - 10) : 455;
+  const upgrades = a.family === "ai" && a.showAugmentations ? (character.powers || []).slice(0, 12).map((p, i) => {
+    const angle = i * Math.PI * 2 / Math.max(1, character.powers.length);
+    return `<g data-overlay="program"><title>${esc2(p.name)}</title><circle cx="${180 + Math.cos(angle) * 131}" cy="${229 + Math.sin(angle) * 132}" r="5" fill="${a.emissive}" stroke="${a.secondary}"/></g>`;
+  }).join("") : "";
+  const aura = a.aura === "None" ? "" : a.aura === "Ring" ? `<ellipse cx="180" cy="246" rx="143" ry="173" fill="none" stroke="${a.emissive}" stroke-width=".7" stroke-dasharray="3 9"/>` : a.aura === "Nebula" ? `<ellipse cx="180" cy="240" rx="147" ry="170" fill="url(#${id}-orb)" opacity=".3"/>` : `<g stroke="${a.emissive}" opacity=".3">${Array.from({ length: 20 }, (_, i) => `<path d="M180 230 ${180 + Math.cos(i * Math.PI / 10) * 155} ${230 + Math.sin(i * Math.PI / 10) * 180}"/>`).join("")}</g>`;
+  const pattern = a.pattern === "Scanlines" ? '<path d="M0 0h12M0 6h12" stroke="currentColor" opacity=".3"/>' : a.pattern === "Circuit" ? '<path d="M0 3h8v8h4M3 0v5m6 7v-3" fill="none" stroke="currentColor" opacity=".4"/>' : a.pattern === "Hexagonal" ? '<path d="m6 1 5 3v6l-5 3-5-3V4Z" fill="none" stroke="currentColor" opacity=".4"/>' : '<circle cx="3" cy="3" r=".8" fill="currentColor"/><circle cx="10" cy="10" r=".5" fill="currentColor"/>';
+  const expression = a.expression === "Neutral" ? "" : a.expression === "Friendly" ? `<path d="M166 233q14 14 28 0" fill="none" stroke="${a.eyeColor}" stroke-width="3"/>` : a.expression === "Focused" ? `<path d="m160 220 12 4m16 0 12-4" stroke="${a.eyeColor}" stroke-width="3"/>` : `<path d="m180 211 17 18-17 18-17-18Z" fill="none" stroke="${a.eyeColor}" stroke-width="2"/>`;
+  const extra = a.components === "Halo" ? `<ellipse cx="180" cy="85" rx="59" ry="17" stroke="${a.emissive}" fill="none" stroke-width="2"/>` : a.components === "Antennae" ? `<path d="m148 117-17-36m81 36 17-36" stroke="${a.secondary}" stroke-width="3"/><g fill="${a.emissive}"><circle cx="131" cy="81" r="5"/><circle cx="229" cy="81" r="5"/></g>` : a.components === "Fins" ? `<path d="m113 165-40-25 24 80-19 30 41-12m128-73 40-25-24 80 19 30-41-12" fill="${a.primary}" stroke="${a.secondary}"/>` : "";
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${top} 360 ${bottom - top}" class="cmd-avatar-svg appearance-avatar ${animated ? "av-idle-" + a.idle.toLowerCase() : ""}" data-form="${a.form}" data-family="${a.family}" data-view="${esc2(view)}" data-equipment-visible="${a.showEquipment}" role="img" aria-label="${esc2(form.name)} appearance" style="--av-glow:${a.emissive};--av-strength:${a.glow};color:${a.emissive}"><title>${esc2(form.name)}</title><defs><linearGradient id="${id}-suit" x1="0" x2="1"><stop stop-color="${a.primary}"/><stop offset=".4" stop-color="${a.secondary}"/><stop offset=".55" stop-color="${a.primary}"/><stop offset="1" stop-color="${a.primary}"/></linearGradient><linearGradient id="${id}-metal" x1="0" x2="1" y1="0" y2=".6"><stop stop-color="${a.secondary}"/><stop offset=".27" stop-color="${a.primary}"/><stop offset=".5" stop-color="${a.secondary}"/><stop offset="1" stop-color="${a.primary}"/></linearGradient><linearGradient id="${id}-glass" x1="0" x2="1" y1="0" y2="1"><stop stop-color="${a.emissive}" stop-opacity=".6"/><stop offset=".5" stop-color="${a.primary}" stop-opacity=".6"/><stop offset="1" stop-color="${a.secondary}" stop-opacity=".1"/></linearGradient><radialGradient id="${id}-orb"><stop stop-color="${a.secondary}" stop-opacity=".95"/><stop offset=".25" stop-color="${a.emissive}" stop-opacity=".8"/><stop offset=".7" stop-color="${a.primary}" stop-opacity=".55"/><stop offset="1" stop-color="${a.emissive}" stop-opacity="0"/></radialGradient><filter id="${id}-glow" filterUnits="userSpaceOnUse" x="-50" y="-100" width="460" height="700"><feGaussianBlur stdDeviation="${1 + a.glow * 3}" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><pattern id="${id}-pattern" width="14" height="14" patternUnits="userSpaceOnUse">${pattern}</pattern></defs><g class="av-ground"><ellipse cx="180" cy="${groundY}" rx="112" ry="15" fill="${a.primary}" opacity=".3" stroke="${a.emissive}"/><ellipse cx="180" cy="${groundY}" rx="78" ry="9" fill="none" stroke="${a.emissive}" opacity=".5"/></g><g class="av-subject" opacity="${a.opacity}" style="transform-origin:180px 245px" transform="rotate(${options.rotation || 0} 180 240)">${aura}${extra}${a.family === "body" ? human(a, form, character, view, id) : intelligence(a, character, id, view)}${upgrades}${a.family === "ai" && !form.humanoid ? expression : ""}${a.pattern !== "None" ? `<rect x="75" y="65" width="210" height="350" fill="url(#${id}-pattern)" opacity=".16"/>` : ""}${a.projection ? `<path d="m180 450-115-310M180 450l115-310" stroke="${a.emissive}" opacity=".15" fill="none"/>` : ""}${Array.from({ length: thumb ? Math.min(6, a.particles) : a.particles }, (_, i) => `<circle class="av-particle" cx="${55 + i * 97 % 250}" cy="${65 + i * 71 % 355}" r="${i % 3 === 0 ? 2 : 1}" fill="${a.emissive}" opacity="${0.25 + i % 5 * 0.12}" style="animation-delay:-${i % 7}s"/>`).join("")}</g></svg>`;
+}
+
 // source/game/command-dashboard.js
 var html = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 var pct = (value, max) => Math.max(0, Math.min(100, max ? value / max * 100 : 0));
@@ -9696,13 +9891,7 @@ function radar(scores, effective = scores) {
   }).join("")}<polygon class="radar-base" points="${points(scores)}"/><polygon class="radar-effective" points="${points(effective)}"/></svg><div class="cmd-stat-key"><span>Base</span><span>Effective</span></div></div>`;
 }
 function bodyMap(c, kind) {
-  const sites = { Head: [150, 58], Torso: [150, 157], Arms: [104, 200], Legs: [131, 320] };
-  const augmentations = (c.supplies || []).filter((row) => /Cybernetics|Implants/.test(row.department || "") && sites[c.augmentationSites?.[row.name]]);
-  if (kind === "ai") return `<svg viewBox="0 0 300 370" class="cmd-avatar-svg" aria-hidden="true"><g class="core-orbits"><circle cx="150" cy="180" r="110"/><ellipse cx="150" cy="180" rx="70" ry="120" transform="rotate(35 150 180)"/><ellipse cx="150" cy="180" rx="70" ry="120" transform="rotate(-35 150 180)"/><circle cx="150" cy="180" r="70" stroke-dasharray="3 9"/></g><path d="m150 130 44 25v50l-44 25-44-25v-50z" class="core-crystal"/><path d="m150 130v100m-44-75 44 25 44-25m-44 25v50"/><circle cx="150" cy="180" r="11" class="core-light"/></svg>`;
-  return `<svg viewBox="0 0 300 420" class="cmd-avatar-svg" aria-hidden="true"><g class="body-grid"><path d="M40 80h220M40 160h220M40 240h220M40 320h220M75 30v355M150 30v355M225 30v355"/></g><g class="body-outline"><path d="M131 43q19-14 38 0l5 32-13 19h-22l-13-19zM138 96h24l33 15 9 68-18 51-7 47h-58l-7-47-18-51 9-68zM104 113l-19 8-22 90 7 59 16 1 2-62 26-48M196 113l19 8 22 90-7 59-16 1-2-62-26-48M121 277l-6 50-4 62h25l14-101 14 101h25l-4-62-6-50M109 389h29v14h-36zM162 389h29l7 14h-36z"/><path d="m119 121 31 16 31-16-5 57-26 15-26-15zM129 205h42l-6 43h-30z" class="body-armor"/><path d="M150 96v173M120 277h60M131 63h38"/></g>${augmentations.map((row) => {
-    const [x, y] = sites[c.augmentationSites[row.name]];
-    return `<circle cx="${x}" cy="${y}" r="6" class="augment-node"/>`;
-  }).join("")}</svg>`;
+  return renderAppearance(c, { idPrefix: "dossier-" + (c.id || kind || "draft") });
 }
 var jump = (label, target, sub = "") => `<button type="button" class="cmd-slot" data-sheet-jump="${target}"><span>${html(label)}</span>${sub ? `<small>${html(sub)}</small>` : ""}<b aria-hidden="true">\u2197</b></button>`;
 function commandDashboard(c, context) {
@@ -9718,13 +9907,13 @@ function commandDashboard(c, context) {
     <div class="cmd-layout"><div class="cmd-column">
       <section class="cmd-panel"><h3>${ai ? "System resources" : "Vitals & protection"}</h3>${resourceBar(ai ? "Integrity" : "Vitality", c.resources[ai ? "integrity" : "vitality"], max[ai ? "integrity" : "vitality"])}${resourceBar(ai ? "Bandwidth" : "Focus", c.resources[ai ? "bandwidth" : "focus"], max[ai ? "bandwidth" : "focus"])}${ai ? resourceBar("Trace", c.resources.trace, max.trace) : resourceBar("Effective Armor", armor, null, "Base " + c.resources.armor + " \xB7 Worn " + (c.wornRating ?? 0))}${jump("Manage resources", "Resources", "Damage, recovery & temporary HP")}</section>
       <section class="cmd-panel"><h3>${ai ? "Processing profile" : "Attribute profile"}</h3>${radar(c.scores, effective)}<div class="cmd-score-list">${Object.entries(c.scores).map(([k, v]) => `<span title="Base ${v}; modifier ${effective[k] - v}">${html(k)}<b>${effective[k]}</b><small>${v} ${effective[k] - v >= 0 ? "+" : ""}${effective[k] - v}</small></span>`).join("")}</div>${jump("Distribute attributes", "Attributes")}</section>
-    </div><div class="cmd-center"><div class="cmd-entity-stage" data-armored="${Boolean(c.loadout?.armor)}" data-core-state="${c.resources[ai ? "integrity" : "vitality"] > 0 ? "ready" : "offline"}"><div class="cmd-stage-label">${html(c.embodiment || (ai ? "AI core" : "Operator body"))}<span>${html(c.path)}</span></div>${bodyMap({ ...c, supplies: inventory }, ai ? "ai" : "operator")}<div class="cmd-stage-hotspots"><button type="button" data-sheet-jump="Weapons" aria-label="Manage weapon hardpoints" title="Manage weapon hardpoints">+</button><button type="button" data-sheet-jump="Inventory" aria-label="Manage armor and augmentations" title="Manage armor and augmentations">+</button></div>${c.portrait ? `<img class="cmd-portrait" src="${html(c.portrait)}" alt="${html(c.name)} portrait">` : ""}<div class="cmd-stage-footer"><span>${c.resources[ai ? "integrity" : "vitality"] > 0 ? "\u25CF OPERATIVE" : "\u25CB RECOVERY REQUIRED"}</span><strong>${html(c.name)}</strong><small>${ai ? html(c.mode) : "Body load \xB7 " + inventory.reduce((n, r) => n + r.qty, 0) + " stored items"}</small></div></div>
+    </div><div class="cmd-center"><div class="cmd-entity-stage" data-armored="${Boolean(c.loadout?.armor)}" data-core-state="${c.resources[ai ? "integrity" : "vitality"] > 0 ? "ready" : "offline"}"><div class="cmd-stage-label">${html(formFor(normalizeAppearance(c.appearance, c.role)).name)}<span>${html(c.path)}</span></div>${bodyMap({ ...c, supplies: inventory }, ai ? "ai" : "operator")}<button type="button" class="cmd-appearance-open" data-appearance-open>Customize appearance</button><div class="cmd-stage-hotspots"><button type="button" data-sheet-jump="Weapons" aria-label="Manage weapon hardpoints" title="Manage weapon hardpoints">+</button><button type="button" data-sheet-jump="Inventory" aria-label="Manage armor and augmentations" title="Manage armor and augmentations">+</button></div>${c.portrait ? `<img class="cmd-portrait" src="${html(c.portrait)}" alt="${html(c.name)} portrait">` : ""}<div class="cmd-stage-footer"><span>${c.resources[ai ? "integrity" : "vitality"] > 0 ? "\u25CF OPERATIVE" : "\u25CB RECOVERY REQUIRED"}</span><strong>${html(c.name)}</strong><small>${ai ? html(c.mode) : "Body load \xB7 " + inventory.reduce((n, r) => n + r.qty, 0) + " stored items"}</small></div></div>
       <div class="cmd-loadout">${(c.weapons || []).map((w) => jump(w.name, "Weapons", w.damageDice + " " + w.damageType + " \xB7 " + w.range)).join("") || jump(ai ? "No readied armaments" : "Weapon hardpoints", "Weapons", "Create or ready a weapon")}${jump(ai ? "Hardware & software" : c.loadout?.armor?.name || "Armor & equipment", "Inventory", c.loadout?.armor ? "Armor " + armor + " / " + c.loadout.armor.quality : inventory.length + " carried stacks")}${c.loadout?.armor ? '<button type="button" class="cmd-unequip" data-command-unequip>Unequip armor</button>' : ""}${jump(ai ? "Program architecture" : "Augmentation map", "Inventory", cyber.length + " owned augmentations")}</div>
     </div><div class="cmd-column"><section class="cmd-panel"><h3>${overseer ? "Command network" : ai ? "Operator connection" : "Deployment status"}</h3><dl class="cmd-facts">${ai ? `<dt>Mode</dt><dd>${html(c.mode)}</dd><dt>Assigned host</dt><dd>${html(host?.name || c.host || "Unassigned")}</dd><dt>Link record</dt><dd>${host ? "Roster host resolved" : c.host ? "External host recorded" : "No host recorded"}</dd><dt>Backup</dt><dd>${html(c.backup || "Not recorded")}</dd>` : `<dt>Duty</dt><dd>${overseer ? "Overseer" : "Field team"}</dd><dt>Deployment</dt><dd>${html(c.deployment || "station")}</dd><dt>Confidence</dt><dd>${c.resources.confidence} / ${max.confidence}</dd>`}<dt>Station</dt><dd>${html(c.fleet?.station || "Unassigned")}</dd><dt>Assigned assets</dt><dd>${c.fleet?.ships?.length || 0} ships</dd></dl>${jump("Configure identity & links", "Configure")}${overseer ? '<button type="button" class="cmd-slot" data-open-fleet data-fleet-station>Open command station \u2197</button>' : ""}</section>
       <section class="cmd-panel"><h3>Active effects</h3><ul class="cmd-status">${status.length ? status.map((s) => `<li>${html(s)}</li>`).join("") : '<li class="cmd-muted">No active tracked effects</li>'}</ul>${jump("Effects & recovery", "Resources")}</section>
       <section class="cmd-panel"><h3>${ai ? "Installed programs" : "Learned abilities"}</h3><div class="cmd-powers">${(c.powers || []).map((p, i) => `<button type="button" data-known-power="${i}" ${p.system.level > c.rank || p.system.classId && p.system.classId !== c.classId ? "disabled" : ""} title="${html(p.system.description)}"><strong>${html(p.name)}</strong><small>LV ${p.system.level} \xB7 ${p.system.cost} ${ai ? "BW" : "Focus"}</small></button>`).join("") || '<p class="cmd-muted">No learned powers. Choose eligible options in Operations.</p>'}</div>${jump(ai ? "Manage programs" : "Manage abilities", "Actions")}</section></div></div>
     <section class="cmd-skill-panel cmd-panel"><header><h3>Trained capabilities</h3>${jump("All skills & training", "Skills")}</header><div class="cmd-skills">${trained.map((s) => `<button type="button" data-use-skill="${s.index}" title="${html(s.use)}"><span>${html(s.name)}</span><strong>${target(effective[s.attribute], s.rank)}<small> TN</small></strong><small>${html(s.attribute)} ${effective[s.attribute]} + ${s.rank}</small></button>`).join("") || '<p class="cmd-muted">No trained skills recorded.</p>'}</div></section>
-    ${cyber.length ? `<section class="cmd-panel"><h3>Augmentation register</h3><div class="cmd-augmentations">${cyber.map((r) => `<button type="button" data-sheet-jump="Inventory" data-rarity="${html(r.quality)}"><strong>${html(r.name)}</strong><small>${html(r.department)} \xB7 ${html(r.quality)} \xB7 Owned ${r.qty}</small></button>`).join("")}</div><div class="cmd-augmentation-mapping">${cyber.map((r) => `<label class="cmd-site">${html(r.name)} location<select data-augmentation-site="${html(r.name)}" aria-label="Map ${html(r.name)}">${["Unassigned", "Head", "Torso", "Arms", "Legs"].map((site) => `<option ${site === (c.augmentationSites?.[r.name] || "Unassigned") ? "selected" : ""}>${site}</option>`).join("")}</select></label>`).join("")}</div><p class="cmd-muted">Owned components. Follow each component\u2019s installation, requirements and use rules.</p></section>` : ""}
+    ${cyber.length ? `<section class="cmd-panel"><h3>Augmentation register</h3><div class="cmd-augmentations">${cyber.map((r) => `<button type="button" data-sheet-jump="Inventory" data-rarity="${html(r.quality)}"><strong>${html(r.name)}</strong><small>${html(r.department)} \xB7 ${html(r.quality)} \xB7 Owned ${r.qty}</small></button>`).join("")}</div><div class="cmd-augmentation-mapping">${cyber.map((r) => `<label class="cmd-site">${html(r.name)} location<select data-augmentation-site="${html(r.name)}" aria-label="Map ${html(r.name)}">${["Unassigned", "Head", "Torso", "Arms", "Legs", "Left arm", "Right arm", "Left leg", "Right leg"].map((site) => `<option ${site === (c.augmentationSites?.[r.name] || "Unassigned") ? "selected" : ""}>${site}</option>`).join("")}</select></label>`).join("")}</div><p class="cmd-muted">Owned components. Follow each component\u2019s installation, requirements and use rules.</p></section>` : ""}
     <div class="cmd-progression"><span>LEVEL ${c.rank} / 20 \xB7 ${html(c.path)}</span><progress max="20" value="${c.rank}" aria-label="Character level"></progress>${jump("Progression & specialization", "Advancement")}</div>
   </section>`;
 }
@@ -9734,7 +9923,7 @@ function organizeSheet(root, active = "Overview") {
   const nav = root.querySelector(".sheet-jumps");
   if (!nav) return;
   nav.setAttribute("aria-label", "Character workspaces");
-  nav.innerHTML = groups2.map((g) => `<button type="button" data-command-tab="${g}" aria-pressed="false">${g}</button>`).join("") + '<button type="button" data-command-tab="All" aria-pressed="false">All information</button>';
+  nav.innerHTML = groups2.map((g) => `<button type="button" data-command-tab="${g}" aria-pressed="false">${g}</button>`).join("") + '<button type="button" data-appearance-open>Appearance</button><button type="button" data-command-tab="All" aria-pressed="false">All information</button>';
   let current = "Overview";
   const panels = new Map(groups2.map((g) => [g, document.createElement("div")]));
   for (const [g, panel] of panels) {
@@ -9808,6 +9997,190 @@ function organizeShip(root, active = "Overview") {
   }
 }
 
+// source/game/appearance-editor.js
+var esc3 = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+function openAppearanceEditor({ character, onApply, returnFocus, draftOnly = false }) {
+  const role = character.role || "crew";
+  let draft = normalizeAppearance(character.appearance, role), presets = normalizePresets(character.appearancePresets, role), category = "Structure", selected = "", view = "front", zoom = 1, rotation = 0, busy = false;
+  if (draft.family === "ai") category = "Energy";
+  const dialog = document.createElement("dialog");
+  dialog.id = "appearance-studio";
+  dialog.className = "appearance-studio";
+  dialog.setAttribute("aria-labelledby", "appearance-title");
+  const label = (key) => ({ headSize: "Head proportions", physique: "Physique", shoulders: "Shoulder width", height: "Height", opacity: "Hologram opacity", glow: "Glow intensity", particles: "Particle count", primary: "Primary color", secondary: "Secondary color", emissive: "Emission color", skin: "Skin tone", hairColor: "Hair color", eyeColor: "Eye color", face: "Face shape", hair: "Hairstyle", limbs: "Cosmetic limb structure", facialAugment: "Facial augmentation", markings: "Scars & markings", armorStyle: "Armor appearance", pattern: "Digital pattern", coreStyle: "Core design", components: "Floating components", expression: "Expression", aura: "Digital aura", idle: "Idle animation", projection: "Projection lighting", eyeGlow: "Glowing eyes", showEquipment: "Show equipped armor & weapons", showAugmentations: "Show mapped augmentations" })[key] || key;
+  const select = (key) => `<label>${label(key)}<select data-look="${key}">${choices[key].map((v) => `<option ${v === draft[key] ? "selected" : ""}>${v}</option>`).join("")}</select></label>`;
+  const color2 = (key) => `<label class="look-color"><span>${label(key)}</span><input type="color" data-look="${key}" value="${draft[key]}" aria-label="${label(key)}"><output data-look-output="${key}">${draft[key]}</output></label>`;
+  const range = (key, min, max, step) => `<label>${label(key)}<output data-look-output="${key}">${draft[key]}</output><input type="range" data-look="${key}" min="${min}" max="${max}" step="${step}" value="${draft[key]}" aria-label="${label(key)}"></label>`;
+  const toggle = (key) => `<label class="look-check"><input type="checkbox" data-look="${key}" ${draft[key] ? "checked" : ""}>${label(key)}</label>`;
+  function settings() {
+    const humanoid = draft.family === "body" || formFor(draft).humanoid;
+    if (category === "Structure") return humanoid ? ["height", "physique", "shoulders", "headSize"].map((k) => range(k, 0.75, 1.3, 0.01)).join("") + (formFor(draft).mechanical === 2 || draft.family === "ai" && draft.form === "humanoid" ? '<p class="look-note">This form has a fully mechanical chassis.</p>' : select("limbs")) : "<p>Free-form entities use their own geometry. Choose Energy or Effects to shape this form.</p>";
+    if (category === "Face") return humanoid ? select("face") + select("hair") + color2("hairColor") + (draft.family === "body" && formFor(draft).mechanical < 2 || draft.family === "ai" && draft.form === "hologram" ? color2("skin") : "") + color2("eyeColor") + toggle("eyeGlow") + select("facialAugment") + select("markings") : select("expression") + color2("eyeColor");
+    if (category === "Outfit") return color2("primary") + color2("secondary") + (humanoid ? select("armorStyle") : "") + toggle("showEquipment") + toggle("showAugmentations") + '<p class="look-note">Visibility changes are cosmetic. Equipment stays equipped and its statistics remain active.</p>';
+    if (category === "Energy") return color2("primary") + color2("secondary") + color2("emissive") + range("opacity", 0.25, 1, 0.01) + range("glow", 0, 1, 0.05) + select("pattern") + (["core", "geometric", "swarm"].includes(draft.form) && draft.family === "ai" ? select("coreStyle") : "") + select("components");
+    if (category === "Effects") return select("aura") + range("particles", 0, 40, 1) + select("idle") + toggle("projection") + '<p class="look-note">Idle motion respects reduced-motion preferences. Preview controls never affect gameplay.</p>';
+    return `<label>Preset name<input data-preset-name maxlength="60" placeholder="Name this appearance" value="${esc3(presets.find((p) => p.id === selected)?.name || "")}"></label><div class="look-preset-actions"><button type="button" data-look-action="preset-save">Save new preset</button><button type="button" data-look-action="preset-rename" ${selected ? "" : "disabled"}>Rename</button><button type="button" data-look-action="preset-duplicate" ${selected ? "" : "disabled"}>Duplicate</button><button type="button" data-look-action="preset-delete" ${selected ? "" : "disabled"}>Delete</button></div><div class="look-presets">${presets.map((p) => `<button type="button" data-load-preset="${p.id}" aria-pressed="${p.id === selected}"><span>${esc3(p.name)}</span><small>${esc3(formFor(p.appearance).name)}</small></button>`).join("") || "<p>No saved presets for this character.</p>"}</div><p class="look-note">Save or Apply changes to persist this collection. Cancel discards unsaved preset changes.</p>`;
+  }
+  function preview() {
+    dialog.querySelector(".look-preview-art").innerHTML = renderAppearance({ ...character, appearance: draft }, { view, rotation, idPrefix: "studio-live" });
+    dialog.querySelector(".look-preview-art").style.setProperty("--look-zoom", zoom);
+    dialog.querySelector(".look-form-name").textContent = formFor(draft).name;
+    dialog.querySelector(".look-form-description").textContent = formFor(draft).description;
+    dialog.querySelector(".look-view-label").textContent = (draft.family === "body" || formFor(draft).humanoid ? view : "Projection " + rotation + "\xB0") + " \xB7 " + Math.round(zoom * 100) + "%";
+    for (const button of dialog.querySelectorAll("[data-look-form]")) button.setAttribute("aria-pressed", String(button.dataset.lookForm === draft.form));
+    for (const out of dialog.querySelectorAll("[data-look-output]")) out.textContent = String(draft[out.dataset.lookOutput]);
+  }
+  function render() {
+    const scroll = dialog.querySelector(".look-form-grid")?.scrollTop || 0;
+    const forms = draft.family === "ai" ? aiForms : bodyForms;
+    dialog.innerHTML = `<header class="look-header"><div><p>ASTARI / IDENTITY LAB</p><h2 id="appearance-title">Appearance studio</h2><span>${esc3(character.name || "Character appearance")} \xB7 Cosmetic customization</span></div><button type="button" data-look-action="cancel" aria-label="Close appearance studio">Close \xD7</button></header><div class="look-workbench"><aside class="look-library"><label>Form collection<select data-look-family><option value="body" ${draft.family === "body" ? "selected" : ""}>Body forms \xB7 10</option><option value="ai" ${draft.family === "ai" ? "selected" : ""}>AI forms \xB7 10</option></select></label><div class="look-form-grid" aria-label="Available forms">${forms.map((f) => `<button type="button" data-look-form="${f.id}" aria-pressed="${f.id === draft.form}" title="${esc3(f.description)}">${renderAppearance({ role, appearance: { ...draft, form: f.id, idle: "Off" } }, { thumbnail: true, idPrefix: "studio-thumb-" + f.id })}<span>${esc3(f.name)}</span></button>`).join("")}</div></aside><section class="look-stage" aria-label="Live appearance preview"><div class="look-preview-label"><span>LIVE PROJECTION</span><span class="look-view-label"></span></div><div class="look-preview-art"></div><div class="look-camera" aria-label="Preview camera controls"><button type="button" data-look-action="zoom-out" aria-label="Zoom out">\u2212</button><button type="button" data-look-action="zoom-in" aria-label="Zoom in">+</button><button type="button" data-look-action="rotate-left" aria-label="Rotate preview left">\u21B6</button><button type="button" data-look-action="rotate-right" aria-label="Rotate preview right">\u21B7</button><button type="button" data-look-action="camera-reset">Reset view</button></div><h3 class="look-form-name"></h3><p class="look-form-description"></p></section><section class="look-settings" aria-label="Appearance settings"><nav class="look-categories" aria-label="Customization categories">${["Structure", "Face", "Outfit", "Energy", "Effects", "Presets"].map((k) => `<button type="button" data-look-category="${k}" aria-pressed="${k === category}">${k}</button>`).join("")}</nav><div class="look-fields">${settings()}</div></section></div><footer class="look-footer"><div><button type="button" data-look-action="randomize">Randomize appearance</button><button type="button" data-look-action="reset">Restore default</button></div><p role="status" class="look-status">Changes are staged until you save or apply.</p><div><button type="button" data-look-action="cancel">Cancel</button><button type="button" data-look-action="save">Save appearance</button><button type="button" class="primary" data-look-action="apply">Apply changes</button></div></footer>`;
+    dialog.querySelector(".look-form-grid").scrollTop = scroll;
+    preview();
+  }
+  function message(text, error = false) {
+    const node = dialog.querySelector(".look-status");
+    node.textContent = text;
+    node.dataset.error = String(error);
+  }
+  dialog.addEventListener("input", (event) => {
+    const el = event.target, key = el.dataset.look;
+    if (!key) return;
+    draft = normalizeAppearance({ ...draft, [key]: el.type === "checkbox" ? el.checked : el.type === "range" ? Number(el.value) : el.value }, role);
+    preview();
+  });
+  dialog.addEventListener("change", (event) => {
+    const el = event.target;
+    if (el.hasAttribute("data-look-family")) {
+      draft = normalizeAppearance({ ...appearanceDefaults(el.value === "ai" ? "ai" : "crew"), family: el.value, accent: draft.accent, frame: draft.frame }, role);
+      category = el.value === "ai" ? "Energy" : "Structure";
+      view = "front";
+      rotation = 0;
+      render();
+    } else if (el.dataset.look) {
+      draft = normalizeAppearance({ ...draft, [el.dataset.look]: el.type === "checkbox" ? el.checked : el.type === "range" ? Number(el.value) : el.value }, role);
+      preview();
+    }
+  });
+  dialog.addEventListener("click", async (event) => {
+    const button = event.target.closest("button");
+    if (!button || busy) return;
+    if (button.dataset.lookForm) {
+      draft = { ...draft, form: button.dataset.lookForm };
+      view = "front";
+      rotation = 0;
+      render();
+      dialog.querySelector(`[data-look-form="${draft.form}"]`)?.focus({ preventScroll: true });
+      return;
+    }
+    if (button.dataset.lookCategory) {
+      category = button.dataset.lookCategory;
+      render();
+      dialog.querySelector(`[data-look-category="${category}"]`).focus({ preventScroll: true });
+      return;
+    }
+    if (button.dataset.loadPreset) {
+      const preset = presets.find((p) => p.id === button.dataset.loadPreset);
+      if (preset) {
+        selected = preset.id;
+        draft = normalizeAppearance(preset.appearance, role);
+        view = "front";
+        rotation = 0;
+        render();
+        message("Loaded " + preset.name + " into the preview.");
+      }
+      return;
+    }
+    const action = button.dataset.lookAction;
+    if (action === "cancel") {
+      dialog.close();
+      return;
+    }
+    if (action === "zoom-in" || action === "zoom-out") {
+      zoom = Math.max(0.6, Math.min(1.6, zoom + (action === "zoom-in" ? 0.1 : -0.1)));
+      preview();
+      return;
+    }
+    if (action === "camera-reset") {
+      zoom = 1;
+      view = "front";
+      rotation = 0;
+      preview();
+      return;
+    }
+    if (action === "rotate-left" || action === "rotate-right") {
+      if (draft.family === "body" || formFor(draft).humanoid) {
+        const views = ["front", "profile", "back"];
+        view = views[(views.indexOf(view) + (action === "rotate-right" ? 1 : 2)) % 3];
+      } else rotation = (rotation + (action === "rotate-right" ? 15 : -15) + 360) % 360;
+      preview();
+      return;
+    }
+    if (action === "randomize") {
+      draft = { ...randomAppearance(role, draft.family), accent: draft.accent, frame: draft.frame };
+      render();
+      return;
+    }
+    if (action === "reset") {
+      draft = { ...appearanceDefaults(draft.family === "ai" ? "ai" : "crew"), accent: draft.accent, frame: draft.frame };
+      render();
+      return;
+    }
+    if (action?.startsWith("preset-")) {
+      const name = dialog.querySelector("[data-preset-name]")?.value.trim();
+      const entry = presets.find((p) => p.id === selected);
+      if (["preset-save", "preset-rename"].includes(action) && !name) {
+        message("Enter a preset name.", true);
+        return;
+      }
+      if (["preset-save", "preset-duplicate"].includes(action) && presets.length >= 30) {
+        message("This character has 30 presets. Delete one before adding another.", true);
+        return;
+      }
+      if (action === "preset-save") {
+        selected = crypto.randomUUID();
+        presets.push({ id: selected, name, appearance: structuredClone(draft) });
+      } else if (action === "preset-rename" && entry) entry.name = name;
+      else if (action === "preset-duplicate" && entry) {
+        selected = crypto.randomUUID();
+        presets.push({ id: selected, name: (entry.name + " copy").slice(0, 60), appearance: structuredClone(entry.appearance) });
+      } else if (action === "preset-delete") {
+        presets = presets.filter((p) => p.id !== selected);
+        selected = "";
+      }
+      render();
+      message("Preset collection updated. Save or Apply to keep these changes.");
+      return;
+    }
+    if (action === "save" || action === "apply") {
+      busy = true;
+      dialog.setAttribute("aria-busy", "true");
+      try {
+        await onApply(normalizeAppearance(draft, role), normalizePresets(presets, role));
+        if (action === "apply") dialog.close();
+        else message(draftOnly ? "Appearance saved to the creator draft. Confirm character creation to keep it." : "Appearance and presets saved.");
+      } catch (error) {
+        message(error.message || "Appearance could not be saved. Your draft is still available.", true);
+      } finally {
+        busy = false;
+        dialog.removeAttribute("aria-busy");
+      }
+    }
+  });
+  dialog.addEventListener("cancel", (event) => {
+    if (busy) event.preventDefault();
+  });
+  dialog.addEventListener("close", () => {
+    dialog.remove();
+    const target = returnFocus?.isConnected ? returnFocus : document.querySelector("#sheet-content .sheet-jumps [data-appearance-open]");
+    target?.focus({ preventScroll: true });
+  }, { once: true });
+  document.body.append(dialog);
+  render();
+  dialog.showModal();
+  dialog.querySelector("[data-look-family]").focus({ preventScroll: true });
+  return dialog;
+}
+
 // source/game/character-creator.js
 function openCharacterCreator(api) {
   const { model, game, normalize, normalizeWeapon, market, damageFormula, illustration, onCreate } = api;
@@ -9863,12 +10236,12 @@ function openCharacterCreator(api) {
     dialog.querySelector(".creator-preview").innerHTML = `<div class="cmd-topline"><span>LIVE ${api.overseer ? "COMMAND" : role === "ai" ? "CORE" : "OPERATOR"} PREVIEW</span></div><h3>${html(draft.name || "Unnamed character")}</h3><p>${html(klass().name)} \xB7 ${html(draft.path)}</p><div class="creator-entity" data-entity="${role === "ai" ? "ai" : "operator"}">${bodyMap(c, role === "ai" ? "ai" : "operator")}</div>${radar(c.scores)}${resourceBar(role === "ai" ? "Integrity" : "Vitality", c.resources[role === "ai" ? "integrity" : "vitality"], limits[role === "ai" ? "integrity" : "vitality"])}${resourceBar(role === "ai" ? "Bandwidth" : "Focus", c.resources[role === "ai" ? "bandwidth" : "focus"], limits[role === "ai" ? "bandwidth" : "focus"])}<div class="creator-load-preview">${selectedEquipment.map((r) => `<span data-rarity="${html(r.quality)}">${html(r.name)}<small>${html(market.detail(stock.find((p) => p.name === r.name), r.quality))}</small></span>`).join("") || "<p>No starting equipment selected.</p>"}</div><p class="cmd-muted">${selectedPowers.length} learned ${role === "ai" ? "programs" : "abilities"} \xB7 ${Object.values(draft.skills).filter((v) => v > 0).length} trained skills</p>`;
   }
   function body() {
-    if (step === 0) return `<label>Character name<input name="creatorName" maxlength="90" required value="${html(draft.name)}"></label>${api.overseer ? `<label>Underlying sheet<select name="creatorRole">${option("crew", "Operator \xB7 Vitality and Focus", role)}${option("ai", "AI \xB7 Integrity and Bandwidth", role)}</select></label>` : ""}<label>Body or form<input name="creatorForm" maxlength="70" value="${html(draft.embodiment)}"></label><label>Class<select name="creatorClass">${model.classes.filter((k) => k.role === role && !k.legacy).map((k) => option(k.id, k.name, draft.classId)).join("")}</select></label><label>Specialization<select name="creatorPath">${klass().paths.map((p) => option(p, p, draft.path)).join("")}</select></label>${role === "ai" ? `<label>Host or assigned Operator<input name="creatorHost" maxlength="180" value="${html(draft.host || "")}" placeholder="Optional host name or roster ID"></label>` : '<p class="cmd-muted">Starting gear is issued equipment. It does not spend credits or count as a shop purchase.</p>'}`;
+    if (step === 0) return `<label>Character name<input name="creatorName" maxlength="90" required value="${html(draft.name)}"></label>${api.overseer ? `<label>Underlying sheet<select name="creatorRole">${option("crew", "Operator \xB7 Vitality and Focus", role)}${option("ai", "AI \xB7 Integrity and Bandwidth", role)}</select></label>` : ""}<button type="button" class="creator-appearance-button" data-creator-appearance>Customize appearance</button><label>Body or form<input name="creatorForm" maxlength="70" value="${html(draft.embodiment)}"></label><label>Class<select name="creatorClass">${model.classes.filter((k) => k.role === role && !k.legacy).map((k) => option(k.id, k.name, draft.classId)).join("")}</select></label><label>Specialization<select name="creatorPath">${klass().paths.map((p) => option(p, p, draft.path)).join("")}</select></label>${role === "ai" ? `<label>Host or assigned Operator<input name="creatorHost" maxlength="180" value="${html(draft.host || "")}" placeholder="Optional host name or roster ID"></label>` : '<p class="cmd-muted">Starting gear is issued equipment. It does not spend credits or count as a shop purchase.</p>'}`;
     if (step === 1) return `<h3>Distribute your starting values</h3><p>Use each starting value once: ${Object.values(game.scores[role]).join(", ")}. The preview calculates class resources as you edit.</p><div class="creator-attributes">${Object.entries(draft.scores).map(([key, value]) => `<label title="${html(game.attributes[key])}">${html(key)}<input type="number" min="0" max="100" step="1" data-creator-score="${key}" value="${value}"><small>${html(game.attributes[key])}</small></label>`).join("")}</div><button type="button" data-creator-reset>Reset distribution</button>`;
     if (step === 2) return `<h3>Skills & ${role === "ai" ? "programs" : "abilities"}</h3><p>Choose 3\u2013${game.slotsFor(1)[0].max} trained skills and two level 1 ${role === "ai" ? "programs" : "abilities"}.</p><h4>Skill training</h4><div class="creator-choices">${model.skills[role].map((s) => `<label class="creator-choice"><input type="checkbox" data-creator-skill="${html(s.name)}" ${draft.skills[s.name] ? "checked" : ""}><span><strong>${html(s.name)}</strong><small>${html(s.attribute)} \xB7 ${klass().trained.includes(s.name) ? "Class skill" : "Additional skill"}</small></span></label>`).join("")}</div><h4>${role === "ai" ? "Program slots" : "Ability slots"}</h4><div class="creator-choices">${powers().map((p) => `<label class="creator-choice" title="${html(p.system.description)}"><input type="checkbox" data-creator-power="${html(p.name)}" ${selectedPowers.includes(p.name) ? "checked" : ""}><span><strong>${html(p.name)}</strong><small>${p.system.cost} ${role === "ai" ? "BW" : "Focus"} \xB7 ${html(p.system.timing)}</small><small>${html(p.system.description)}</small></span></label>`).join("")}</div>`;
     if (step === 3) return `<h3>Starting loadout</h3><p>Choose issued gear, then inspect its statistics. Augmentations retain their listed requirements and use rules.</p><label>Find equipment<input type="search" name="creatorFind" placeholder="Name or department"></label><label>Equipment<select name="creatorItem">${stock.map((p) => option(p.name, p.name + " \xB7 " + p.system.department, "")).join("")}</select></label><label>Grade<select name="creatorGrade">${market.allowed(stock[0]).map((q) => option(q, q, "Regular")).join("")}</select></label><div class="creator-comparison"></div><button type="button" data-creator-add>Add to loadout</button><div class="creator-equipment">${selectedEquipment.map((r, i) => `<div data-rarity="${html(r.quality)}"><strong>${html(r.name)}</strong><small>${html(r.quality)}</small><button type="button" data-creator-remove="${i}" aria-label="Remove ${html(r.name)}">Remove</button></div>`).join("") || "<p>No starting equipment selected.</p>"}</div>`;
     const c = candidate(), issues = problems();
-    return `<h3>Review ${html(draft.name)}</h3><p>${html(klass().name)} / ${html(draft.path)} \xB7 ${api.overseer ? "Overseer duty" : role === "ai" ? "AI core" : "Operator"} \xB7 Level 1</p><dl class="cmd-facts">${Object.entries(c.scores).map(([k, v]) => `<dt>${html(k)}</dt><dd>${v}</dd>`).join("")}</dl><h4>Training</h4><p>${html(Object.entries(draft.skills).filter(([, v]) => v > 0).map(([k]) => k).join(", "))}</p><h4>${role === "ai" ? "Programs" : "Abilities"}</h4><p>${html(selectedPowers.join(", "))}</p><h4>Issued loadout</h4><p>${html(selectedEquipment.map((r) => r.name + " (" + r.quality + ")").join(", ") || "No equipment")}</p><div class="creator-validation" role="status">${issues.length ? "<ul>" + issues.map((e) => "<li>" + html(e) + "</li>").join("") : "All required selections are valid. Ready to create."}</div><button type="button" class="primary" data-creator-commit ${issues.length ? "disabled" : ""}>Create ${api.overseer ? "Overseer" : role === "ai" ? "AI" : "Operator"}</button>`;
+    return `<h3>Review ${html(draft.name)}</h3><p>${html(klass().name)} / ${html(draft.path)} \xB7 ${api.overseer ? "Overseer duty" : role === "ai" ? "AI core" : "Operator"} \xB7 Level 1</p><dl class="cmd-facts">${Object.entries(c.scores).map(([k, v]) => `<dt>${html(k)}</dt><dd>${v}</dd>`).join("")}</dl><h4>Appearance</h4><p>${html(formFor(c.appearance).name)}</p><h4>Training</h4><p>${html(Object.entries(draft.skills).filter(([, v]) => v > 0).map(([k]) => k).join(", "))}</p><h4>${role === "ai" ? "Programs" : "Abilities"}</h4><p>${html(selectedPowers.join(", "))}</p><h4>Issued loadout</h4><p>${html(selectedEquipment.map((r) => r.name + " (" + r.quality + ")").join(", ") || "No equipment")}</p><div class="creator-validation" role="status">${issues.length ? "<ul>" + issues.map((e) => "<li>" + html(e) + "</li>").join("") : "All required selections are valid. Ready to create."}</div><button type="button" class="primary" data-creator-commit ${issues.length ? "disabled" : ""}>Create ${api.overseer ? "Overseer" : role === "ai" ? "AI" : "Operator"}</button>`;
   }
   function comparison() {
     const box = dialog.querySelector(".creator-comparison");
@@ -9936,6 +10309,13 @@ function openCharacterCreator(api) {
   dialog.addEventListener("click", (event) => {
     const b = event.target.closest("button");
     if (!b) return;
+    if (b.hasAttribute("data-creator-appearance")) {
+      openAppearanceEditor({ character: candidate(), returnFocus: b, draftOnly: true, onApply: (appearance, appearancePresets) => {
+        draft = { ...draft, appearance, appearancePresets };
+        preview();
+      } });
+      return;
+    }
     if (b.hasAttribute("data-creator-cancel")) {
       dialog.close();
       return;
@@ -10214,18 +10594,18 @@ function initializeGame() {
       }
       return { bank: b, credits: cash };
     }
-    const esc2 = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    const esc4 = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
     const fmt = (n) => Number(n).toLocaleString("en-US") + " Cr";
     function panel(c, day, requestedPage = 0) {
       const b = settle(c.bank, day, c.id);
       const delta = (n) => n === 0 ? "&mdash;" : (n > 0 ? "+" : "&minus;") + fmt(Math.abs(n));
       const pages = Math.max(1, Math.ceil(b.ledger.length / 10)), page = Math.min(pages - 1, Math.max(0, requestedPage));
-      const rows = b.ledger.slice().reverse().slice(page * 10, page * 10 + 10).map((x) => `<tr><td>${esc2(x.day)}</td><td>${esc2(x.memo)}</td><td>${delta(x.cash)}</td><td>${delta(x.bank)}</td></tr>`).join("");
+      const rows = b.ledger.slice().reverse().slice(page * 10, page * 10 + 10).map((x) => `<tr><td>${esc4(x.day)}</td><td>${esc4(x.memo)}</td><td>${delta(x.cash)}</td><td>${delta(x.bank)}</td></tr>`).join("");
       return `<div class="wb-account"><div class="wb-balances"><div><span>Wallet</span><strong>${fmt(c.credits || 0)}</strong></div><div><span>Bank balance</span><strong>${fmt(b.balance)}</strong></div></div>
   <section class="wb-panel"><h2>Make a transaction</h2><div class="wb-fields"><label>Transaction<select data-cash-op><option value="deposit">Deposit to bank</option><option value="withdraw">Withdraw to wallet</option><option value="card">Pay by card</option><option value="cash">Pay from wallet</option><option value="income">Record earnings</option></select></label><label>Amount (Cr)<input data-cash-amount type="number" min="1" max="9999999" step="1" placeholder="0"></label><label class="wb-wide">Memo (optional)<input data-cash-memo maxlength="72" placeholder="Merchant or mission"></label></div><button class="button primary" type="button" data-bank-action="post">Record transaction</button></section>
   <section class="wb-panel"><h2>Account activity</h2>${rows ? `<div class="wb-ledger" tabindex="0" role="region" aria-label="Transaction history"><table><thead><tr><th>Day</th><th>Transaction</th><th>Wallet</th><th>Bank</th></tr></thead><tbody>${rows}</tbody></table></div><div class="bank-pages"><span>Page ${page + 1} of ${pages}</span><div><button type="button" data-bank-action="newer" ${page === 0 ? "disabled" : ""}>Newer</button> <button type="button" data-bank-action="older" ${page === pages - 1 ? "disabled" : ""}>Older</button></div><button type="button" data-bank-action="clearHistory">Clear activity</button></div>` : "<p>No transactions recorded.</p>"}<details><summary>Reset account</summary><p>Zero this character\u2019s wallet and bank, clear activity and restart at the base interest rate.</p><button type="button" data-bank-action="resetAccount">Reset wallet and bank</button></details></section></div>`;
     }
-    return { account, settle, post, panel, esc: esc2, fmt };
+    return { account, settle, post, panel, esc: esc4, fmt };
   })();
   globalThis.downloadGeminiSheet = async function(title, subtitle, sections, picture, fallbackPicture) {
     const pages = [], width = 1120, height = 1584, left = 78, right = width - left;
@@ -10683,7 +11063,7 @@ function initializeGame() {
         19: "Upgrade one Trained skill to Expert or one Expert skill to Master"
       }
     };
-    const clamp = (number, min, max) => Math.min(max, Math.max(min, number));
+    const clamp2 = (number, min, max) => Math.min(max, Math.max(min, number));
     function integer2(input, fallback = 0) {
       if (input === "" || input == null || typeof input === "boolean") return fallback;
       const value = Number(input);
@@ -10691,11 +11071,11 @@ function initializeGame() {
     }
     function target(fields) {
       const training = ranks.includes(integer2(fields.training)) ? integer2(fields.training) : 0;
-      return clamp(integer2(fields.attribute) + training + integer2(fields.difficulty) + clamp(integer2(fields.bonuses), 0, 30) - Math.max(0, integer2(fields.penalties)), 5, 95);
+      return clamp2(integer2(fields.attribute) + training + integer2(fields.difficulty) + clamp2(integer2(fields.bonuses), 0, 30) - Math.max(0, integer2(fields.penalties)), 5, 95);
     }
     function result(roll2, tn) {
-      roll2 = clamp(integer2(roll2, 100), 1, 100);
-      tn = clamp(integer2(tn, 5), 5, 95);
+      roll2 = clamp2(integer2(roll2, 100), 1, 100);
+      tn = clamp2(integer2(tn, 5), 5, 95);
       const margin = tn - roll2;
       const success = margin >= 0;
       return {
@@ -10728,7 +11108,7 @@ function initializeGame() {
       return numbers[0] % 100 + 1;
     }
     function levelOf(input) {
-      return clamp(integer2(input, 1), 1, progression.maxLevel);
+      return clamp2(integer2(input, 1), 1, progression.maxLevel);
     }
     function levelDamage(input) {
       const level = levelOf(input);
@@ -10791,7 +11171,7 @@ function initializeGame() {
     }
     function bagOf(raw) {
       if (!Array.isArray(raw)) return [];
-      return raw.filter((v) => v && typeof v.name === "string" && v.name.trim() && qualities.includes(v.quality) && Number.isSafeInteger(v.qty) && v.qty > 0).slice(0, 1200).map((v) => ({ name: v.name.slice(0, 90), quality: AstariRelics.has(v.name) ? "Archeo-tech" : v.quality === "Archeo-tech" ? "Military" : v.quality, qty: Math.min(999, v.qty), unit: clamp(integer2(v.unit), 0, 999999) }));
+      return raw.filter((v) => v && typeof v.name === "string" && v.name.trim() && qualities.includes(v.quality) && Number.isSafeInteger(v.qty) && v.qty > 0).slice(0, 1200).map((v) => ({ name: v.name.slice(0, 90), quality: AstariRelics.has(v.name) ? "Archeo-tech" : v.quality === "Archeo-tech" ? "Military" : v.quality, qty: Math.min(999, v.qty), unit: clamp2(integer2(v.unit), 0, 999999) }));
     }
     function purchase(c, item, quality) {
       if (!item || !["weapon", "armor", "gear"].includes(item.type) || !qualities.includes(quality)) throw Error("Choose an equipment item and grade.");
@@ -10812,12 +11192,12 @@ function initializeGame() {
     function resourceOverrides(values) {
       const limit = (value, min) => {
         const number = integer2(value, null);
-        return number === null ? null : clamp(number, min, resourceMaximum);
+        return number === null ? null : clamp2(number, min, resourceMaximum);
       };
       return { health: limit(values?.health, 1), reserve: limit(values?.reserve, 0), healthAt: limit(values?.healthAt, 1), reserveAt: limit(values?.reserveAt, 0), confidence: limit(values?.confidence, 1) };
     }
     function resourceAfterEdit(current, priorMax, max, entered, health = false) {
-      return clamp(integer2(entered, health && current === 0 ? 0 : current + max - priorMax), 0, max);
+      return clamp2(integer2(entered, health && current === 0 ? 0 : current + max - priorMax), 0, max);
     }
     function limits(character, klass) {
       const ai = character.role === "ai";
@@ -10826,8 +11206,8 @@ function initializeGame() {
       const custom = resourceOverrides(character.resourceOverrides);
       const naturalHealth = klass.health + bonus + progression.healthPerLevel * (rank - 1);
       const naturalReserve = klass.reserve + progression.reserve.filter((at) => rank >= at).length;
-      const health = custom.health == null ? naturalHealth : clamp(custom.health + naturalHealth - (custom.healthAt ?? naturalHealth), 1, resourceMaximum);
-      const reserve = custom.reserve == null ? naturalReserve : clamp(custom.reserve + naturalReserve - (custom.reserveAt ?? naturalReserve), 0, resourceMaximum);
+      const health = custom.health == null ? naturalHealth : clamp2(custom.health + naturalHealth - (custom.healthAt ?? naturalHealth), 1, resourceMaximum);
+      const reserve = custom.reserve == null ? naturalReserve : clamp2(custom.reserve + naturalReserve - (custom.reserveAt ?? naturalReserve), 0, resourceMaximum);
       return ai ? { integrity: health, bandwidth: reserve, trace: 3 } : { vitality: health, focus: reserve, confidence: custom.confidence ?? 3, wounds: 3, armor: resourceMaximum };
     }
     return {
@@ -10840,7 +11220,7 @@ function initializeGame() {
       attributes,
       scores,
       progression,
-      clamp,
+      clamp: clamp2,
       integer: integer2,
       target,
       result,
@@ -10960,7 +11340,8 @@ function initializeGame() {
         const character = {
           id: validId(raw.id) ? raw.id : newId(),
           name: shortText(raw.name, 90),
-          appearance: { accent: ["cyan", "violet", "rose", "amber", "mint"].includes(raw.appearance?.accent) ? raw.appearance.accent : "cyan", frame: ["hex", "round", "square"].includes(raw.appearance?.frame) ? raw.appearance.frame : "hex" },
+          appearance: normalizeAppearance(raw.appearance, role),
+          appearancePresets: normalizePresets(raw.appearancePresets, role),
           ...typeof raw.portrait === "string" && embeddedArtwork(raw.portrait) ? { portrait: raw.portrait } : {},
           role,
           classId: klass.id,
@@ -10989,7 +11370,7 @@ function initializeGame() {
           shellBay: Tactical.bay(role === "ai" ? raw.shellBay : null),
           wornRating: role === "crew" && raw.wornRating != null ? base.clamp(base.integer(raw.wornRating), 0, 20) : null,
           loadout: { armor: raw.loadout?.armor && typeof raw.loadout.armor.name === "string" ? { name: shortText(raw.loadout.armor.name, 90), quality: base.qualities.includes(raw.loadout.armor.quality) ? raw.loadout.armor.quality : "Regular" } : null },
-          augmentationSites: Object.fromEntries(Object.entries(raw.augmentationSites || {}).filter(([name, site]) => name.length <= 90 && ["Unassigned", "Head", "Torso", "Arms", "Legs"].includes(site))),
+          augmentationSites: Object.fromEntries(Object.entries(raw.augmentationSites || {}).filter(([name, site]) => name.length <= 90 && ["Unassigned", "Head", "Torso", "Arms", "Legs", "Left arm", "Right arm", "Left leg", "Right leg"].includes(site))),
           mode: modes.includes(raw.mode) ? raw.mode : "Overwatch",
           weapons: []
         };
@@ -11121,14 +11502,14 @@ function initializeGame() {
       const dialog2 = document.createElement("dialog");
       dialog2.className = "ag-fleet";
       dialog2.setAttribute("aria-label", "Fleet operations");
-      const esc2 = (v) => String(v ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
-      const opt = (items, key) => items.map(([v, l]) => '<option value="' + esc2(v) + '" ' + (v === key ? "selected" : "") + ">" + esc2(l) + "</option>").join("");
-      const button = (id2, label) => '<button type="button" data-do="' + esc2(id2) + '">' + label + "</button>";
+      const esc4 = (v) => String(v ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+      const opt = (items, key) => items.map(([v, l]) => '<option value="' + esc4(v) + '" ' + (v === key ? "selected" : "") + ">" + esc4(l) + "</option>").join("");
+      const button = (id2, label) => '<button type="button" data-do="' + esc4(id2) + '">' + label + "</button>";
       let actorId = api.initial, sharedKey = "", shipId = "", tab = api.stationTab ? "Overwatch / Overseer" : "Shipyard", busy = false, notice = "";
       const names = ["Shipyard", "Chip merchant", "Overwatch / Overseer", "Party ships"];
       const val = (id2) => dialog2.querySelector("#fleet-" + id2)?.value ?? "";
-      const input2 = (id2, label, value = "", type = "text") => "<label>" + label + '<input id="fleet-' + id2 + '" type="' + type + '" value="' + esc2(value) + '"></label>';
-      const select = (id2, label, choices, key) => "<label>" + label + '<select id="fleet-' + id2 + '">' + opt(choices, key) + "</select></label>";
+      const input2 = (id2, label, value = "", type = "text") => "<label>" + label + '<input id="fleet-' + id2 + '" type="' + type + '" value="' + esc4(value) + '"></label>';
+      const select = (id2, label, choices2, key) => "<label>" + label + '<select id="fleet-' + id2 + '">' + opt(choices2, key) + "</select></label>";
       const get = () => api.list().find((a) => a.id === actorId);
       const id = () => crypto.randomUUID?.() ?? Math.random().toString(36).slice(2);
       function sharedView() {
@@ -11137,11 +11518,11 @@ function initializeGame() {
         const r = records.find((x) => x.key === sharedKey) ?? records[0];
         sharedKey = r.key;
         const s = r.ship, h = hulls[s.hull], load = fleetLoad(modules, s.mods);
-        let view = select("shared", "Party ships", records.map((x) => [x.key, x.ship.name]), r.key) + "<h3>" + esc2(s.name) + "</h3><p>" + esc2(s.hull) + " \xB7 Hull " + s.integrity + " / " + h.hull + " \xB7 " + load.slots + " / " + h.slots + " slots \xB7 " + load.power + " / " + h.power + " power \xB7 " + s.budget + " credits</p><p>Fitted \xB7 " + (s.mods.map((i) => modules[i][0]).join(", ") || "None") + "</p><p>Cargo \xB7 " + (s.cargo.map((i) => modules[i][0]).join(", ") || "Empty") + "</p>";
-        if (s.img) view += '<img class="fleet-art" src="' + esc2(s.img) + '" alt="Ship portrait">';
+        let view = select("shared", "Party ships", records.map((x) => [x.key, x.ship.name]), r.key) + "<h3>" + esc4(s.name) + "</h3><p>" + esc4(s.hull) + " \xB7 Hull " + s.integrity + " / " + h.hull + " \xB7 " + load.slots + " / " + h.slots + " slots \xB7 " + load.power + " / " + h.power + " power \xB7 " + s.budget + " credits</p><p>Fitted \xB7 " + (s.mods.map((i) => modules[i][0]).join(", ") || "None") + "</p><p>Cargo \xB7 " + (s.cargo.map((i) => modules[i][0]).join(", ") || "Empty") + "</p>";
+        if (s.img) view += '<img class="fleet-art" src="' + esc4(s.img) + '" alt="Ship portrait">';
         for (const station of ["Helm", "Engineering", "Overwatch"]) {
           const who = r.stations?.[station] || "";
-          view += r.editable ? input2("seat-" + station, station, who) : "<p>" + station + " \xB7 " + esc2(who || "Unoccupied") + "</p>";
+          view += r.editable ? input2("seat-" + station, station, who) : "<p>" + station + " \xB7 " + esc4(who || "Unoccupied") + "</p>";
         }
         if (r.editable) {
           view += input2("shared-name", "Registered name", s.name) + input2("shared-art", "Ship image path or URL", s.img) + button("shared-record", "Save ship record");
@@ -11200,9 +11581,9 @@ function initializeGame() {
           } else if (ship) {
             if (api.gm) body += button("publish", "Publish to party");
             const h = hulls[ship.hull], load = ship.mods.map((i) => modules[i]), used = load.reduce((n, m) => n + m[2], 0), power = load.reduce((n, m) => n + m[3], 0);
-            body += "<hr>" + select("ship", "Fleet register", ships.map((s) => [s.id, s.name]), shipId) + "<h3>" + esc2(ship.name) + "</h3><p>" + esc2(ship.hull) + " \xB7 " + h.crew + ' berths</p><div class="fleet-meter">' + [["Hull", ship.integrity, h.hull], ["Slots used", used, h.slots], ["Power used", power, h.power]].map(([label, n, max]) => "<div><span>" + label + "</span><strong>" + n + " / " + max + "</strong></div>").join("") + "</div>";
+            body += "<hr>" + select("ship", "Fleet register", ships.map((s) => [s.id, s.name]), shipId) + "<h3>" + esc4(ship.name) + "</h3><p>" + esc4(ship.hull) + " \xB7 " + h.crew + ' berths</p><div class="fleet-meter">' + [["Hull", ship.integrity, h.hull], ["Slots used", used, h.slots], ["Power used", power, h.power]].map(([label, n, max]) => "<div><span>" + label + "</span><strong>" + n + " / " + max + "</strong></div>").join("") + "</div>";
             body += "<details><summary>Ship record</summary>" + input2("shipname", "Registered name", ship.name) + button("rename", "Rename ship") + input2("integrity", "Current Hull (0\u2013" + h.hull + ")", ship.integrity, "number") + button("integrity", "Save Hull") + "</details>";
-            if (ship.img) body += '<img class="fleet-art" alt="Ship portrait" src="' + esc2(ship.img) + '">';
+            if (ship.img) body += '<img class="fleet-art" alt="Ship portrait" src="' + esc4(ship.img) + '">';
             body += input2("art", "Ship image URL or Foundry asset path", ship.img) + button("art", "Save artwork") + (api.pick ? button("browse", "Browse images") : "") + "<h3>Outfitting</h3>" + input2("budget", "Shipyard credits", ship.budget, "number") + button("budget", "Set budget") + select("module", "Module", modules.map((m, i) => [String(i), m[0] + " \xB7 " + m[1] + " \xB7 " + m[4] + " cr"])) + '<p id="fleet-spec"></p>' + button("install", "Buy and install") + "<ul>" + load.map((m, i) => "<li><strong>" + m[0] + "</strong> \xB7 " + m[5] + " " + button("remove-" + i, "Move to cargo") + "</li>").join("") + "</ul>" + (!load.length ? "<p>No modules fitted.</p>" : "") + "<h3>Cargo hold</h3>" + (ship.cargo.length ? "<ul>" + ship.cargo.map((mod, i) => "<li>" + modules[mod][0] + " " + button("refit-" + i, "Refit") + "</li>").join("") + "</ul>" : "<p>No spare modules aboard.</p>");
           }
         } else if (a && tab === "Chip merchant") {
@@ -11211,15 +11592,15 @@ function initializeGame() {
             body += "<p>Operator balance \xB7 " + a.credits + " credits</p>" + (!api.native ? input2("credits", "Operator credits", a.credits, "number") + button("credits", "Set credits") : "") + select("recipient", "Install for", (api.recipients?.() ?? actors).filter((t) => t.id === a.id || t.role === "ai").map((t) => [t.id, t.name]), a.id) + '<div id="fleet-attributes"></div><p id="fleet-preview" aria-live="polite"></p>' + button("buy", "Purchase assigned chip");
           }
           const pending = api.pending(a.id);
-          body += "<h3>Awaiting installation</h3>" + (!pending.length ? "<p>No assigned chips awaiting installation.</p>" : "") + pending.map((c) => "<p>" + esc2(c.attr) + " +5 " + button("redeem-" + c.id, "Install chip") + "</p>").join("");
+          body += "<h3>Awaiting installation</h3>" + (!pending.length ? "<p>No assigned chips awaiting installation.</p>" : "") + pending.map((c) => "<p>" + esc4(c.attr) + " +5 " + button("redeem-" + c.id, "Install chip") + "</p>").join("");
         } else if (a || api.gm) {
           const active = a && onOverseerDuty(a.duty, state.station);
           body = active ? "<p>Stay at your station and contest a connected system. A win grants the listed control until the scene ends or the GM revokes access.</p>" + input2("station", "Station or ship", state.station) + button("station", "Take station") + button("leave", "Leave station") : "<p>Choose Overseer under Mission role on your character sheet to operate a station.</p>";
           const nodes = api.nodes();
           if (api.gm) body += "<hr>" + select("kind", "System type", ["Camera", "Door", "Light", "Relay", "Other"].map((k) => [k, k])) + input2("node", "Connected system") + input2("effect", "Control on a win (e.g. reveal camera feed)") + (api.devices ? select("device", "Optional map control", [["", "Narrative effect"], ...api.devices()]) : "") + input2("tn", "GM defense TN", 50, "number") + button("node", "Connect system") + button("hangar", "Add Osiris hangar exercise") + button("reset-access", "Reset scene access");
-          body += "<h3>Connected systems</h3>" + nodes.map((n) => "<article><strong>" + esc2(n.name) + "</strong> \xB7 " + esc2(n.kind || "System") + " \xB7 " + esc2(n.grant ? "Controlled by " + n.grant.name + " until scene reset or revocation" : "GM control") + " \xB7 Defense " + n.tn + "<p>" + esc2(n.effect) + "</p>" + (active ? button("contest-" + n.id, "Opposed d100") : "") + (api.gm ? button("revoke-" + n.id, "Revoke control") + button("disconnect-" + n.id, "Disconnect") : "") + "</article>").join("") + (!nodes.length ? "<p>The GM can connect cameras, doors, sensors, or relays for this scene.</p>" : "") + "<p>" + esc2(state.last ?? "") + "</p>";
+          body += "<h3>Connected systems</h3>" + nodes.map((n) => "<article><strong>" + esc4(n.name) + "</strong> \xB7 " + esc4(n.kind || "System") + " \xB7 " + esc4(n.grant ? "Controlled by " + n.grant.name + " until scene reset or revocation" : "GM control") + " \xB7 Defense " + n.tn + "<p>" + esc4(n.effect) + "</p>" + (active ? button("contest-" + n.id, "Opposed d100") : "") + (api.gm ? button("revoke-" + n.id, "Revoke control") + button("disconnect-" + n.id, "Disconnect") : "") + "</article>").join("") + (!nodes.length ? "<p>The GM can connect cameras, doors, sensors, or relays for this scene.</p>" : "") + "<p>" + esc4(state.last ?? "") + "</p>";
         }
-        dialog2.innerHTML = "<header><small>ASTARI GEMINI / FLIGHT DECK</small>" + button("close", api.stationTab ? "\u2190 Back to character" : "Back") + "</header><h2>Fleet operations</h2>" + select("actor", "Command profile", actors.map((a2) => [a2.id, a2.name]), actorId) + "<nav>" + names.map((t, i) => '<button type="button" data-do="tab-' + i + '" aria-pressed="' + (t === tab) + '">' + t + "</button>").join("") + "</nav><main>" + (body || "Create or assign an owned Operator or AI to open a fleet register.") + '</main><footer role="status">' + esc2(notice) + "</footer>";
+        dialog2.innerHTML = "<header><small>ASTARI GEMINI / FLIGHT DECK</small>" + button("close", api.stationTab ? "\u2190 Back to character" : "Back") + "</header><h2>Fleet operations</h2>" + select("actor", "Command profile", actors.map((a2) => [a2.id, a2.name]), actorId) + "<nav>" + names.map((t, i) => '<button type="button" data-do="tab-' + i + '" aria-pressed="' + (t === tab) + '">' + t + "</button>").join("") + "</nav><main>" + (body || "Create or assign an owned Operator or AI to open a fleet register.") + '</main><footer role="status">' + esc4(notice) + "</footer>";
         detail();
       }
       async function pickImage() {
@@ -11982,7 +12363,7 @@ function initializeGame() {
       }
     }
     function profileList() {
-      byId("profiles").innerHTML = saved.map((character) => '<button type="button" class="profile-choice" data-profile="' + escape2(character.id) + '" aria-pressed="' + (character.id === selectedId) + '">' + (character.portrait ? '<span class="roster-rim" aria-hidden="true"><img src="' + escape2(character.portrait) + '" alt=""></span>' : "") + "<strong>" + escape2(displayName(character)) + "</strong><small>" + (overseer(character) ? "Overseer \xB7 " : "") + escape2(classes.get(character.classId).name + (classes.get(character.classId).legacy ? " (legacy Operator)" : "")) + " \xB7 Level " + character.rank + "</small></button>").join("");
+      byId("profiles").innerHTML = saved.map((character) => '<button type="button" class="profile-choice" data-profile="' + escape2(character.id) + '" aria-pressed="' + (character.id === selectedId) + '">' + (character.portrait ? '<span class="roster-rim" aria-hidden="true"><img src="' + escape2(character.portrait) + '" alt=""></span>' : '<span class="roster-form" aria-hidden="true">' + renderAppearance(character, { thumbnail: true, idPrefix: "roster-" + character.id }) + "</span>") + "<strong>" + escape2(displayName(character)) + "</strong><small>" + (overseer(character) ? "Overseer \xB7 " : "") + escape2(classes.get(character.classId).name + (classes.get(character.classId).legacy ? " (legacy Operator)" : "")) + " \xB7 Level " + character.rank + "</small></button>").join("");
       byId("export-button").disabled = !saved.length;
     }
     function renderProfiles() {
@@ -12135,7 +12516,7 @@ function initializeGame() {
       }
       function draw(role, overseer2, bag, editable, readied = [], character = {}) {
         const view = sections(role, overseer2, bag), count = bag.reduce((n, r) => n + r.qty, 0);
-        const names = [.../* @__PURE__ */ new Set([...view.plan.keys, ...sorted.map((i) => group(i))])], choices = stockChoices(names);
+        const names = [.../* @__PURE__ */ new Set([...view.plan.keys, ...sorted.map((i) => group(i))])], choices2 = stockChoices(names);
         const first = names.map((k) => sorted.find((i) => group(i) === k)).find(Boolean);
         const list = view.groups.filter((g) => g.rows.length).map((g) => `<section class="inv-compartment" data-inv-group="${g.key}"><h4>${g.label}</h4>${g.rows.length ? "<ul>" + g.rows.map((r) => ownedRow(r, editable, role)).join("") + "</ul>" : "<p>Empty</p>"}</section>`).join("");
         const name = AstariField.active(character.activeStim);
@@ -12144,7 +12525,7 @@ function initializeGame() {
         const categories = view.groups.filter((g) => g.rows.length);
         const categoryFilter = bag.length ? `<div class="inv-filterbar"><label>Collection<select data-bag-category><option value="">All carried items</option>${categories.map((g) => '<option value="' + g.key + '">' + g.label + " (" + g.rows.reduce((n, row) => n + row.qty, 0) + ")</option>").join("")}</select></label><label>Find carried items<input type="search" data-bag-filter placeholder="Name, grade or department"></label></div>` : "";
         const allowance = `<details class="ag-load-guide"><summary>Mission carry guide${capacity}</summary>${AstariField.rules}</details>`;
-        return `<section class="sheet-section ag-card role-inventory" tabindex="-1" data-sheet-stop="Inventory" aria-label="${view.plan.title}"><header><h3>${view.plan.title}</h3><span>${count} ${count === 1 ? "item" : "items"}</span></header><p>${view.plan.note}</p>${boost}${allowance}${categoryFilter}<small role="status" data-bag-result>${bag.length ? bag.length + " carried stacks" : "No items in storage. Issued gear and purchases appear here."}</small><div class="inv-grid">${list}</div>${readied.length ? `<details><summary>${role === "ai" ? "Installed programs and readied equipment" : "Readied equipment"} (${readied.length})</summary><ul>${readied.map((v) => "<li>" + text(v) + "</li>").join("")}</ul></details>` : ""}${editable ? `<details class="reward-editor" data-order="${names.join(",")}"><summary>Add equipment \xB7 issued or recovered gear</summary><p>Use this for starting gear and mission rewards. Purchases appear here automatically.</p><div class="inv-filterbar"><label>Collection<select data-inv-category><option value="">All equipment</option>${names.map((key) => '<option value="' + key + '">' + groups2[key] + "</option>").join("")}</select></label><label>Find equipment<input type="search" data-inv-find placeholder="Item, department or stock grade"></label></div><div class="inv-controls"><label>Item<select data-inv-item>${choices}</select></label><label>Grade<select data-inv-grade>${gradeOptions(first, first.system.stockGrade)}</select></label><label>Quantity<input type="number" min="1" max="999" step="1" value="1" data-inv-qty></label><button type="button" data-ag="inventory-add">Add to inventory</button></div><div data-inv-preview>${preview(first, first.system.stockGrade)}</div></details>` : ""}</section>`;
+        return `<section class="sheet-section ag-card role-inventory" tabindex="-1" data-sheet-stop="Inventory" aria-label="${view.plan.title}"><header><h3>${view.plan.title}</h3><span>${count} ${count === 1 ? "item" : "items"}</span></header><p>${view.plan.note}</p>${boost}${allowance}${categoryFilter}<small role="status" data-bag-result>${bag.length ? bag.length + " carried stacks" : "No items in storage. Issued gear and purchases appear here."}</small><div class="inv-grid">${list}</div>${readied.length ? `<details><summary>${role === "ai" ? "Installed programs and readied equipment" : "Readied equipment"} (${readied.length})</summary><ul>${readied.map((v) => "<li>" + text(v) + "</li>").join("")}</ul></details>` : ""}${editable ? `<details class="reward-editor" data-order="${names.join(",")}"><summary>Add equipment \xB7 issued or recovered gear</summary><p>Use this for starting gear and mission rewards. Purchases appear here automatically.</p><div class="inv-filterbar"><label>Collection<select data-inv-category><option value="">All equipment</option>${names.map((key) => '<option value="' + key + '">' + groups2[key] + "</option>").join("")}</select></label><label>Find equipment<input type="search" data-inv-find placeholder="Item, department or stock grade"></label></div><div class="inv-controls"><label>Item<select data-inv-item>${choices2}</select></label><label>Grade<select data-inv-grade>${gradeOptions(first, first.system.stockGrade)}</select></label><label>Quantity<input type="number" min="1" max="999" step="1" value="1" data-inv-qty></label><button type="button" data-ag="inventory-add">Add to inventory</button></div><div data-inv-preview>${preview(first, first.system.stockGrade)}</div></details>` : ""}</section>`;
       }
       function gradeOptions(item, grade) {
         const allowed = AstariMarket.allowed(item);
@@ -12285,7 +12666,7 @@ function initializeGame() {
     });
     function identityFrame(c) {
       const initials = displayName(c).trim().split(/\s+/).slice(0, 2).map((v) => v[0]).join("");
-      return '<div class="character-customization"><label class="portrait-input"><span class="hex-rim"><span>' + (c.portrait ? '<img alt="" src="' + escape2(c.portrait) + '">' : escape2(initials)) + "</span></span><span>" + (c.portrait ? "Change portrait" : "Add portrait") + '</span><input type="file" accept="image/png,image/jpeg,image/webp" data-profile-portrait aria-label="Upload character portrait"></label><details class="appearance-controls"><summary>Customize character</summary><label>Signature color<select data-character-accent>' + options(["cyan", "violet", "rose", "amber", "mint"].map((v) => [v, v[0].toUpperCase() + v.slice(1)]), c.appearance?.accent || "cyan") + "</select></label><label>Portrait frame<select data-character-frame>" + options([["hex", "Hexagonal"], ["round", "Circular"], ["square", "Rounded square"]], c.appearance?.frame || "hex") + '</select></label><button type="button" data-remove-portrait ' + (!c.portrait ? "disabled" : "") + ">Remove portrait</button><small>Portraits and styles save with this character.</small></details></div>";
+      return '<div class="character-customization"><label class="portrait-input"><span class="hex-rim"><span>' + (c.portrait ? '<img alt="" src="' + escape2(c.portrait) + '">' : renderAppearance(c, { thumbnail: true, idPrefix: "identity-" + c.id })) + "</span></span><span>" + (c.portrait ? "Change portrait" : "Add portrait") + '</span><input type="file" accept="image/png,image/jpeg,image/webp" data-profile-portrait aria-label="Upload character portrait"></label><details class="appearance-controls"><summary>Customize character</summary><label>Signature color<select data-character-accent>' + options(["cyan", "violet", "rose", "amber", "mint"].map((v) => [v, v[0].toUpperCase() + v.slice(1)]), c.appearance?.accent || "cyan") + "</select></label><label>Portrait frame<select data-character-frame>" + options([["hex", "Hexagonal"], ["round", "Circular"], ["square", "Rounded square"]], c.appearance?.frame || "hex") + '</select></label><button type="button" data-appearance-open>Open appearance studio</button><button type="button" data-remove-portrait ' + (!c.portrait ? "disabled" : "") + ">Remove portrait</button><small>Portraits and styles save with this character.</small></details></div>";
     }
     byId("sheet-content").addEventListener("change", (event) => {
       const field2 = event.target, c = chosen();
@@ -12551,6 +12932,14 @@ function initializeGame() {
       const c = chosen();
       const button = event.target.closest("button");
       if (!button || !c) return;
+      if (button.hasAttribute("data-appearance-open")) {
+        openAppearanceEditor({ character: c, returnFocus: button, onApply: (appearance, appearancePresets) => {
+          financeCommit(c, { appearance, appearancePresets });
+          renderProfiles();
+          showStatus("Character appearance saved.");
+        } });
+        return;
+      }
       if (button.dataset.commandTab) {
         byId("sheet-content")._activateCommandTab(button.dataset.commandTab);
         commandTabs.set(c.id, button.dataset.commandTab);
@@ -13705,7 +14094,7 @@ function initializeGame() {
       const limits = game.limits(character, klass);
       const initiative = initOf(character);
       const resources = (ai ? ["integrity", "bandwidth", "trace"] : ["vitality", "focus", "confidence"]).map((key) => '<div class="player-stat"><span>' + resourceLabels[key] + "</span><b>" + character.resources[key] + " / " + limits[key] + '</b><progress value="' + character.resources[key] + '" max="' + Math.max(1, limits[key]) + '" aria-label="' + resourceLabels[key] + '"></progress></div>').join("");
-      panel.innerHTML = '<div class="player-identity"><p class="compendium-kind">' + (overseer(character) ? "OVERSEER \xB7 " + (ai ? "AI core" : "Operator") + " \xB7 " + (game.deployment(character) === "field" ? "Field" : "Station") : ai ? "AI \xB7 " + escape2(character.mode) + " link" : "OPERATOR") + "</p><h2>" + escape2(displayName(character)) + '</h2><p class="compendium-detail">' + escape2(klass.name) + " \xB7 Level " + character.rank + '</p></div><div class="player-stats">' + resources + '</div><div class="player-hud-actions"><label class="player-pick">Skill <select id="player-skill">' + options(model.skills[character.role].map((skill) => [skill.name, skill.name]), previousSkill) + '</select></label><button class="button primary small" type="button" data-player-action="skill">Set roll</button><button class="button small" type="button" data-player-action="bonus" title="Set selected skill with one Bonus Die">+ Die</button><button class="button small" type="button" data-player-action="penalty" title="Set selected skill with one Penalty Die">\u2212 Die</button><button class="button small" type="button" data-player-action="compendium">Skill Library</button><button class="button small" type="button" data-player-action="initiative">Roll initiative</button>' + (initiative ? '<output class="player-initiative" aria-live="polite">Init ' + initiative + "</output>" : "") + "</div>" + turnTools(character);
+      panel.innerHTML = '<div class="player-identity"><p class="compendium-kind">' + (overseer(character) ? "OVERSEER \xB7 " + (ai ? "AI core" : "Operator") + " \xB7 " + (game.deployment(character) === "field" ? "Field" : "Station") : ai ? "AI \xB7 " + escape2(character.mode) + " link" : "OPERATOR") + '</p><span class="player-form-avatar" aria-hidden="true">' + renderAppearance(character, { thumbnail: true, idPrefix: "hud-" + character.id }) + "</span><h2>" + escape2(displayName(character)) + '</h2><p class="compendium-detail">' + escape2(klass.name) + " \xB7 Level " + character.rank + '</p></div><div class="player-stats">' + resources + '</div><div class="player-hud-actions"><label class="player-pick">Skill <select id="player-skill">' + options(model.skills[character.role].map((skill) => [skill.name, skill.name]), previousSkill) + '</select></label><button class="button primary small" type="button" data-player-action="skill">Set roll</button><button class="button small" type="button" data-player-action="bonus" title="Set selected skill with one Bonus Die">+ Die</button><button class="button small" type="button" data-player-action="penalty" title="Set selected skill with one Penalty Die">\u2212 Die</button><button class="button small" type="button" data-player-action="compendium">Skill Library</button><button class="button small" type="button" data-player-action="initiative">Roll initiative</button>' + (initiative ? '<output class="player-initiative" aria-live="polite">Init ' + initiative + "</output>" : "") + "</div>" + turnTools(character);
     }
     function setSkillRoll(character, skill, actionName = skill?.name) {
       if (!skill) return;
@@ -14210,9 +14599,9 @@ function initializeGame() {
             if (fit.module === mod() && fit.quality === selectedGrade) throw Error("Choose a different replacement module.");
             Object.assign(fit, { module: mod(), tier: 1, condition: 100, quality: selectedGrade });
           } else if (k === "upgrade") {
-            const choices = permitted(fit.module), i = choices.indexOf(fit.quality);
-            if (!choices[i + 1]) throw Error("Final fitting grade reached.");
-            fit.quality = choices[i + 1];
+            const choices2 = permitted(fit.module), i = choices2.indexOf(fit.quality);
+            if (!choices2[i + 1]) throw Error("Final fitting grade reached.");
+            fit.quality = choices2[i + 1];
             notice = "Upgraded to " + fit.quality + ". The commissioning quote includes the grade difference.";
           } else if (k === "damage") fit.condition = Math.max(0, fit.condition - wearAt(fit.quality));
           else if (k === "repair") fit.condition = Math.min(100, fit.condition + 25);
@@ -14415,7 +14804,7 @@ function initializeGame() {
       { name: "Andromeda", color: "#4d7197" }
     ];
     const names = people.map((p) => p.name), states2 = ["Open", "Closed", "Completed"], difficulties = ["Routine", "Standard", "High", "Critical"];
-    const esc2 = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    const esc4 = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
     const encoder = new TextEncoder(), decoder = new TextDecoder();
     const b64 = (bytes2) => {
       let result = "";
@@ -14524,7 +14913,7 @@ function initializeGame() {
       if (defaultHero && defaultHero.src !== artwork) defaultHero.src = artwork;
     }
     function card(m, brief = false) {
-      return '<article class="contract-card"><span class="contract-badge">' + esc2(m.status) + '</span> <span class="contract-badge">' + esc2(m.difficulty) + "</span><h3>" + esc2(m.title) + '</h3><p class="contract-meta">' + esc2([m.contractor, m.system, m.planet, m.type].filter(Boolean).join(" \xB7 ")) + '</p><p class="contract-reward">' + m.reward.toLocaleString() + " Cr" + (accepted.has(m.id) ? " \xB7 Accepted" : "") + "</p>" + (!brief ? "<p>" + esc2(m.briefing.slice(0, 180)) + (m.briefing.length > 180 ? "\u2026" : "") + "</p>" : "") + '<div class="contract-buttons"><button data-contract-brief="' + esc2(m.id) + '" type="button">Read briefing</button><button data-contract-location="' + esc2(m.id) + '" type="button">View location</button>' + (admin ? '<button data-contract-edit="' + esc2(m.id) + '" type="button">Edit</button>' : "") + "</div></article>";
+      return '<article class="contract-card"><span class="contract-badge">' + esc4(m.status) + '</span> <span class="contract-badge">' + esc4(m.difficulty) + "</span><h3>" + esc4(m.title) + '</h3><p class="contract-meta">' + esc4([m.contractor, m.system, m.planet, m.type].filter(Boolean).join(" \xB7 ")) + '</p><p class="contract-reward">' + m.reward.toLocaleString() + " Cr" + (accepted.has(m.id) ? " \xB7 Accepted" : "") + "</p>" + (!brief ? "<p>" + esc4(m.briefing.slice(0, 180)) + (m.briefing.length > 180 ? "\u2026" : "") + "</p>" : "") + '<div class="contract-buttons"><button data-contract-brief="' + esc4(m.id) + '" type="button">Read briefing</button><button data-contract-location="' + esc4(m.id) + '" type="button">View location</button>' + (admin ? '<button data-contract-edit="' + esc4(m.id) + '" type="button">Edit</button>' : "") + "</div></article>";
     }
     function render() {
       $("contract-editor").hidden = !admin;
@@ -14547,7 +14936,7 @@ function initializeGame() {
     function briefing(m) {
       const dialog = $("contract-brief");
       if ($("contract-map-dialog").open) $("contract-map-dialog").close();
-      $("contract-brief-body").innerHTML = '<div class="contract-brief-person"><div><p class="contract-meta">' + esc2(m.contractor) + " \xB7 " + esc2(m.status) + "</p><h2>" + esc2(m.title) + "</h2></div></div><p>" + esc2([m.system, m.planet, m.difficulty, m.type].filter(Boolean).join(" \xB7 ")) + '</p><p class="contract-reward"><strong>' + m.reward.toLocaleString() + " Cr</strong></p><h3>Briefing</h3><p>" + esc2(m.briefing) + "</p>" + (m.objectives ? "<h3>Objectives</h3><ul>" + m.objectives.split("\n").filter(Boolean).map((t) => "<li>" + esc2(t) + "</li>").join("") + "</ul>" : "") + (m.extras ? "<h3>Additional rewards or requirements</h3><p>" + esc2(m.extras) + "</p>" : "") + '<div class="contract-buttons">' + (m.status === "Open" ? '<button class="button primary" type="button" data-contract-accept="' + esc2(m.id) + '">' + (accepted.has(m.id) ? "Withdraw acceptance" : "Accept mission") + "</button>" : "") + '<button type="button" data-contract-location="' + esc2(m.id) + '">View location</button></div><p class="hint">' + (cloud ? "Acceptance is recorded in your account." : "Acceptance is recorded on this device.") + " The admin confirms mission completion and rewards.</p>";
+      $("contract-brief-body").innerHTML = '<div class="contract-brief-person"><div><p class="contract-meta">' + esc4(m.contractor) + " \xB7 " + esc4(m.status) + "</p><h2>" + esc4(m.title) + "</h2></div></div><p>" + esc4([m.system, m.planet, m.difficulty, m.type].filter(Boolean).join(" \xB7 ")) + '</p><p class="contract-reward"><strong>' + m.reward.toLocaleString() + " Cr</strong></p><h3>Briefing</h3><p>" + esc4(m.briefing) + "</p>" + (m.objectives ? "<h3>Objectives</h3><ul>" + m.objectives.split("\n").filter(Boolean).map((t) => "<li>" + esc4(t) + "</li>").join("") + "</ul>" : "") + (m.extras ? "<h3>Additional rewards or requirements</h3><p>" + esc4(m.extras) + "</p>" : "") + '<div class="contract-buttons">' + (m.status === "Open" ? '<button class="button primary" type="button" data-contract-accept="' + esc4(m.id) + '">' + (accepted.has(m.id) ? "Withdraw acceptance" : "Accept mission") + "</button>" : "") + '<button type="button" data-contract-location="' + esc4(m.id) + '">View location</button></div><p class="hint">' + (cloud ? "Acceptance is recorded in your account." : "Acceptance is recorded on this device.") + " The admin confirms mission completion and rewards.</p>";
       if (!dialog.open) dialog.showModal();
     }
     function updateLocationOptions(selected, planet) {
@@ -14695,7 +15084,7 @@ function initializeGame() {
         resetForm();
       });
     };
-    $("contract-art-inputs").innerHTML = ["background", "backdrop"].map((n) => "<label>" + esc2(n === "background" ? "Gemini title artwork" : n === "backdrop" ? "Page backdrop" : n + " portrait") + '<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-contract-art="' + n + '"></label>').join("");
+    $("contract-art-inputs").innerHTML = ["background", "backdrop"].map((n) => "<label>" + esc4(n === "background" ? "Gemini title artwork" : n === "backdrop" ? "Page backdrop" : n + " portrait") + '<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-contract-art="' + n + '"></label>').join("");
     $("contract-art-inputs").onchange = (e) => {
       const name = e.target.dataset.contractArt, file = e.target.files[0];
       e.target.value = "";
