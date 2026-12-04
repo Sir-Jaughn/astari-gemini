@@ -1,0 +1,257 @@
+/* Entity command systems: shared primitives, distinct role accents. */
+.command-dashboard,.command-creator,.cmd-ship-summary { --cmd-accent:#74e4de;--cmd-soft:#74e4de15;--cmd-line:#74e4de38;--cmd-bg:#081620;color:#dcebf4; }
+.command-dashboard[data-entity=ai],.creator-entity[data-entity=ai] { --cmd-accent:#a99cff;--cmd-soft:#a99cff15;--cmd-line:#a99cff40; }
+.command-dashboard[data-entity=overseer] { --cmd-accent:#f3ca81;--cmd-soft:#f3ca8115;--cmd-line:#f3ca8138; }
+.cmd-ship-summary { --cmd-accent:#8bbcff;--cmd-soft:#8bbcff15;--cmd-line:#8bbcff38; }
+body.game-shell #characters-view { max-width:1600px; }
+body.game-shell #characters-view .sheet-grid { grid-template-columns:190px minmax(0,1fr);gap:18px;align-items:start; }
+body.game-shell #characters-view .profiles { padding:16px 12px; }
+body.game-shell #characters-view .sheet-panel { padding:0;background:none;border:0;min-width:0; }
+body.game-shell #sheet-content .sheet-header { padding:18px 22px;grid-template-columns:120px minmax(0,1fr);gap:10px 22px;border-radius:3px 14px 3px 3px;background:#0d1c28;border-color:#315363; }
+body.game-shell #sheet-content .sheet-header .character-customization { min-width:0;width:120px;grid-row:1/span 2;gap:8px; }
+body.game-shell #sheet-content .sheet-header .portrait-input { width:64px;height:76px; }
+body.game-shell #sheet-content .sheet-header .appearance-controls summary { font-size:9px;min-height:28px;padding:7px; }
+body.game-shell #sheet-content .sheet-header .sheet-head-actions { grid-column:2;align-self:start;padding-top:0;margin-top:0;border:0;gap:7px; }
+body.game-shell #sheet-content .sheet-header .sheet-head-actions button,body.game-shell #sheet-content .sheet-header .sheet-head-actions a { min-height:32px;font-size:11px; }
+body.game-shell #profile-name { font-size:26px;padding:0;background:none;border:0;height:auto;min-height:0; }
+body.game-shell #sheet-content .identity-copy>p { font-size:12px;margin:5px 0; }
+body.game-shell #sheet-content .sheet-jumps { position:static;display:flex;flex-wrap:wrap;gap:5px;margin:16px 0;padding:0 0 12px;background:none;border:0;border-bottom:1px solid #294451; }
+body.game-shell #sheet-content .sheet-jumps button { min-height:34px;padding:8px 12px;background:none;border:1px solid transparent;color:#92aebb;font-size:11px; }
+body.game-shell #sheet-content .sheet-jumps button[aria-pressed=true] { color:#aefffa;border-color:#4a7e86;background:#14343e; }
+.cmd-workspace[hidden],.command-creator [hidden] { display:none!important; }
+.cmd-workspace { min-width:0; }
+.cmd-workspace>.sheet-section,.cmd-workspace>.input-grid { margin-block:16px; }
+.cmd-topline { display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 16px;border:1px solid var(--cmd-line);border-left:3px solid var(--cmd-accent);background:linear-gradient(90deg,var(--cmd-soft),transparent);font:9px/1.5 Consolas,monospace;letter-spacing:.12em;color:var(--cmd-accent); }
+.cmd-layout { display:grid;grid-template-columns:minmax(180px,1fr) minmax(210px,1.2fr) minmax(180px,1fr);gap:14px;margin:14px 0;align-items:start; }
+.cmd-column { display:grid;gap:14px;min-width:0; }
+body.game-shell .cmd-panel { min-width:0;border:1px solid var(--cmd-line);background:linear-gradient(130deg,var(--cmd-soft),transparent 65%),#0a1823;padding:17px;border-radius:2px 12px 2px 2px; }
+body.game-shell .cmd-panel h3 { display:flex;gap:8px;align-items:center;font:10px/1.5 Consolas,monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--cmd-accent);margin:0 0 17px;padding-bottom:10px;border-bottom:1px solid var(--cmd-line); }
+.cmd-panel h3::before { content:"";width:4px;height:4px;flex:none;background:var(--cmd-accent);box-shadow:0 0 8px var(--cmd-accent); }
+.cmd-resource { margin:0 0 17px; }
+.cmd-resource>div { display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:7px;font-size:11px;color:#a1b9c8; }
+.cmd-resource strong { font:22px/1.1 Consolas,monospace;color:#e6f8ff;white-space:nowrap; }
+.cmd-resource strong small { font:10px Consolas,monospace;color:#738e9f; }
+.cmd-resource>small { display:block;font-size:10px;line-height:1.5;color:#849eae;margin-top:6px; }
+.cmd-resource meter,.cmd-system meter { width:100%;height:6px;display:block;appearance:none;border:0;border-radius:0;background:#1a2d3c; }
+.cmd-resource meter::-webkit-meter-bar,.cmd-system meter::-webkit-meter-bar { background:#1a2d3c;border:0;border-radius:0; }
+.cmd-resource meter::-webkit-meter-optimum-value,.cmd-system meter::-webkit-meter-optimum-value { background:var(--cmd-accent);border-radius:0; }
+.cmd-resource meter::-moz-meter-bar,.cmd-system meter::-moz-meter-bar { background:var(--cmd-accent); }
+body.game-shell button.cmd-slot { display:grid;position:relative;gap:4px;align-content:center;text-align:left;width:100%;min-height:48px;padding:10px 26px 10px 12px;background:#102531;border:1px solid var(--cmd-line);color:#c5e6ec;font-size:11px;border-radius:2px; }
+.cmd-slot>small { font-size:10px;color:#799bab;line-height:1.5; }
+.cmd-slot>b { position:absolute;right:10px;top:10px;color:var(--cmd-accent);font-size:13px; }
+body.game-shell .cmd-unequip { background:none;border:1px dashed var(--cmd-line);color:#8eb9c8;font-size:10px;padding:7px 10px;min-height:28px; }
+body.game-shell button.cmd-slot:hover { border-color:var(--cmd-accent);background:var(--cmd-soft); }
+.cmd-radar { max-width:250px;margin:auto; }
+.cmd-radar svg { display:block;width:100%;height:auto; }
+.radar-grid { stroke:#345264;stroke-width:.8;fill:none; }
+.radar-base { fill:#7085a322;stroke:#7e94b2;stroke-width:1.3;stroke-dasharray:3 3; }
+.radar-effective { fill:var(--cmd-soft);stroke:var(--cmd-accent);stroke-width:2; }
+.cmd-radar text { fill:#a2bdcd;font:9px Consolas,monospace; }
+.cmd-stat-key { display:flex;justify-content:center;gap:17px;font:9px Consolas,monospace;color:#8499b0; }
+.cmd-stat-key span::before { content:"";display:inline-block;width:10px;height:2px;margin:0 5px 3px 0;background:#7e94b2; }
+.cmd-stat-key span+span::before { background:var(--cmd-accent); }
+.cmd-score-list { display:grid;gap:8px;margin:17px 0; }
+.cmd-score-list>span { display:grid;grid-template-columns:1fr auto 48px;align-items:center;font-size:11px;gap:10px; }
+.cmd-score-list b { color:var(--cmd-accent);font:15px Consolas,monospace; }
+.cmd-score-list small { text-align:right;font:9px Consolas,monospace;color:#6e91a5; }
+.cmd-entity-stage { position:relative;isolation:isolate;min-height:430px;border:1px solid var(--cmd-line);background:radial-gradient(ellipse at 50% 55%,var(--cmd-soft),transparent 70%),linear-gradient(#74e4de05 1px,transparent 1px),linear-gradient(90deg,#74e4de05 1px,transparent 1px),#07111c;background-size:auto,28px 28px,28px 28px,auto;overflow:hidden; }
+.cmd-entity-stage::after { content:"";position:absolute;inset:auto 15% 55px;height:30px;border:1px solid var(--cmd-line);border-radius:50%;box-shadow:0 0 35px var(--cmd-soft);z-index:-1; }
+.cmd-stage-label { display:flex;flex-direction:column;gap:6px;text-align:center;padding:20px 10px 0;font:10px/1.4 Consolas,monospace;color:var(--cmd-accent);letter-spacing:.12em; }
+.cmd-stage-label>span { color:#6f92a7;font-size:9px;letter-spacing:.04em; }
+.cmd-avatar-svg { display:block;width:100%;max-width:300px;height:340px;margin:auto;fill:none;stroke:var(--cmd-accent);stroke-width:1;filter:drop-shadow(0 0 7px var(--cmd-soft)); }
+.body-grid { opacity:.12;stroke-dasharray:2 4; }
+.body-outline { fill:var(--cmd-soft);stroke-width:1.2; }
+.body-armor { fill:var(--cmd-soft);stroke-width:2; }
+.cmd-entity-stage[data-armored=true] .body-armor { fill:color-mix(in srgb,var(--cmd-accent) 25%,transparent);stroke-width:2.3; }
+.augment-node { fill:#f4ca80;stroke:#fff0bb;filter:drop-shadow(0 0 7px #ffc96c); }
+.core-orbits { stroke-width:.8;opacity:.7;transform-origin:150px 180px; }
+.core-crystal { fill:var(--cmd-soft);stroke-width:2; }
+.core-light { fill:var(--cmd-accent);filter:drop-shadow(0 0 15px var(--cmd-accent)); }
+.cmd-entity-stage[data-core-state=offline] .cmd-avatar-svg { opacity:.3;filter:grayscale(1); }
+.cmd-stage-footer { display:grid;text-align:center;gap:7px;padding:0 12px 22px; }
+.cmd-stage-footer>span { font:8px Consolas,monospace;color:var(--cmd-accent);letter-spacing:.08em; }
+.cmd-stage-footer>strong { font-size:17px;font-weight:500;overflow-wrap:anywhere; }
+.cmd-stage-footer>small { color:#7999ac;font-size:10px; }
+.cmd-portrait { position:absolute;right:12px;top:66px;width:52px;height:64px;object-fit:cover;border:1px solid var(--cmd-line); }
+.cmd-stage-hotspots { position:absolute;inset:85px 8px 95px;pointer-events:none;display:flex;justify-content:space-between;align-items:center; }
+body.game-shell .cmd-stage-hotspots button { pointer-events:auto;width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;background:#0d2b39;border:1px solid var(--cmd-accent);color:var(--cmd-accent);font-size:15px;box-shadow:0 0 16px var(--cmd-soft); }
+.cmd-loadout { display:grid;gap:8px;margin-top:12px; }
+.cmd-facts { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px 12px;font-size:11px;margin:0 0 18px; }
+.cmd-facts dt { color:#7797aa; }
+.cmd-facts dd { color:#c9dfea;margin:0;text-align:right;overflow-wrap:anywhere; }
+.cmd-status { list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px;font-size:11px;line-height:1.7; }
+.cmd-status li:not(.cmd-muted) { border-left:2px solid var(--cmd-accent);padding-left:9px;color:#d3eff3; }
+.cmd-muted { font-size:11px!important;line-height:1.7;color:#829eaf!important; }
+.cmd-powers { display:grid;gap:8px;margin-bottom:12px; }
+body.game-shell .cmd-powers button { display:grid;gap:5px;text-align:left;background:var(--cmd-soft);border:1px solid var(--cmd-line);padding:10px;color:#cce7f3;font-size:11px; }
+.cmd-powers small { color:#8ba2b6;font:9px Consolas,monospace; }
+.cmd-skill-panel { margin-top:14px; }
+.cmd-skill-panel header { display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px; }
+.cmd-skill-panel header h3 { border:0;margin:0;padding:0; }
+body.game-shell .cmd-skill-panel header .cmd-slot { width:auto;min-height:32px; }
+.cmd-skills { display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px; }
+body.game-shell .cmd-skills button { display:grid;grid-template-columns:1fr auto;gap:8px;padding:13px;background:#0b1b28;border:1px solid var(--cmd-line);text-align:left;font-size:11px; }
+.cmd-skills strong { font:18px Consolas,monospace;color:var(--cmd-accent); }
+.cmd-skills strong small { font-size:8px; }
+.cmd-skills button>small { grid-column:1/-1;font:9px Consolas,monospace;color:#7b99ad; }
+.cmd-progression { display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:16px 0;font:9px Consolas,monospace;color:#91b5c5; }
+.cmd-progression progress { flex:1;min-width:80px;accent-color:var(--cmd-accent);height:5px; }
+body.game-shell .cmd-progression .cmd-slot { width:auto; }
+.cmd-augmentations { display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px; }
+.cmd-augmentations button { display:grid;gap:5px;text-align:left;padding:12px; }
+.cmd-augmentations small { color:#91b0c0;font-size:10px; }
+.cmd-editor { border:1px solid #2f4a5b;border-radius:3px;background:#0c1926;padding:16px;margin:16px 0; }
+.cmd-editor>summary { cursor:pointer;color:#90d8db;font-size:12px; }
+.cmd-editor[open]>summary { margin-bottom:20px; }
+.cmd-editor .sheet-cockpit { margin-bottom:16px; }
+.cmd-editor .dossier-grid { grid-template-columns:1fr; }
+.cmd-editor .cockpit-metrics { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.cmd-site { display:grid;gap:5px; }
+.cmd-augmentation-mapping { display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px; }
+[data-rarity=Rare] { border-color:#b59cff70!important; }
+[data-rarity=Industrial] { border-color:#8bbcff70!important; }
+[data-rarity=Military] { border-color:#f3bd7370!important; }
+[data-rarity=Archeo-tech] { border-color:#f5df8870!important; }
+.cmd-alert,.creator-validation:has(li) { color:#f3c98a;line-height:1.8; }
+
+/* Creation workbench: in-memory draft, persistent live preview, explicit review. */
+body.game-shell dialog.command-creator { width:min(1120px,calc(100vw - 40px));max-width:none;max-height:calc(100dvh - 40px);padding:26px;border:1px solid #4a7a8b;border-radius:3px 20px 3px 3px;background:#091721;color:#dcebf4;overflow:auto; }
+.creator-header { display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:20px; }
+body.game-shell .creator-header h2 { margin:5px 0 0;font-size:26px; }
+.creator-header .eyebrow { margin:0;font-size:9px; }
+.creator-header>button { min-height:34px;padding:8px 12px;font-size:11px; }
+.creator-steps { display:flex;gap:8px;padding-bottom:17px;margin-bottom:20px;border-bottom:1px solid #2c4959;overflow-x:auto; }
+body.game-shell .creator-steps button { background:none;border:1px solid #2b4757;color:#87a7b9;min-height:36px;padding:8px 12px;white-space:nowrap;font-size:12px; }
+body.game-shell .creator-steps button[aria-current=step] { border-color:#70dbdb;color:#bcfff9;background:#17343d; }
+.creator-layout { display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;align-items:start; }
+.creator-preview { position:sticky;top:0;background:#08111b;border:1px solid #315362;padding:18px;max-height:70dvh;overflow:auto; }
+.creator-preview .cmd-topline { padding:10px;font-size:8px; }
+.creator-preview h3 { margin:18px 0 6px;font-size:20px;overflow-wrap:anywhere; }
+.creator-preview>p { color:#88a8bc;font-size:11px; }
+.creator-preview .cmd-radar { max-width:200px; }
+.creator-entity { height:180px;overflow:hidden; }
+.creator-entity .cmd-avatar-svg { height:180px; }
+.creator-preview .cmd-resource { margin-top:20px; }
+.creator-fields { min-width:0;display:grid;gap:16px; }
+.creator-fields>label { display:grid;gap:7px; }
+.creator-fields input,.creator-fields select { width:100%;min-width:0; }
+.creator-fields>h3 { margin:0;font-size:19px; }
+.creator-fields>p { font-size:12px;line-height:1.8;color:#a0bdcb;margin:0; }
+.creator-attributes { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px; }
+.creator-attributes label { display:grid;align-content:start;gap:9px;padding:15px;border:1px solid #2e4f60;background:#10232f; }
+.creator-attributes input { font:24px Consolas,monospace;color:#9cf2ea; }
+.creator-attributes small { font-size:11px;line-height:1.6;color:#91b0c2; }
+.creator-choices { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px; }
+.creator-choice { display:flex;align-items:start;gap:10px;padding:12px;border:1px solid #29495a;background:#0d1e2c; }
+.creator-choice:has(:checked) { border-color:#5caeaf;background:#123238; }
+.creator-choice input { width:16px;flex:none;margin-top:3px; }
+.creator-choice>span { display:grid;gap:5px; }
+.creator-choice strong { font-size:12px;font-weight:600; }
+.creator-choice small { display:block;font-size:10px;line-height:1.6;color:#8eafc1; }
+.creator-choice small+small { display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden; }
+.creator-comparison { padding:18px;background:#0c2530;border:1px solid #396775;font-size:12px;line-height:1.8; }
+.creator-comparison>small { color:#9ac5d0; }
+.creator-equipment { display:grid;gap:8px; }
+.creator-equipment>div { display:flex;align-items:center;gap:10px;border:1px solid #335264;padding:12px;flex-wrap:wrap; }
+.creator-equipment small { color:#96acbf; }
+.creator-equipment button { margin-left:auto;padding:7px 12px;font-size:11px; }
+.creator-load-preview { display:grid;gap:8px;font-size:11px; }
+.creator-load-preview>span { display:grid;gap:5px;border-left:2px solid #70e5e5;padding:8px 10px;background:#112832; }
+.creator-load-preview small { color:#819eae;font-size:10px;line-height:1.5; }
+.command-creator>footer { display:flex;justify-content:flex-end;gap:10px;align-items:center;border-top:1px solid #2d4859;padding-top:18px;margin-top:24px; }
+.command-creator footer button,.creator-fields>button { padding:10px 16px; }
+.creator-error { color:#f4c07c;font-size:12px;line-height:1.7;margin-right:auto; }
+
+/* Vessel workspace uses the existing blueprint, capacity and crew-order model. */
+.cmd-ship-summary { margin:0 0 20px; }
+.cmd-ship-tabs { display:flex;gap:7px;overflow-x:auto;white-space:nowrap;padding:0 0 14px;margin-bottom:16px;border-bottom:1px solid #315063; }
+body.game-shell .cmd-ship-tabs button { min-height:34px;padding:8px 12px;background:none;border:1px solid #2f4c60;font-size:11px; }
+body.game-shell .cmd-ship-tabs button[aria-pressed=true] { background:#193c50;color:#c3ecff;border-color:#6a9cc2; }
+.ship-design>[hidden] { display:none!important; }
+.cmd-ship-metrics { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;padding:22px;background:#0b1b2b;border:1px solid var(--cmd-line);border-top:0; }
+.cmd-ship-metrics .cmd-resource { margin:0; }
+.cmd-ship-systems { display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:12px; }
+body.game-shell .cmd-system { display:grid;gap:10px;text-align:left;background:#102538;padding:15px;color:#dcecf9;border:1px solid var(--cmd-line); }
+.cmd-system>span,.cmd-system>small { font:10px/1.5 Consolas,monospace;color:#89b7cd; }
+.cmd-system>strong { font-size:13px; }
+.cmd-system[data-online=false] { border-color:#d5907770;opacity:.7; }
+body.game-shell #shipyard-mount .sd-body { grid-template-columns:minmax(0,1.5fr) minmax(240px,.7fr);gap:18px; }
+body.game-shell #shipyard-mount .sd-plate { background:radial-gradient(ellipse at center,#173f5744,transparent 65%),#081522;border:1px solid #386078;border-radius:3px 18px 3px 3px; }
+body.game-shell #shipyard-mount .sd-figure { min-height:330px; }
+body.game-shell #shipyard-mount .sd-figure>img { height:360px;object-fit:contain;filter:grayscale(.8) sepia(.7) saturate(2) hue-rotate(145deg) drop-shadow(0 0 12px #50a2dc22); }
+body.game-shell #shipyard-mount .sd-figure:has(img[src^="http"])>img,body.game-shell #shipyard-mount .sd-figure:has(img[src^="data:image/png"])>img { filter:none; }
+.ship-creator .ship-design { min-width:0; }
+.ship-creator .sd-heading { display:none; }
+.ship-creator .sd-body { display:grid;grid-template-columns:minmax(0,1.3fr) minmax(220px,.8fr);gap:20px; }
+.ship-creator .sd-figure>img { max-height:260px;object-fit:contain; }
+.ship-creator .cmd-ship-tabs { margin-top:12px; }
+@media(min-width:900px) { body.game-shell dialog.command-creator { resize:both;min-width:700px;min-height:500px; } }
+.ship-creator .sd-figure { min-height:220px; }
+.ship-creator-review { margin-top:20px;border:1px solid #6bd1ce;padding:20px;background:#0e2a34; }
+.ship-creator .ship-combat,.ship-creator .cmd-ship-tabs button[data-ship-panel="Crew operations"] { display:none; }
+@media(prefers-reduced-motion:no-preference) {
+  .command-dashboard[data-entity=ai] .core-orbits { animation:cmd-core-orbit 45s linear infinite; }
+  @keyframes cmd-core-orbit { to { transform:rotate(360deg); } }
+}
+@media(max-width:1300px) {
+  body.game-shell #characters-view .sheet-grid { grid-template-columns:160px minmax(0,1fr);gap:14px; }
+  .cmd-layout { grid-template-columns:minmax(150px,1fr) minmax(190px,1.1fr); }
+  .cmd-layout>.cmd-column:last-child { grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .cmd-layout>.cmd-column:last-child .cmd-facts { grid-template-columns:1fr;gap:6px; }
+  .cmd-layout>.cmd-column:last-child .cmd-facts dd { text-align:left;margin-bottom:5px; }
+}
+@media(max-width:1000px) {
+  body.game-shell #characters-view .sheet-grid { grid-template-columns:1fr; }
+  body.game-shell #characters-view .profiles { position:static; }
+  body.game-shell #characters-view .profile-list { display:flex;gap:8px;overflow:auto; }
+  body.game-shell #characters-view .profile-choice { flex:none;min-width:150px;max-width:220px; }
+  body.game-shell #characters-view .profile-add { display:flex;gap:8px; }
+  body.game-shell #characters-view .profile-add button { flex:1; }
+  .cmd-layout { grid-template-columns:minmax(170px,1fr) minmax(200px,1fr); }
+  .creator-layout { grid-template-columns:240px minmax(0,1fr);gap:18px; }
+  .creator-choices { grid-template-columns:1fr; }
+}
+@media(max-width:650px) {
+  body.game-shell #sheet-content .sheet-header { padding:16px;grid-template-columns:80px minmax(0,1fr);gap:12px; }
+  body.game-shell #sheet-content .sheet-header .character-customization { width:80px;grid-template-columns:1fr;grid-row:auto; }
+  body.game-shell #sheet-content .sheet-header .identity-copy { grid-column:2; }
+  body.game-shell #sheet-content .sheet-header .sheet-head-actions { grid-column:1/-1; }
+  body.game-shell #sheet-content .sheet-jumps { flex-wrap:nowrap;overflow-x:auto; }
+  body.game-shell #sheet-content .sheet-jumps button { flex:none; }
+  .cmd-topline { font-size:8px;gap:10px; }
+  .cmd-topline>span+span { text-align:right; }
+  .cmd-layout { display:flex;flex-direction:column; }
+  .cmd-layout>.cmd-center { order:-1;width:100%; }
+  .cmd-layout>.cmd-column { width:100%; }
+  .cmd-layout>.cmd-column:last-child { display:grid;grid-template-columns:1fr; }
+  .cmd-entity-stage { min-height:330px; }
+  .cmd-avatar-svg { height:250px; }
+  .cmd-layout>.cmd-column:last-child .cmd-facts { grid-template-columns:1fr 1fr; }
+  .cmd-layout>.cmd-column:last-child .cmd-facts dd { text-align:right; }
+  .cmd-loadout { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .cmd-slot { min-width:0;overflow-wrap:anywhere; }
+  .cmd-skill-panel header { align-items:start; }
+  .cmd-skills { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .cmd-editor { padding:12px; }
+  .cmd-editor .cockpit-metrics { grid-template-columns:1fr; }
+  body.game-shell dialog.command-creator { width:calc(100vw - 16px);max-height:calc(100dvh - 16px);padding:18px; }
+  .creator-header { gap:10px;align-items:start; }
+  body.game-shell .creator-header h2 { font-size:22px; }
+  .creator-header .eyebrow { font-size:8px; }
+  .creator-header>button { padding:7px;font-size:10px; }
+  .creator-layout { grid-template-columns:1fr; }
+  .creator-preview { position:static;max-height:none;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start; }
+  .creator-preview>.cmd-topline,.creator-preview>h3,.creator-preview>p,.creator-load-preview { grid-column:1/-1;margin:0; }
+  .creator-entity { height:145px; }
+  .creator-entity .cmd-avatar-svg { height:145px; }
+  .creator-preview .cmd-resource { margin:0; }
+  .creator-fields { gap:13px; }
+  .creator-attributes { grid-template-columns:1fr; }
+  .creator-steps button { font-size:11px;padding:7px 10px; }
+  .command-creator>footer { flex-wrap:wrap; }
+  .creator-error { width:100%;margin:0; }
+  .cmd-ship-metrics { grid-template-columns:repeat(2,minmax(0,1fr));padding:16px;gap:16px; }
+  body.game-shell #shipyard-mount .sd-body,.ship-creator .sd-body { grid-template-columns:1fr; }
+  body.game-shell #shipyard-mount .sd-figure { min-height:230px; }
+  body.game-shell #shipyard-mount .sd-figure>img { height:250px; }
+}

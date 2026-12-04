@@ -1,10 +1,11 @@
+import { completeCreator } from './creator-helper';
 import { test, expect } from '@playwright/test';
 
 test('dashboard explains roles and the compendium and shop show step-by-step effects',async({page})=>{
   const errors:string[]=[];
   page.on('pageerror',error=>errors.push(error.message));
   await page.goto('/game.html#rulebook');
-  await expect(page.getByRole('heading',{name:'Know your role. Know your next step.'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Choose your role.'})).toBeVisible();
   await page.locator('.play-guide').getByText('Overseer',{exact:true}).click();
   await expect(page.locator('.play-guide')).toContainText('not an extra body');
   await page.locator('.top-nav [data-view-link="compendium"]').click();
@@ -31,7 +32,7 @@ test('dashboard explains roles and the compendium and shop show step-by-step eff
 
 test('medical supplies apply HP, stims work and invalid uses do not consume stock',async({page})=>{
   await page.goto('/game.html#characters');
-  await page.locator('#new-crew').click();
+  await page.locator('#new-crew').click();await completeCreator(page);
   await page.evaluate(()=>{
     const key='astari-gemini-d100-sheets-v1',state=JSON.parse(localStorage.getItem(key)!);
     const c=state.characters[0];

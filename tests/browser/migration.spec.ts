@@ -1,3 +1,4 @@
+import { completeCreator } from './creator-helper';
 import { test, expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 async function capture(page: Page, options: { path: string }) {
@@ -120,7 +121,7 @@ test("dice rolls and character saves survive reload", async ({ page }) => {
   await page.evaluate(() => {
     location.hash = "characters";
   });
-  await page.locator("#new-crew").click();
+  await page.locator("#new-crew").click();await completeCreator(page);
   await page.locator("#profile-name").fill("Nova Test");
   await page.locator("#profile-name").press("Tab");
   await expect(page.locator("#profiles")).toContainText("Nova Test");

@@ -6,6 +6,8 @@ import { extraStims, recoverySupplies, medicalSupport } from './field-supplies.j
 import { guideMarkup, effectMarkup, powerGuide, equipmentGuide, skillGuide, componentGuide, roleGuides } from './rules-guide.js';
 import { normalizeBuffer, grantBuffer, decayBuffer, absorbDamage } from './temporary-health.js';
 import { sheetOverview, syncSheetOverview, cardRibbon } from './sheet-overview.js';
+import { commandDashboard, organizeSheet, shipDashboard, organizeShip } from './command-dashboard.js';
+import { openCharacterCreator, openShipCreator } from './character-creator.js';
 // Preserved game engine. Initialize once after the React layout commits.
 export function initializeGame(){
 window.AstariGemini = catalogue;
@@ -688,6 +690,8 @@ var AstariCampaign = (() => {
         resources:{}, temporaryHP:normalizeBuffer(raw.temporaryHP), resourceOverrides:base.resourceOverrides(raw.resourceOverrides),
         pins:Tactical.pins(raw.pins),shellBay:Tactical.bay(role==='ai'?raw.shellBay:null),
         wornRating:role==='crew'&&raw.wornRating!=null?base.clamp(base.integer(raw.wornRating),0,20):null,
+        loadout:{armor:raw.loadout?.armor&&typeof raw.loadout.armor.name==='string'?{name:shortText(raw.loadout.armor.name,90),quality:base.qualities.includes(raw.loadout.armor.quality)?raw.loadout.armor.quality:'Regular'}:null},
+        augmentationSites:Object.fromEntries(Object.entries(raw.augmentationSites||{}).filter(([name,site])=>name.length<=90&&['Unassigned','Head','Torso','Arms','Legs'].includes(site))),
         mode:modes.includes(raw.mode) ? raw.mode : 'Overwatch', weapons:[]
       };
       const ids = new Set();
@@ -1011,6 +1015,12 @@ const game = GeminiGame;
   }
 
   function save() {
+    for(const character of saved){
+      if(character.role!=='crew'||!character.loadout?.armor)continue;
+      const selected=character.loadout.armor,owned=character.supplies.find(row=>row.name===selected.name&&row.quality===selected.quality)||character.supplies.find(row=>row.name===selected.name),item=model.catalog.find(item=>item.name===selected.name&&item.type==='armor');
+      if(owned&&item){character.wornRating=AstariMarket.stats(item,owned.quality).rating;character.loadout.armor={name:owned.name,quality:owned.quality};}
+      else{character.wornRating=0;character.loadout.armor=null;}
+    }
     try {
       const next=JSON.stringify({version:1,selectedId,characters:saved,mission:board});profileStorage.setItem(storageKey,next);lastSheetWrite=next;
       storageAvailable = true;
@@ -1020,6 +1030,7 @@ const game = GeminiGame;
     storageText();
     renderPlayerHud();
     if(chosen())syncSheetOverview(byId('sheet-content'),chosen(),game.limits(chosen(),classes.get(chosen().classId)));
+    if(chosen())syncCommandSurface(chosen());
   }
 
   function storageText() {
@@ -1430,7 +1441,7 @@ function weaponTraits(tags){
       '</div><div class="weapon-card-copy"><strong>'+escape(weapon.name)+'</strong><p class="hint">'+
       escape([weapon.skill,weapon.range,weapon.damageDice+' '+weapon.damageType,weapon.pierce?'Pierce '+weapon.pierce:''].filter(Boolean).join(' · '))+
       '</p>'+weaponDetails(weapon)+'</div><div class="weapon-card-actions"><button type="button" class="button small" data-edit-weapon="'+weapon.id+
-      '" aria-label="Edit '+escape(weapon.name)+'">Edit</button><button type="button" class="button small" data-roll-weapon="'+weapon.id+
+      '" aria-label="Edit '+escape(weapon.name)+'">Edit</button>'+((character.supplies||[]).some(r=>r.name===weapon.name&&r.quality===weapon.quality)?'<button type="button" class="button small" data-command-unready="'+weapon.id+'" aria-label="Unready '+escape(weapon.name)+'">Unready</button>':'')+'<button type="button" class="button small" data-roll-weapon="'+weapon.id+
       '" aria-label="Set up an attack with '+escape(weapon.name)+'">Set attack</button></div></article>'
     ).join('') : '<p class="hint">No custom weapons yet.</p>';
   }
@@ -1517,7 +1528,7 @@ function makeRoleInventory(catalog) {
     const item=stock.get(r.name),s=item?.system;
     const use = editable && AstariField.canUse(r.name,role)
       ? `<button type="button" data-ag="field-use" data-id="${r.index}" data-stack="${text(JSON.stringify([r.name,r.quality,r.unit]))}">Use</button>` : '';
-    const remove=editable?`<button type="button" data-ag="inventory-remove" data-id="${r.index}" data-stack="${text(JSON.stringify([r.name,r.quality,r.unit]))}" aria-label="Remove one ${text(r.name)}">Remove one</button>`:'';
+    const remove=editable?`${item&&['armor','weapon'].includes(item.type)?'<button type="button" data-command-equip="'+r.index+'">'+(item.type==='armor'?'Equip armor':'Ready weapon')+'</button>':''}<button type="button" data-ag="inventory-remove" data-id="${r.index}" data-stack="${text(JSON.stringify([r.name,r.quality,r.unit]))}" aria-label="Remove one ${text(r.name)}">Remove one</button>`:'';
     return `<li data-bag-key="${text([r.name,r.quality,s?.department].filter(Boolean).join(' ').toLowerCase())}"><div class="owned-line">${stockIllustration(s?.department,item?.type)}<div><strong>${text(r.name)}</strong><small>${text(r.quality)} · Qty ${r.qty} · ${r.unit?'Purchased':'Issued / recovered'}</small></div></div>${s?`<p class="ag-kit-facts">${text(AstariMarket.detail(item,r.quality))}</p><details><summary>Effect and requirements</summary>${effectMarkup(s.description)}${guideMarkup(equipmentGuide(item,AstariMarket.detail(item,r.quality)))}</details>`:''}${use}${remove}</li>`;
   }
   function draw(role,overseer,bag,editable,readied=[],character={}) {
@@ -1539,8 +1550,8 @@ function makeRoleInventory(catalog) {
   }
   function preview(item,grade) {
     if(!item)return '<p role="status">No matching equipment.</p>';
-    const s=item.system;
-    return `<div class="gear-preview">${stockIllustration(s.department,item.type)}<div><strong>${text(item.name)}</strong>${effectMarkup(s.description)}${guideMarkup(equipmentGuide(item,AstariMarket.detail(item,grade)))}<small>${text(AstariMarket.detail(item,grade))} · Requires ${text(s.requirement||'standard equipment access')}</small></div></div>`;
+    const s=item.system,current=chosen(),protection=current?.role==='crew'?Math.max(current.resources.armor||0,current.wornRating||0):null;
+    return `<div class="gear-preview">${stockIllustration(s.department,item.type)}<div><strong>${text(item.name)}</strong>${effectMarkup(s.description)}${guideMarkup(equipmentGuide(item,AstariMarket.detail(item,grade)))}<small>${text(AstariMarket.detail(item,grade))} · Requires ${text(s.requirement||'standard equipment access')}</small>${item.type==='armor'&&protection!=null?'<p class="cmd-comparison">Effective Armor: '+protection+' → '+Math.max(current.resources.armor||0,AstariMarket.stats(item,grade).rating)+' · Candidate rating '+AstariMarket.stats(item,grade).rating+'</p>':''}</div></div>`;
   }
   function refresh(root,source='item'){
     const select=root.querySelector('[data-inv-item]'),grade=root.querySelector('[data-inv-grade]');
@@ -1664,14 +1675,23 @@ function makeRoleInventory(catalog) {
     }catch(e){showStatus(e.message||'Could not save this portrait.',true)}
   });
   const classNotes={"vanguard":"Take the position the rest of the crew needs to survive. At a boarding ramp, decide whether to screen the medic, lead the crossing or keep the approach covered.","operative":"Choose the route and timing of an encounter. You give the crew options by spotting danger, reaching an objective quietly or drawing a guard away from a teammate.","ace":"Treat the vehicle as part of the team. Decide where it must be next, who needs a ride and how long you can hold that position.","engineer":"Turn a failing machine into a decision the crew can act on. At a powerless airlock, you might restore local controls, send a drone through or rig an alternate route.","field-medic":"Keep a casualty stable while the mission changes around you. Decide who needs immediate care, who can move and what the team needs for extraction.","envoy":"Learn who can change the outcome and what they need in return. In combat, an order or a negotiated pause can give a teammate room to act.","technomancer":"Use anomalous power through machinery. A live circuit, a failing generator or a prepared ward can become the point where you influence a scene.","void-adept":"Read and shape the forces ordinary sensors struggle to measure. Your path determines whether the team relies on you for movement, foresight or guidance through the mind.","operator":"Work through reachable devices. Before committing Bandwidth, identify the device, the access you have and the concrete result the field team needs.","sentinel":"Protect a partner’s ability to keep operating. Watch the critical link, decide when it needs intervention and preserve a route back after a failure.","tactician":"Build one operational picture from several imperfect reports. Tell a gunner, pilot or signal operator what changed and when to act on it.","empath":"Notice strain that a normal status feed misses. Help a partner regain their bearings or give two parties a way to understand each other.","void-ranger":"Take responsibility for the route beyond reliable charts. On approach, pick the last safe beacon. At the wreck, mark an exit the rest of the crew can follow.","fleet-steward":"Keep several crews moving as one operation. When two ships need the same berth, decide who enters first and who can provide cover or supplies.","wayfinder":"Test a route against live telemetry. When the plotted course stops matching the sky, give the pilot a new bearing and explain the uncertainty.","archivist":"Preserve evidence that will still make sense after the mission. Track the source, compare independent records and explain what you can actually establish.","rescue-marshal":"Organize evacuation around people, pressure and time. Mark a route, count who has passed and keep a safe compartment available for those still waiting.","signal-custodian":"Tell a reliable report from a convincing imitation. Compare the timing and provenance of feeds before the field crew acts on an order.","rescue-marshal-ai":"Organize evacuation around people, pressure and time. Mark a route, count who has passed and keep a safe compartment available for those still waiting.","psion":"Choose whose attention, perception or position matters most. Coordinate with your companion so a psychic opening comes when an ally can use it."}, pathNotes={"Gadgeteer":"Prepare an arsenal before a job and deploy field gadgets or a Mirage Unit when the crew needs a distraction, cover or a route out.","Bulwark":"Stand beside the ally most likely to draw fire. Your line is strongest when nobody has to cross open ground alone.","Breach Trooper":"Turn a narrow entrance into a route the rest of the team can use. Go first and make room for the second person through.","Heavy Gunner":"Cover a lane while allies move. Choose a firing position with a clear view of the approach they need.","Infiltrator":"Reach an objective without announcing the team. Learn the routines of a place and leave a way out.","Blade Ghost":"Work at arm’s length in the gaps between enemy positions. Isolate one threat before the fight spreads.","Recon Scout":"Move ahead, mark what you can verify and report back before the team commits.","Courier":"Deliver people, evidence or cargo through a closing window. Plan around what has to arrive intact.","Interceptor":"Read another craft’s intentions and take the position it needs next.","Rescue Pilot":"Bring the ship close enough for an extraction and keep it steady until the last passenger is aboard.","Dronewright":"Extend the crew’s reach through remote bodies. Send a machine where a person cannot safely work.","Saboteur":"Recognize the machine a hostile plan depends on and create an opening for the team by disabling it in play.","Systems Architect":"Keep power, controls and backups working as a whole. Decide what can go offline while the crew repairs the rest.","Drydock Rigger":"Handle damaged fittings, awkward loads and emergency repairs where a vessel meets the dock.","Habitat Tender":"Keep a shelter habitable under pressure. Look after air, heat and the routes residents use to evacuate.","Trauma Surgeon":"Keep a critically injured ally alive long enough to extract. Triage scarce time between casualties.","Biohacker":"Read biological signals and adapt field treatment to unfamiliar bodies or augmentations.","Hazard Medic":"Reach patients in contaminated or failing environments and bring them out with the rescue team.","Commander":"Give the team a shared priority and make sure the person best placed to act hears the order.","Diplomat":"Find the promise each side can actually keep, then turn it into an agreement.","Fixer":"Know who has a berth, a spare part or a favor to trade when official channels close.","Circuit Mage":"Use a machine as the focus of anomalous power. Work where the physical and digital problems meet.","Storm Smith":"Shape unstable energy into a brief advantage and leave allies a safe path around the discharge.","Wardcrafter":"Prepare a threshold against anomalous interference. Decide what needs protection before the event begins.","Gravitist":"Manipulate local weight and direction to reposition people and objects.","Star Oracle":"Read a pattern in uncertain events. Warn the crew early enough to change its course.","Mindwalker":"Reach another mind across sensory confusion and guide attention through anomalous effects.","Echo Reader":"Interpret the psychic impressions a scene leaves behind and distinguish a clear memory from a misleading echo.","Kinetic Savant":"Turn concentration into directed force, moving an obstacle or creating space for an ally.","Exploit Specialist":"Study a fictional system’s defenses and choose the program that opens the team’s objective.","Hijacker":"Take the controls of an accessible device during a mission and use its listed functions for the crew.","Network Cartographer":"Map connections and dead ends so another crew member knows where a command can reach.","Shield":"Interpose your processes when an allied core comes under pressure. Decide which link most needs protection.","Counterintelligence":"Compare a message with its source and expose false orders before the crew acts on them.","Recovery Core":"Preserve a usable backup and restore essential services after a system failure.","Watchtower":"Watch several feeds from one station and alert the crew when a contact breaks its pattern.","Channel Guard":"Keep an essential communications path available under interference and prioritize the traffic it carries.","Fire Controller":"Correlate allied sensors and call a shared firing solution against a selected target.","Navigator":"Convert uncertain bearings into a route the pilot can follow during an encounter.","Signals Coordinator":"Keep different teams on the same clock and relay the right observation to the right station.","Anchor":"Help a linked partner stay oriented when fear or an anomaly disrupts their judgment.","Liaison":"Translate human intent into a request a synthetic mind can act on, and explain its answer to the crew.","Mediator":"Give opposing parties a way to communicate and identify one step both sides can accept.","Beacon Warden":"Maintain a chain of reliable signals so a crew can find its way home through unreliable space.","Wreck Diver":"Read the hazards of a drifting hull, enter it and bring the team back with what it came for.","Convoy Marshal":"Keep scattered ships in formation and choose which escort answers a threat.","Dockmaster":"Turn a crowded berth into an orderly transfer. Match arriving ships with repairs, cargo space and crews.","Echo Cartographer":"Reconstruct a route from weak echoes when ordinary navigation marks disappear.","Route Weaver":"Link several viable bearings into a passage and feed the pilot a replacement when one leg closes.","Archive Custodian":"Preserve the origin and integrity of evidence so later crews can establish what actually happened.","Mirror Core":"Compare independent copies of a record and recover the part one version has lost.","Passage Lead":"Track evacuees and guide them between safe points. A missed headcount matters as much as a blocked door.","Seal Keeper":"Keep a refuge separated from a failing compartment and tell rescuers when it is safe to open a passage.","Witness Array":"Cross-check independent feeds and identify which observation can support a decision.","Relay Cantor":"Keep messages intelligible across unreliable relays and sequence competing transmissions."}, overseerNote="An Overseer is the crew member who sees the mission from its station. An Operator might watch the docking cameras while an AI coordinates suit telemetry. On your turn, tell one teammate what you can verify and use an available action to help. Choose the beginning or end of the round for your station turn. You have one Action and one Bonus Action. With an Operator body you can deploy into the field. Track that body’s position and use only feeds and devices you can still reach. Your class and its subclass or AI specialization continue to describe how you work.";
+  const commandTabs=new Map();
+  const commandCatalog=new Map(model.catalog.map(item=>[item.name,item]));
+  function commandContext(c){return {max:game.limits(c,classes.get(c.classId)),klass:classes.get(c.classId),effective:Object.fromEntries(Object.keys(c.scores).map(k=>[k,AstariField.score(c,k)])),skills:model.skills[c.role],catalog:commandCatalog,target:(attribute,training)=>game.target({attribute,training}),overseer:overseer(c),peers:saved,armor:Math.max(c.resources.armor||0,c.wornRating||0)};}
+  function syncCommandSurface(c){
+    const root=byId('sheet-content'),surface=root.querySelector('.command-dashboard');
+    if(surface){const markup=commandDashboard(c,commandContext(c));if(root._commandMarkup===markup)return;root._commandMarkup=markup;surface.outerHTML=markup;}
+  }
 function renderSheet() {
     const container = byId('sheet-content');
     const c = chosen();byId('sheet-pdf').disabled=!c;
+    if(container.dataset.profileId)commandTabs.set(container.dataset.profileId,container.dataset.activeCommandTab||'Overview');
     if (!c) {
       container.innerHTML = emptyStateHtml('characters');
       return;
     }
     container.dataset.accent=c.appearance?.accent||'cyan';
+    container.dataset.profileId=c.id;
     container.dataset.portraitFrame=c.appearance?.frame||'hex';
     const klass = classes.get(c.classId);
     const ai = c.role === 'ai';
@@ -1728,6 +1748,11 @@ function renderSheet() {
       '<button type="button" class="button small danger" id="remove-profile">Delete profile</button></div>';
     const art=container.querySelector('.ag-hero-art'),cover=document.querySelector('#welcome .hero img');
     if(art&&cover)art.src=cover.src;
+    const attributes=container.querySelector('.ag-score-strip')?.closest('section');if(attributes){attributes.dataset.sheetStop='Attributes';attributes.tabIndex=-1;}
+    container._commandMarkup=commandDashboard(c,commandContext(c));
+    container.querySelector('.sheet-cockpit').insertAdjacentHTML('beforebegin',container._commandMarkup);
+    let activeCommandTab=commandTabs.get(c.id);if(!activeCommandTab)try{activeCommandTab=sessionStorage.getItem('astari-command-tab-'+c.id)}catch{}
+    organizeSheet(container,activeCommandTab||'Overview');
     syncRankOptions(c);
     syncLevel(c);
     renderWeapons(c);
@@ -1798,6 +1823,7 @@ function renderSheet() {
     const c = chosen();
     const el = event.target;
     if (!c) return;
+    if(el.dataset.augmentationSite){c.augmentationSites={...c.augmentationSites,[el.dataset.augmentationSite]:el.value};save();return;}
     if (el.id === 'profile-duty') {c.duty=el.value==='overseer'?'overseer':'field';renderProfiles();}
     else if(el.id==='body-name'){c.operatorBody=el.value.trim();c.deployment=game.deployment(c);renderProfiles()}
     else if(el.id==='overseer-position'){c.deployment=game.deployment({...c,deployment:el.value});renderProfiles()}
@@ -1845,6 +1871,28 @@ function renderSheet() {
     const c = chosen();
     const button = event.target.closest('button');
     if (!button || !c) return;
+    if(button.dataset.commandTab){byId('sheet-content')._activateCommandTab(button.dataset.commandTab);commandTabs.set(c.id,button.dataset.commandTab);return;}
+    if(button.hasAttribute('data-command-unequip')){
+      try{financeCommit(c,{wornRating:0,loadout:{...c.loadout,armor:null}});renderSheet();showStatus('Armor unequipped. The item remains in inventory.');}catch(error){showStatus(error.message,true)}return;
+    }
+    if(button.dataset.commandUnready){
+      try{const weapon=c.weapons.find(w=>w.id===button.dataset.commandUnready);if(!weapon||!c.supplies.some(row=>row.name===weapon.name&&row.quality===weapon.quality))throw Error('This custom weapon is stored on the sheet. Use Edit to manage its record.');financeCommit(c,{weapons:c.weapons.filter(w=>w.id!==button.dataset.commandUnready)});renderSheet();showStatus('Weapon unreadied. Inventory items are unchanged.');}catch(error){showStatus(error.message,true)}return;
+    }
+    if(button.dataset.commandEquip!=null){
+      try{
+        const row=c.supplies[Number(button.dataset.commandEquip)],item=row&&commandCatalog.get(row.name);if(!item)throw Error('This item is no longer in your inventory.');
+        const stats=AstariMarket.stats(item,row.quality);
+        if(item.type==='armor'){
+          if(c.role!=='crew')throw Error('Equip body armor on an Operator sheet.');
+          financeCommit(c,{wornRating:stats.rating,loadout:{...c.loadout,armor:{name:row.name,quality:row.quality}}});
+        }else if(item.type==='weapon'){
+          if(c.weapons.some(w=>w.name===row.name&&w.quality===row.quality))throw Error('This weapon is already readied.');
+          const weapon=normalizeWeapon({...item.system,...stats,name:item.name,quality:row.quality,damageDice:AstariDamage.formula(stats.base)},c.role);
+          financeCommit(c,{weapons:[...c.weapons,weapon]});
+        }else return;
+        save();renderSheet();showStatus(item.type==='armor'?'Armor equipped; effective protection updated.':'Weapon readied in Weapons.');
+      }catch(error){showStatus(error.message,true)}return;
+    }
     if(['apply-damage','buffer-tick','buffer-clear'].includes(button.dataset.ag)){
       try{
         let change;
@@ -1884,7 +1932,9 @@ function renderSheet() {
       catch(err){showStatus(err.message,true)}return
     }
     if(button.dataset.sheetJump){
+      const tab=byId('sheet-content')._commandStopToTab?.[button.dataset.sheetJump];if(tab)byId('sheet-content')._activateCommandTab?.(tab);
       const stop=byId('sheet-content').querySelector('[data-sheet-stop="'+button.dataset.sheetJump+'"]');
+      const editor=stop?.closest('.cmd-editor');if(editor)editor.open=true;
       if(stop){stop.focus({preventScroll:true});stop.scrollIntoView({block:'start'});}return;
     }
     if(button.id==='purchase-supply'){try{const it=supplyItems[Number(byId('supply-item')?.value)],q=byId('supply-grade').value,change=game.purchase(c,it,q);financeCommit(c,{...AstariFinance.post(c,bankDay,'cash',AstariMarket.price(it,q),it.name),supplies:change.supplies});renderProfiles();showStatus('Purchase recorded.')}catch(err){showStatus(err.message,true)}return}
@@ -2169,15 +2219,12 @@ function renderSheet() {
     renderProfiles();
     showStatus('');
   });
-  byId('new-overseer').addEventListener('click',()=>{byId('new-overseer-form').reset();byId('new-overseer-dialog').showModal();});
-  byId('cancel-overseer').addEventListener('click',()=>byId('new-overseer-dialog').close());
-  byId('new-overseer-form').addEventListener('submit',event=>{
-    event.preventDefault();const form=event.currentTarget.elements;
-    const role=form.pcType.value==='ai'?'ai':'crew';
-    add(role,null,{name:form.pcName.value.trim()||'New Overseer',duty:'overseer',embodiment:form.pcForm.value.trim()||(role==='ai'?'AI':'Person')});
-    byId('new-overseer-dialog').close();
-  });
-  for (const [id,role,preset] of [['new-crew','crew'],['new-ai','ai'],['load-lio','crew','lio'],['load-mica','ai','mica']]) {
+  for(const [id,role,isOverseer] of [['new-crew','crew',false],['new-ai','ai',false],['new-overseer','crew',true]]){
+    byId(id).addEventListener('click',()=>openCharacterCreator({role,overseer:isOverseer,model,game,normalize,normalizeWeapon,market:AstariMarket,damageFormula:AstariDamage.formula,illustration:stockIllustration,returnFocus:byId(id),onCreate:character=>{
+      saved.push(character);selectedId=character.id;showRoster(false);save();renderProfiles();showStatus('Created '+displayName(character)+'.');
+    }}));
+  }
+  for (const [id,role,preset] of [['load-lio','crew','lio'],['load-mica','ai','mica']]) {
     byId(id).addEventListener('click',() => add(role,preset));
   }
 
@@ -2971,6 +3018,7 @@ function readShip(raw){
 function actorFile(ship){const s=readShip(ship),art=s.system.design.art;
  return {...s,...(art&&!art.startsWith('data:')?{img:art,prototypeToken:{texture:{src:art}}}:{}),_stats:{systemId:'astari-gemini-d100',systemVersion:'0.36.0',coreVersion:'14.370'}};}
 function shipEditor(root,api){
+ let shipPanel='Overview';
  const E=escapeShip;let selectedModule=0,selectedGrade="Regular",catalogOpen=false,category="",showArt=Boolean(api.get()?.system?.design?.art);let pending=null,busy=false,notice='',activeBay=api.initialBay||'';const editable=api.editable!==false;
  const button=(k,t,more='')=>'<button type="button" data-ship="'+k+'" '+more+'>'+t+'</button>';
  const opt=(k,s,t)=>'<option value="'+E(k)+'" '+(k===s?'selected':'')+'>'+E(t??k)+'</option>';
@@ -2982,10 +3030,11 @@ function shipEditor(root,api){
  const entry=([x,i])=>{const mod=catalog.find(m=>m[0]===x.module);return '<article class="sd-fitting"><div class="owned-line">'+stockIllustration(mod[1],'gear',true)+'<div><b>'+E(x.module)+'</b><small>'+E(x.quality)+' · Tier '+x.tier+' · '+x.condition+'% condition · '+(x.condition?'Online':'Offline')+'</small></div></div>'+effectMarkup(mod[5])+guideMarkup(componentGuide(mod),'Component operation')+'<p>'+fitBenefit(x.quality)+'</p>'+(editable?'<div>'+button('swap','Replace','data-i="'+i+'" title="Replace with selected module"')+button('upgrade','Upgrade','data-i="'+i+'" '+(['Military','Archeo-tech'].includes(x.quality)?'disabled':''))+button('damage','Damage','data-i="'+i+'" '+(!x.condition?'disabled':''))+button('repair','Repair','data-i="'+i+'" '+(x.condition===100?'disabled':''))+button('remove','Unfit','data-i="'+i+'"')+'</div>':'')+'</article>'};
  root.innerHTML='<div class="ship-design"><div class="sd-heading"><div><small>ASTARI GEMINI / SHIPYARD</small><h2>Ship Design</h2></div><div>'+button('export','Export Actor JSON')+button('downloadPdf','Download PDF')+button('pdf','Print')+(api.close?button('close','← Back'):'')+'</div></div>'+
  (api.register?'<div class="sd-register">'+api.register()+'</div>':'')+
- '<div aria-live="polite" class="sd-feedback">'+E(notice)+'</div><div class="sd-body"><div class="sd-plate"><div class="sd-caption"><small>'+E(groups[h[1]])+'</small><h3>'+E(ship.name)+'</h3><p>'+E(h[0])+' · '+E(h[5])+'</p></div><div class="sd-figure"><img src="'+E(picture)+'" alt="'+E(h[0])+' top view">'+(showArt&&d.art?'':blockView(bays,h,d,activeBay))+'</div>'+(d.art?button('layer',showArt?'Show module blocks':'View ship artwork'):'')+'<div class="sd-stats">'+meter('Hull',d.integrity,hullMax(h,d))+meter('Blocks used',used[0],h[3]+d.extra)+meter('Power used',used[1],h[4]+d.extra)+'</div></div>'+
+ '<div aria-live="polite" class="sd-feedback">'+E(notice)+'</div>'+shipDashboard(ship,h,catalog,{hull:hullMax(h,d),powerUsed:used[1],power:h[4]+d.extra,blocksUsed:used[0],blocks:h[3]+d.extra})+'<div class="sd-body"><div class="sd-plate"><div class="sd-caption"><small>'+E(groups[h[1]])+'</small><h3>'+E(ship.name)+'</h3><p>'+E(h[0])+' · '+E(h[5])+'</p></div><div class="sd-figure"><img src="'+E(picture)+'" alt="'+E(h[0])+' top view">'+(showArt&&d.art?'':blockView(bays,h,d,activeBay))+'</div>'+(d.art?button('layer',showArt?'Show module blocks':'View ship artwork'):'')+'<div class="sd-stats">'+meter('Hull',d.integrity,hullMax(h,d))+meter('Blocks used',used[0],h[3]+d.extra)+meter('Power used',used[1],h[4]+d.extra)+'</div></div>'+
  '<div><fieldset '+(editable?'':'disabled')+'><legend>Ship record</legend><label>Registered name<input data-field="name" maxlength="90" value="'+E(ship.name)+'"></label><label>Hull class<select data-field="hull">'+groups.map((g,i)=>'<optgroup label="'+E(g)+'">'+hulls.filter(row=>row[1]===i).map(row=>opt(row[0],h[0])).join('')+'</optgroup>').join('')+'</select></label><div>'+button('priorHull','Previous hull',hulls.indexOf(h)===0?'disabled':'')+button('nextHull','Next hull',hulls.indexOf(h)===hulls.length-1?'disabled':'')+'</div><label>Current Hull<input type="number" min="0" max="'+hullMax(h,d)+'" data-field="integrity" value="'+d.integrity+'"></label><label>Ship artwork<input data-field="art" placeholder="Image URL or Foundry asset path" value="'+E(d.art.startsWith('data:')?'':d.art)+'"></label><div>'+button('artfile','Choose image')+(d.art?button('clearart','Use hull illustration'):'')+'</div></fieldset><div class="sd-bays"><h3>Section register</h3>'+bays.map((b,i)=>button('bay','<span class="sd-key-number">'+(i+1)+'</span>'+E(b)+' <small>('+d.fittings.filter(x=>x.section===b).length+')</small>','data-bay="'+E(b)+'" aria-pressed="'+(b===activeBay)+'"')).join('')+'</div></div></div>'+
  combatBoard(d,editable,button)+
  '<section class="sd-mods"><h3>'+E(activeBay)+' fittings</h3><p>'+E(bayPurpose[activeBay])+'</p>'+(editable?'<div class="fit-controls"><label>Component<select data-field="module">'+groupedModules(selectedModule,opt)+'</select></label><div class="sd-spec">'+moduleInfo(catalog[selectedModule],selectedGrade,[h[3]+d.extra-used[0],h[4]+d.extra-used[1]])+'</div>'+'<label>Fitting grade<select data-field="grade">'+permitted(catalog[selectedModule][0]).map(q=>opt(q,selectedGrade)).join('')+'</select></label>'+button('fit','Install in '+E(activeBay))+'</div>':'')+(fitted.length?fitted.map(entry).join(''):'<p>No modules fitted in this section.</p>')+'</section>'+marketView(catalogOpen,category,selectedGrade,button,opt)+reserveView(d,h,editable,button)+orderView(d,h,editable,button)+'<footer role="status">'+E(notice)+'</footer></div>';
+ organizeShip(root,shipPanel);
  }
  function exportData(){const a=document.createElement('a');const url=URL.createObjectURL(new Blob([JSON.stringify(actorFile(ship),null,2)],{type:'application/json'}));a.href=url;a.download=(ship.name.replace(/[^a-z0-9_-]/gi,'-')||'ship')+'-SHIP-v0.36.0.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
  async function printShip(){const d=ship.system.design,h=hulls.find(row=>row[0]===d.hull);
@@ -3025,7 +3074,7 @@ function shipEditor(root,api){
  else return;
  ship=readShip(next);root.inert=true;await api.save(ship,prev);notice||='Ship record saved.';draw();
  }catch(e){ship=prev;notice=e.message||'The ship could not be saved.';draw()}finally{root.inert=false;busy=false;if(pending){const entry=pending;pending=null;void run(...entry)}}}
- root.onclick=e=>{const el=e.target.closest('[data-ship]');if(el){e.preventDefault();run(el.dataset.ship,el)}};
+ root.onclick=e=>{const tab=e.target.closest('[data-ship-panel]');if(tab){shipPanel=tab.dataset.shipPanel;organizeShip(root,shipPanel);root.querySelectorAll('.cmd-ship-tabs').forEach((nav,i)=>{if(i)nav.remove()});return;}const el=e.target.closest('[data-ship]');if(el){if(el.dataset.ship==='bay')shipPanel='Components';e.preventDefault();run(el.dataset.ship,el)}};
  root.onchange=e=>{const k=e.target.dataset.field;if(k==='grade'){selectedGrade=qualityOf(e.target.value);draw()}else if(k==='marketCategory'){category=e.target.value;draw()}else if(k==='module'){selectedModule=Number(e.target.value);selectedGrade=stockGrades[catalog[selectedModule][0]]||'Regular';draw();root.querySelector('[data-field="module"]')?.focus?.()}else if(k)run(k,e.target)};
  draw();
 }
@@ -3040,6 +3089,8 @@ async function openDesign(){
  const db=await new Promise((resolve,reject)=>{const q=indexedDB.open('astari-ship-design',1);q.onupgradeneeded=()=>q.result.createObjectStore('ships',{keyPath:'id'});q.onblocked=()=>reject(Error('Close the other Ship Design tab and reopen.'));q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)}).catch(()=>null);
  const transact=(mode,action)=>new Promise((resolve,reject)=>{const tx=db.transaction('ships',mode);const q=action(tx.objectStore('ships'));tx.oncomplete=()=>resolve(q.result);tx.onabort=()=>reject(tx.error||Error('Could not save the ship.'))});
  let rows=db?await transact('readonly',s=>s.getAll()):[],idx=0;const make=()=>readShip({type:'ship',name:'Unnamed ship'});
+ try{const selected=localStorage.getItem('astari-ship-selected');idx=Math.max(0,rows.findIndex(row=>row.id===selected));}catch{}
+ const rememberShip=()=>{try{localStorage.setItem('astari-ship-selected',rows[idx].id)}catch{}};
  if(!rows.length){const first={id:crypto.randomUUID(),doc:make()};await persistFirst(first);rows=[first]} async function persistFirst(row){if(db)await transact('readwrite',s=>s.put(row))}
  const select=s=>'<option value="'+s.id+'" '+(s===rows[idx]?'selected':'')+'>'+escapeShip(s.doc.name)+' · '+escapeShip(s.doc.system.design.hull)+' · '+(rows.indexOf(s)+1)+'</option>';
  async function put(row,previous){
@@ -3048,9 +3099,9 @@ async function openDesign(){
  const mount=document.createElement('div');dialog.replaceChildren(mount);
  shipEditor(mount,{art:illustration,editable:true,close:()=>{const previous=window.history.state?.astariYardFrom;if(previous)window.history.back();else location.replace('#rulebook')},get:()=>rows[idx].doc,save:async(doc,prev)=>{const next={...rows[idx],doc};await put(next,prev);rows[idx]=next},
  register:()=>'<label>Design register <select data-field="selectShip">'+rows.map(select).join('')+'</select></label><button type="button" data-ship="new">New design</button><button type="button" data-ship="import">Import Actor JSON</button><button type="button" data-ship="services">Fleet services</button>'+(!db?'<p>Browser storage unavailable. Export JSON before closing.</p>':''),
- command:async(k,el,file)=>{if(k==='services'){document.querySelector('[data-legacy-services]').click();return true}if(k==='selectShip'){const index=rows.findIndex(x=>x.id===el.value);if(index<0)throw Error('Choose a saved design.');idx=index;return true}
- if(k!=='new'&&k!=='import')return false;let doc=make();if(k==='import'){const f=await file('application/json,.json');if(!f)return true;doc=readShip(JSON.parse(await f.text()))}
- const row={id:crypto.randomUUID(),doc};await put(row);rows.push(row);idx=rows.length-1;return true}});
+ command:async(k,el,file)=>{if(k==='services'){document.querySelector('[data-legacy-services]').click();return true}if(k==='selectShip'){const index=rows.findIndex(x=>x.id===el.value);if(index<0)throw Error('Choose a saved design.');idx=index;rememberShip();return true}
+ if(k!=='new'&&k!=='import')return false;let doc=make();if(k==='new'){doc=await openShipCreator(shipEditor,doc,readShip);if(!doc)return true;}if(k==='import'){const f=await file('application/json,.json');if(!f)return true;doc=readShip(JSON.parse(await f.text()))}
+ const row={id:crypto.randomUUID(),doc};await put(row);rows.push(row);idx=rows.length-1;rememberShip();return true}});
 }
 function enterYard(){
  if(location.hash!=='#shipyard'||yardOpening)return;

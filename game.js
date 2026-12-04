@@ -9423,97 +9423,36 @@ function Noscript() {
   return /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("noscript", { children: '<p class="notice">Enable JavaScript for search, the dice roller and character sheets.</p>' });
 }
 
-// source/game/components/NewOverseerDialog.tsx
-var import_jsx_runtime22 = __toESM(require_jsx_runtime(), 1);
-function NewOverseerDialog() {
-  return /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
-    "dialog",
-    {
-      className: "ag-fleet",
-      id: "new-overseer-dialog",
-      "aria-labelledby": "new-overseer-title",
-      children: /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("form", { id: "new-overseer-form", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("h2", { id: "new-overseer-title", children: "New Overseer" }),
-        /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("label", { children: [
-          "Character name ",
-          /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
-            "input",
-            {
-              name: "pcName",
-              defaultValue: "New Overseer",
-              maxLength: 90,
-              required: true
-            }
-          )
-        ] }),
-        "\n",
-        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("p", { children: "Coordinate surveillance, device access and guidance from the ship. Choose the Operator or AI sheet for this character." }),
-        /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("label", { children: [
-          "Overseer type ",
-          /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("select", { name: "pcType", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("option", { value: "crew", children: "Operator \xB7 Vitality and Focus" }),
-            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("option", { value: "ai", children: "AI \xB7 Integrity and Bandwidth" })
-          ] })
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("label", { children: [
-          "Body or form ",
-          /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
-            "input",
-            {
-              name: "pcForm",
-              list: "ag-new-forms",
-              placeholder: "Choose or enter a form",
-              maxLength: 70
-            }
-          )
-        ] }),
-        "\n",
-        /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("datalist", { id: "ag-new-forms", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("option", { children: "Person" }),
-          /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("option", { children: "AI" }),
-          /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("option", { children: "Robot" }),
-          /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("option", { children: "Android" }),
-          /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("option", { children: "Cyborg" })
-        ] }),
-        "\n",
-        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("p", { children: "Any character form can use either sheet." }),
-        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("button", { type: "submit", children: "Create Overseer" }),
-        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("button", { type: "button", id: "cancel-overseer", children: "\u2190 Back to characters" })
-      ] })
-    }
-  );
-}
-
 // source/game/components/Footer.tsx
-var import_jsx_runtime23 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime22 = __toESM(require_jsx_runtime(), 1);
 function Footer() {
-  return /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("footer", { className: "edition-signature", children: "Created by Sir Jaughn \xB7 Astari Gemini" });
+  return /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("footer", { className: "edition-signature", children: "Created by Sir Jaughn \xB7 Astari Gemini" });
 }
 
 // source/game/components/ContractBrief.tsx
-var import_jsx_runtime24 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime23 = __toESM(require_jsx_runtime(), 1);
 function ContractBrief() {
-  return /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("dialog", { id: "contract-brief", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("div", { className: "contract-section-head", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("h2", { children: "Mission briefing" }),
-      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("button", { id: "contract-brief-close", type: "button", children: "Close" })
+  return /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("dialog", { id: "contract-brief", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("div", { className: "contract-section-head", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("h2", { children: "Mission briefing" }),
+      /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("button", { id: "contract-brief-close", type: "button", children: "Close" })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("div", { id: "contract-brief-body" })
+    /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("div", { id: "contract-brief-body" })
   ] });
 }
 
 // source/game/components/ContractAuth.tsx
-var import_jsx_runtime25 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime24 = __toESM(require_jsx_runtime(), 1);
 function ContractAuth() {
-  return /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("dialog", { id: "contract-auth", children: /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)("form", { id: "contract-auth-form", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)("div", { className: "contract-section-head", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("h2", { children: "Admin" }),
-      /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("button", { id: "contract-auth-close", type: "button", children: "Cancel" })
+  return /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dialog", { id: "contract-auth", children: /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("form", { id: "contract-auth-form", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("div", { className: "contract-section-head", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("h2", { children: "Admin" }),
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("button", { id: "contract-auth-close", type: "button", children: "Cancel" })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("p", { id: "contract-auth-desc" }),
-    /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)("label", { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("p", { id: "contract-auth-desc" }),
+    /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("label", { children: [
       "Admin passphrase",
-      /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(
         "input",
         {
           name: "password",
@@ -9524,8 +9463,8 @@ function ContractAuth() {
         }
       )
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("p", { id: "contract-auth-status", role: "status" }),
-    /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("p", { id: "contract-auth-status", role: "status" }),
+    /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(
       "button",
       {
         type: "submit",
@@ -9538,35 +9477,34 @@ function ContractAuth() {
 }
 
 // source/game/components/ContractMapDialog.tsx
-var import_jsx_runtime26 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime25 = __toESM(require_jsx_runtime(), 1);
 function ContractMapDialog() {
-  return /* @__PURE__ */ (0, import_jsx_runtime26.jsxs)("dialog", { id: "contract-map-dialog", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime26.jsxs)("div", { className: "contract-section-head", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime26.jsx)("h2", { id: "contract-map-title", children: "Available missions" }),
-      /* @__PURE__ */ (0, import_jsx_runtime26.jsx)("button", { type: "button", id: "contract-map-close", children: "Close" })
+  return /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)("dialog", { id: "contract-map-dialog", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)("div", { className: "contract-section-head", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("h2", { id: "contract-map-title", children: "Available missions" }),
+      /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("button", { type: "button", id: "contract-map-close", children: "Close" })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime26.jsx)("div", { id: "contract-map-list" })
+    /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("div", { id: "contract-map-list" })
   ] });
 }
 
 // source/game/Layout.tsx
-var import_jsx_runtime27 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime26 = __toESM(require_jsx_runtime(), 1);
 function Layout() {
-  return /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)(import_jsx_runtime27.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(GeminiBackdrop, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(SkipLink, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Header, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(MainContent, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(SearchDialog, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(WeaponDialog, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(StatDialog, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Noscript, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(NewOverseerDialog, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Footer, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(ContractBrief, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(ContractAuth, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(ContractMapDialog, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(BackToTop, {})
+  return /* @__PURE__ */ (0, import_jsx_runtime26.jsxs)(import_jsx_runtime26.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(GeminiBackdrop, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(SkipLink, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(Header, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(MainContent, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(SearchDialog, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(WeaponDialog, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(StatDialog, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(Noscript, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(Footer, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(ContractBrief, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(ContractAuth, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(ContractMapDialog, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(BackToTop, {})
   ] });
 }
 
@@ -9737,6 +9675,346 @@ function syncSheetOverview(root, c, max) {
   const badge = root.querySelector(".readiness-badge");
   badge.textContent = c.resources[key] > 0 ? "READY" : "RECOVERY REQUIRED";
   badge.dataset.ready = String(c.resources[key] > 0);
+}
+
+// source/game/command-dashboard.js
+var html = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var pct = (value, max) => Math.max(0, Math.min(100, max ? value / max * 100 : 0));
+function resourceBar(label, value, max, note = "") {
+  return `<div class="cmd-resource"><div><span>${html(label)}</span><strong>${html(value)}${max == null ? "" : `<small> / ${html(max)}</small>`}</strong></div>${max == null ? "" : `<meter min="0" max="${Math.max(1, max)}" value="${Math.max(0, value)}" aria-label="${html(label)}"></meter>`}${note ? `<small>${html(note)}</small>` : ""}</div>`;
+}
+function radar(scores, effective = scores) {
+  const entries = Object.entries(scores), n = entries.length;
+  const point = (i, value) => {
+    const a = i * Math.PI * 2 / n - Math.PI / 2;
+    return [130 + Math.cos(a) * value, 118 + Math.sin(a) * value];
+  };
+  const points = (values) => entries.map(([key], i) => point(i, pct(values[key], 100) * 0.8).join(",")).join(" ");
+  return `<div class="cmd-radar"><svg viewBox="0 0 260 245" role="img" aria-label="Base and effective attributes: ${html(entries.map(([k, v]) => k + " " + v + " / " + effective[k]).join(", "))}">${[20, 40, 60, 80].map((r) => `<polygon points="${entries.map((_, i) => point(i, r).join(",")).join(" ")}" class="radar-grid"/>`).join("")}${entries.map(([key], i) => {
+    const [x, y] = point(i, 104);
+    return `<line x1="130" y1="118" x2="${point(i, 80)[0]}" y2="${point(i, 80)[1]}" class="radar-grid"/><text x="${x}" y="${y}" text-anchor="middle">${html(key)}</text>`;
+  }).join("")}<polygon class="radar-base" points="${points(scores)}"/><polygon class="radar-effective" points="${points(effective)}"/></svg><div class="cmd-stat-key"><span>Base</span><span>Effective</span></div></div>`;
+}
+function bodyMap(c, kind) {
+  const sites = { Head: [150, 58], Torso: [150, 157], Arms: [104, 200], Legs: [131, 320] };
+  const augmentations = (c.supplies || []).filter((row) => /Cybernetics|Implants/.test(row.department || "") && sites[c.augmentationSites?.[row.name]]);
+  if (kind === "ai") return `<svg viewBox="0 0 300 370" class="cmd-avatar-svg" aria-hidden="true"><g class="core-orbits"><circle cx="150" cy="180" r="110"/><ellipse cx="150" cy="180" rx="70" ry="120" transform="rotate(35 150 180)"/><ellipse cx="150" cy="180" rx="70" ry="120" transform="rotate(-35 150 180)"/><circle cx="150" cy="180" r="70" stroke-dasharray="3 9"/></g><path d="m150 130 44 25v50l-44 25-44-25v-50z" class="core-crystal"/><path d="m150 130v100m-44-75 44 25 44-25m-44 25v50"/><circle cx="150" cy="180" r="11" class="core-light"/></svg>`;
+  return `<svg viewBox="0 0 300 420" class="cmd-avatar-svg" aria-hidden="true"><g class="body-grid"><path d="M40 80h220M40 160h220M40 240h220M40 320h220M75 30v355M150 30v355M225 30v355"/></g><g class="body-outline"><path d="M131 43q19-14 38 0l5 32-13 19h-22l-13-19zM138 96h24l33 15 9 68-18 51-7 47h-58l-7-47-18-51 9-68zM104 113l-19 8-22 90 7 59 16 1 2-62 26-48M196 113l19 8 22 90-7 59-16 1-2-62-26-48M121 277l-6 50-4 62h25l14-101 14 101h25l-4-62-6-50M109 389h29v14h-36zM162 389h29l7 14h-36z"/><path d="m119 121 31 16 31-16-5 57-26 15-26-15zM129 205h42l-6 43h-30z" class="body-armor"/><path d="M150 96v173M120 277h60M131 63h38"/></g>${augmentations.map((row) => {
+    const [x, y] = sites[c.augmentationSites[row.name]];
+    return `<circle cx="${x}" cy="${y}" r="6" class="augment-node"/>`;
+  }).join("")}</svg>`;
+}
+var jump = (label, target, sub = "") => `<button type="button" class="cmd-slot" data-sheet-jump="${target}"><span>${html(label)}</span>${sub ? `<small>${html(sub)}</small>` : ""}<b aria-hidden="true">\u2197</b></button>`;
+function commandDashboard(c, context) {
+  const { max, klass, effective, skills, catalog, target, overseer, peers = [], armor } = context;
+  const ai = c.role === "ai", kind = overseer ? "overseer" : ai ? "ai" : "operator";
+  const inventory = (c.supplies || []).map((row) => ({ ...row, department: catalog.get(row.name)?.system.department || "Equipment" }));
+  const cyber = inventory.filter((row) => /Cybernetics|Implants/.test(row.department));
+  const host = peers.find((peer) => peer.id === c.host || peer.name === c.host);
+  const status = [c.activeStim && `${c.activeStim} \xB7 ${c.activeStimRounds} turns`, c.temporaryHP?.value && `${c.temporaryHP.value} temporary HP \xB7 \u2212${c.temporaryHP.decay}/turn`, c.resources.wounds && `${c.resources.wounds} Wounds`, c.resources.trace && `${c.resources.trace} Trace`].filter(Boolean);
+  const trained = skills.map((s, index) => ({ ...s, index, rank: c.skills[s.name] || 0 })).filter((s) => s.rank > 0);
+  return `<section class="command-dashboard" data-entity="${kind}" aria-label="${kind} command dashboard">
+    <div class="cmd-topline"><span>${overseer ? "TACTICAL COMMAND" : ai ? "COGNITIVE CORE" : "PERSONNEL SYSTEM"} / LIVE DOSSIER</span><span>${html(klass.name)} \xB7 LV ${c.rank}</span></div>
+    <div class="cmd-layout"><div class="cmd-column">
+      <section class="cmd-panel"><h3>${ai ? "System resources" : "Vitals & protection"}</h3>${resourceBar(ai ? "Integrity" : "Vitality", c.resources[ai ? "integrity" : "vitality"], max[ai ? "integrity" : "vitality"])}${resourceBar(ai ? "Bandwidth" : "Focus", c.resources[ai ? "bandwidth" : "focus"], max[ai ? "bandwidth" : "focus"])}${ai ? resourceBar("Trace", c.resources.trace, max.trace) : resourceBar("Effective Armor", armor, null, "Base " + c.resources.armor + " \xB7 Worn " + (c.wornRating ?? 0))}${jump("Manage resources", "Resources", "Damage, recovery & temporary HP")}</section>
+      <section class="cmd-panel"><h3>${ai ? "Processing profile" : "Attribute profile"}</h3>${radar(c.scores, effective)}<div class="cmd-score-list">${Object.entries(c.scores).map(([k, v]) => `<span title="Base ${v}; modifier ${effective[k] - v}">${html(k)}<b>${effective[k]}</b><small>${v} ${effective[k] - v >= 0 ? "+" : ""}${effective[k] - v}</small></span>`).join("")}</div>${jump("Distribute attributes", "Attributes")}</section>
+    </div><div class="cmd-center"><div class="cmd-entity-stage" data-armored="${Boolean(c.loadout?.armor)}" data-core-state="${c.resources[ai ? "integrity" : "vitality"] > 0 ? "ready" : "offline"}"><div class="cmd-stage-label">${html(c.embodiment || (ai ? "AI core" : "Operator body"))}<span>${html(c.path)}</span></div>${bodyMap({ ...c, supplies: inventory }, ai ? "ai" : "operator")}<div class="cmd-stage-hotspots"><button type="button" data-sheet-jump="Weapons" aria-label="Manage weapon hardpoints" title="Manage weapon hardpoints">+</button><button type="button" data-sheet-jump="Inventory" aria-label="Manage armor and augmentations" title="Manage armor and augmentations">+</button></div>${c.portrait ? `<img class="cmd-portrait" src="${html(c.portrait)}" alt="${html(c.name)} portrait">` : ""}<div class="cmd-stage-footer"><span>${c.resources[ai ? "integrity" : "vitality"] > 0 ? "\u25CF OPERATIVE" : "\u25CB RECOVERY REQUIRED"}</span><strong>${html(c.name)}</strong><small>${ai ? html(c.mode) : "Body load \xB7 " + inventory.reduce((n, r) => n + r.qty, 0) + " stored items"}</small></div></div>
+      <div class="cmd-loadout">${(c.weapons || []).map((w) => jump(w.name, "Weapons", w.damageDice + " " + w.damageType + " \xB7 " + w.range)).join("") || jump(ai ? "No readied armaments" : "Weapon hardpoints", "Weapons", "Create or ready a weapon")}${jump(ai ? "Hardware & software" : c.loadout?.armor?.name || "Armor & equipment", "Inventory", c.loadout?.armor ? "Armor " + armor + " / " + c.loadout.armor.quality : inventory.length + " carried stacks")}${c.loadout?.armor ? '<button type="button" class="cmd-unequip" data-command-unequip>Unequip armor</button>' : ""}${jump(ai ? "Program architecture" : "Augmentation map", "Inventory", cyber.length + " owned augmentations")}</div>
+    </div><div class="cmd-column"><section class="cmd-panel"><h3>${overseer ? "Command network" : ai ? "Operator connection" : "Deployment status"}</h3><dl class="cmd-facts">${ai ? `<dt>Mode</dt><dd>${html(c.mode)}</dd><dt>Assigned host</dt><dd>${html(host?.name || c.host || "Unassigned")}</dd><dt>Link record</dt><dd>${host ? "Roster host resolved" : c.host ? "External host recorded" : "No host recorded"}</dd><dt>Backup</dt><dd>${html(c.backup || "Not recorded")}</dd>` : `<dt>Duty</dt><dd>${overseer ? "Overseer" : "Field team"}</dd><dt>Deployment</dt><dd>${html(c.deployment || "station")}</dd><dt>Confidence</dt><dd>${c.resources.confidence} / ${max.confidence}</dd>`}<dt>Station</dt><dd>${html(c.fleet?.station || "Unassigned")}</dd><dt>Assigned assets</dt><dd>${c.fleet?.ships?.length || 0} ships</dd></dl>${jump("Configure identity & links", "Configure")}${overseer ? '<button type="button" class="cmd-slot" data-open-fleet data-fleet-station>Open command station \u2197</button>' : ""}</section>
+      <section class="cmd-panel"><h3>Active effects</h3><ul class="cmd-status">${status.length ? status.map((s) => `<li>${html(s)}</li>`).join("") : '<li class="cmd-muted">No active tracked effects</li>'}</ul>${jump("Effects & recovery", "Resources")}</section>
+      <section class="cmd-panel"><h3>${ai ? "Installed programs" : "Learned abilities"}</h3><div class="cmd-powers">${(c.powers || []).map((p, i) => `<button type="button" data-known-power="${i}" ${p.system.level > c.rank || p.system.classId && p.system.classId !== c.classId ? "disabled" : ""} title="${html(p.system.description)}"><strong>${html(p.name)}</strong><small>LV ${p.system.level} \xB7 ${p.system.cost} ${ai ? "BW" : "Focus"}</small></button>`).join("") || '<p class="cmd-muted">No learned powers. Choose eligible options in Operations.</p>'}</div>${jump(ai ? "Manage programs" : "Manage abilities", "Actions")}</section></div></div>
+    <section class="cmd-skill-panel cmd-panel"><header><h3>Trained capabilities</h3>${jump("All skills & training", "Skills")}</header><div class="cmd-skills">${trained.map((s) => `<button type="button" data-use-skill="${s.index}" title="${html(s.use)}"><span>${html(s.name)}</span><strong>${target(effective[s.attribute], s.rank)}<small> TN</small></strong><small>${html(s.attribute)} ${effective[s.attribute]} + ${s.rank}</small></button>`).join("") || '<p class="cmd-muted">No trained skills recorded.</p>'}</div></section>
+    ${cyber.length ? `<section class="cmd-panel"><h3>Augmentation register</h3><div class="cmd-augmentations">${cyber.map((r) => `<button type="button" data-sheet-jump="Inventory" data-rarity="${html(r.quality)}"><strong>${html(r.name)}</strong><small>${html(r.department)} \xB7 ${html(r.quality)} \xB7 Owned ${r.qty}</small></button>`).join("")}</div><div class="cmd-augmentation-mapping">${cyber.map((r) => `<label class="cmd-site">${html(r.name)} location<select data-augmentation-site="${html(r.name)}" aria-label="Map ${html(r.name)}">${["Unassigned", "Head", "Torso", "Arms", "Legs"].map((site) => `<option ${site === (c.augmentationSites?.[r.name] || "Unassigned") ? "selected" : ""}>${site}</option>`).join("")}</select></label>`).join("")}</div><p class="cmd-muted">Owned components. Follow each component\u2019s installation, requirements and use rules.</p></section>` : ""}
+    <div class="cmd-progression"><span>LEVEL ${c.rank} / 20 \xB7 ${html(c.path)}</span><progress max="20" value="${c.rank}" aria-label="Character level"></progress>${jump("Progression & specialization", "Advancement")}</div>
+  </section>`;
+}
+function organizeSheet(root, active = "Overview") {
+  const groups2 = ["Overview", "Loadout", "Operations", "Skills", "Progression", "Identity", "Notes"];
+  const stopToTab = { Resources: "Overview", Attributes: "Overview", Weapons: "Loadout", Inventory: "Loadout", Actions: "Operations", Skills: "Skills", Advancement: "Progression", Configure: "Identity", Notes: "Notes" };
+  const nav = root.querySelector(".sheet-jumps");
+  if (!nav) return;
+  nav.setAttribute("aria-label", "Character workspaces");
+  nav.innerHTML = groups2.map((g) => `<button type="button" data-command-tab="${g}" aria-pressed="false">${g}</button>`).join("") + '<button type="button" data-command-tab="All" aria-pressed="false">All information</button>';
+  let current = "Overview";
+  const panels = new Map(groups2.map((g) => [g, document.createElement("div")]));
+  for (const [g, panel] of panels) {
+    panel.className = "cmd-workspace";
+    panel.dataset.workspace = g;
+    panel.setAttribute("role", "region");
+    panel.setAttribute("aria-label", g);
+  }
+  for (const child of [...root.children].slice([...root.children].indexOf(nav) + 1)) {
+    if (child.classList.contains("sheet-actions-bottom")) continue;
+    if (child.classList.contains("command-dashboard") || child.classList.contains("sheet-cockpit") || child.classList.contains("dossier-grid")) current = "Overview";
+    else if (child.dataset.sheetStop) current = stopToTab[child.dataset.sheetStop] || current;
+    else if (child.classList.contains("rules-guide")) current = "Operations";
+    else if (child.classList.contains("sheet-section") && child.querySelector("#profile-mode")) current = "Identity";
+    panels.get(current).append(child);
+  }
+  for (const panel of panels.values()) nav.after(panel);
+  for (const panel of panels.values()) root.insertBefore(panel, root.querySelector(".sheet-actions-bottom"));
+  const editor = document.createElement("details");
+  editor.className = "cmd-editor";
+  editor.innerHTML = "<summary>Resource & attribute controls</summary>";
+  for (const child of [...panels.get("Overview").children]) if (child.matches(".sheet-cockpit,.dossier-grid")) editor.append(child);
+  panels.get("Overview").append(editor);
+  function activate(tab, focus = false) {
+    if (!groups2.includes(tab) && tab !== "All") tab = "Overview";
+    root.dataset.activeCommandTab = tab;
+    try {
+      sessionStorage.setItem("astari-command-tab-" + root.dataset.profileId, tab);
+    } catch {
+    }
+    for (const [g, panel] of panels) panel.hidden = tab !== "All" && g !== tab;
+    if (tab === "All") editor.open = true;
+    for (const button of nav.querySelectorAll("[data-command-tab]")) button.setAttribute("aria-pressed", String(button.dataset.commandTab === tab));
+    if (focus) {
+      const heading = panels.get(tab)?.querySelector("h3,h2");
+      if (heading) {
+        heading.tabIndex = -1;
+        heading.focus({ preventScroll: true });
+      }
+    }
+  }
+  root._activateCommandTab = activate;
+  root._commandStopToTab = stopToTab;
+  activate(active);
+}
+function shipDashboard(ship, hull, fittings, capacities) {
+  const d = ship.system.design;
+  return `<section class="cmd-ship-summary" aria-label="Ship operational dashboard"><div class="cmd-topline"><span>VESSEL COMMAND / LIVE SYSTEMS</span><span>${html(hull[0])}</span></div><div class="cmd-ship-metrics">${resourceBar("Hull integrity", d.integrity, capacities.hull)}${resourceBar("Power allocated", capacities.powerUsed, capacities.power)}${resourceBar("Module blocks", capacities.blocksUsed, capacities.blocks)}${resourceBar("Online components", d.fittings.filter((f) => f.condition > 0).length, d.fittings.length)}</div><div class="cmd-ship-systems">${d.fittings.map((f, i) => `<button type="button" data-ship="bay" data-bay="${html(f.section)}" class="cmd-system" data-online="${f.condition > 0}" data-rarity="${html(f.quality)}"><span>${html(f.section)}</span><strong>${html(f.module)}</strong><meter min="0" max="100" value="${f.condition}" aria-label="${html(f.module)} condition"></meter><small>${f.condition}% \xB7 ${f.condition > 0 ? "Online" : "Offline"} \xB7 ${html(f.quality)}</small></button>`).join("") || '<p class="cmd-muted">No installed components. Select a blueprint section to install a fitting.</p>'}</div>${d.combat?.active ? `<p class="cmd-alert">Encounter active \xB7 Round ${d.combat.round} \xB7 ${d.combat.orders.length} pending crew orders</p>` : ""}</section>`;
+}
+function organizeShip(root, active = "Overview") {
+  const container = root.querySelector(".ship-design");
+  if (!container) return;
+  container.querySelector(".cmd-ship-tabs")?.remove();
+  const names = ["Overview", "Components", "Crew operations", "Reserve & refit", "Commissioning", "All information"];
+  const nav = document.createElement("nav");
+  nav.className = "cmd-ship-tabs";
+  nav.setAttribute("aria-label", "Ship workspaces");
+  nav.innerHTML = names.map((name) => `<button type="button" data-ship-panel="${name}" aria-pressed="${name === active}">${name}</button>`).join("");
+  container.querySelector(".sd-feedback").after(nav);
+  let order = 0;
+  for (const child of container.children) {
+    let group;
+    if (child.matches(".cmd-ship-summary,.sd-body")) group = "Overview";
+    else if (child.matches(".ship-combat")) group = "Crew operations";
+    else if (child.matches(".sd-mods,.sd-market")) group = "Components";
+    else if (child.matches(".sd-order")) group = order++ === 0 ? "Reserve & refit" : "Commissioning";
+    if (group) {
+      child.dataset.shipWorkspace = group;
+      child.hidden = active !== "All information" && active !== group;
+    }
+  }
+}
+
+// source/game/character-creator.js
+function openCharacterCreator(api) {
+  const { model, game, normalize, normalizeWeapon, market, damageFormula, illustration, onCreate } = api;
+  const steps = ["Identity", "Attributes", "Training", "Loadout", "Review"];
+  const dialog = document.createElement("dialog");
+  dialog.id = "character-creator";
+  dialog.className = "command-creator";
+  dialog.setAttribute("aria-labelledby", "creator-title");
+  let step = 0, role = api.role, selectedEquipment = [], selectedPowers = [];
+  const firstClass = () => model.classes.find((k) => k.role === role && !k.legacy);
+  let draft = { role, name: api.overseer ? "New Overseer" : role === "ai" ? "New AI" : "New Operator", classId: firstClass().id, path: firstClass().paths[0], scores: { ...game.scores[role] }, skills: {}, embodiment: role === "ai" ? "AI" : "Person", duty: api.overseer ? "overseer" : "field" };
+  const klass = () => model.classes.find((k) => k.id === draft.classId);
+  const powers = () => model.catalog.filter((p) => p.type === (role === "ai" ? "program" : "ability") && p.system.level === 1 && (!p.system.classId || p.system.classId === draft.classId));
+  function defaults() {
+    draft.skills = Object.fromEntries(klass().trained.slice(0, 3).map((s) => [s, 15]));
+    selectedPowers = powers().slice(0, 2).map((p) => p.name);
+  }
+  defaults();
+  const stock = model.catalog.filter((p) => ["weapon", "armor", "gear"].includes(p.type) && !p.system.tags?.startsWith("Ship module,") && p.system.stockGrade !== "Archeo-tech");
+  const option = (v, label, selected) => `<option value="${html(v)}" ${v === selected ? "selected" : ""}>${html(label)}</option>`;
+  function candidate() {
+    const supplies = selectedEquipment.map(({ name, quality }) => ({ name, quality, qty: 1, unit: 0 }));
+    const weapons = selectedEquipment.filter((r) => stock.find((p) => p.name === r.name)?.type === "weapon").map((r) => {
+      const item = stock.find((p) => p.name === r.name), s = market.stats(item, r.quality);
+      return normalizeWeapon({ ...item.system, ...s, name: item.name, quality: r.quality, damageDice: damageFormula(s.base) }, role);
+    });
+    const armor = selectedEquipment.find((r) => stock.find((p) => p.name === r.name)?.type === "armor");
+    return normalize({
+      ...draft,
+      role,
+      rank: 1,
+      powers: powers().filter((p) => selectedPowers.includes(p.name)),
+      supplies,
+      weapons,
+      wornRating: armor && role === "crew" ? market.stats(stock.find((p) => p.name === armor.name), armor.quality).rating : null,
+      loadout: armor && role === "crew" ? { armor } : void 0
+    });
+  }
+  function problems() {
+    const errors = [];
+    if (!draft.name.trim()) errors.push("Enter a character name.");
+    if (!klass() || !klass().paths.includes(draft.path)) errors.push("Choose a valid class and specialization.");
+    if (Object.values(draft.scores).sort((a, b) => a - b).join(",") !== Object.values(game.scores[role]).sort((a, b) => a - b).join(",")) errors.push("Distribute the starting attribute values once each: " + Object.values(game.scores[role]).join(", ") + ".");
+    const count = Object.values(draft.skills).filter((v) => v > 0).length;
+    if (count < 3 || count > game.slotsFor(1)[0].max) errors.push("Choose 3 to " + game.slotsFor(1)[0].max + " trained skills.");
+    if (selectedPowers.length !== 2) errors.push("Choose two level 1 " + (role === "ai" ? "programs" : "abilities") + ".");
+    if (selectedEquipment.filter((r) => stock.find((p) => p.name === r.name)?.type === "weapon").length > 2) errors.push("Choose at most two readied weapons.");
+    if (selectedEquipment.filter((r) => stock.find((p) => p.name === r.name)?.type === "armor").length > 1) errors.push("Choose one armor suit.");
+    return errors;
+  }
+  function preview() {
+    const c = candidate(), limits = game.limits(c, klass());
+    dialog.querySelector(".creator-preview").innerHTML = `<div class="cmd-topline"><span>LIVE ${api.overseer ? "COMMAND" : role === "ai" ? "CORE" : "OPERATOR"} PREVIEW</span></div><h3>${html(draft.name || "Unnamed character")}</h3><p>${html(klass().name)} \xB7 ${html(draft.path)}</p><div class="creator-entity" data-entity="${role === "ai" ? "ai" : "operator"}">${bodyMap(c, role === "ai" ? "ai" : "operator")}</div>${radar(c.scores)}${resourceBar(role === "ai" ? "Integrity" : "Vitality", c.resources[role === "ai" ? "integrity" : "vitality"], limits[role === "ai" ? "integrity" : "vitality"])}${resourceBar(role === "ai" ? "Bandwidth" : "Focus", c.resources[role === "ai" ? "bandwidth" : "focus"], limits[role === "ai" ? "bandwidth" : "focus"])}<div class="creator-load-preview">${selectedEquipment.map((r) => `<span data-rarity="${html(r.quality)}">${html(r.name)}<small>${html(market.detail(stock.find((p) => p.name === r.name), r.quality))}</small></span>`).join("") || "<p>No starting equipment selected.</p>"}</div><p class="cmd-muted">${selectedPowers.length} learned ${role === "ai" ? "programs" : "abilities"} \xB7 ${Object.values(draft.skills).filter((v) => v > 0).length} trained skills</p>`;
+  }
+  function body() {
+    if (step === 0) return `<label>Character name<input name="creatorName" maxlength="90" required value="${html(draft.name)}"></label>${api.overseer ? `<label>Underlying sheet<select name="creatorRole">${option("crew", "Operator \xB7 Vitality and Focus", role)}${option("ai", "AI \xB7 Integrity and Bandwidth", role)}</select></label>` : ""}<label>Body or form<input name="creatorForm" maxlength="70" value="${html(draft.embodiment)}"></label><label>Class<select name="creatorClass">${model.classes.filter((k) => k.role === role && !k.legacy).map((k) => option(k.id, k.name, draft.classId)).join("")}</select></label><label>Specialization<select name="creatorPath">${klass().paths.map((p) => option(p, p, draft.path)).join("")}</select></label>${role === "ai" ? `<label>Host or assigned Operator<input name="creatorHost" maxlength="180" value="${html(draft.host || "")}" placeholder="Optional host name or roster ID"></label>` : '<p class="cmd-muted">Starting gear is issued equipment. It does not spend credits or count as a shop purchase.</p>'}`;
+    if (step === 1) return `<h3>Distribute your starting values</h3><p>Use each starting value once: ${Object.values(game.scores[role]).join(", ")}. The preview calculates class resources as you edit.</p><div class="creator-attributes">${Object.entries(draft.scores).map(([key, value]) => `<label title="${html(game.attributes[key])}">${html(key)}<input type="number" min="0" max="100" step="1" data-creator-score="${key}" value="${value}"><small>${html(game.attributes[key])}</small></label>`).join("")}</div><button type="button" data-creator-reset>Reset distribution</button>`;
+    if (step === 2) return `<h3>Skills & ${role === "ai" ? "programs" : "abilities"}</h3><p>Choose 3\u2013${game.slotsFor(1)[0].max} trained skills and two level 1 ${role === "ai" ? "programs" : "abilities"}.</p><h4>Skill training</h4><div class="creator-choices">${model.skills[role].map((s) => `<label class="creator-choice"><input type="checkbox" data-creator-skill="${html(s.name)}" ${draft.skills[s.name] ? "checked" : ""}><span><strong>${html(s.name)}</strong><small>${html(s.attribute)} \xB7 ${klass().trained.includes(s.name) ? "Class skill" : "Additional skill"}</small></span></label>`).join("")}</div><h4>${role === "ai" ? "Program slots" : "Ability slots"}</h4><div class="creator-choices">${powers().map((p) => `<label class="creator-choice" title="${html(p.system.description)}"><input type="checkbox" data-creator-power="${html(p.name)}" ${selectedPowers.includes(p.name) ? "checked" : ""}><span><strong>${html(p.name)}</strong><small>${p.system.cost} ${role === "ai" ? "BW" : "Focus"} \xB7 ${html(p.system.timing)}</small><small>${html(p.system.description)}</small></span></label>`).join("")}</div>`;
+    if (step === 3) return `<h3>Starting loadout</h3><p>Choose issued gear, then inspect its statistics. Augmentations retain their listed requirements and use rules.</p><label>Find equipment<input type="search" name="creatorFind" placeholder="Name or department"></label><label>Equipment<select name="creatorItem">${stock.map((p) => option(p.name, p.name + " \xB7 " + p.system.department, "")).join("")}</select></label><label>Grade<select name="creatorGrade">${market.allowed(stock[0]).map((q) => option(q, q, "Regular")).join("")}</select></label><div class="creator-comparison"></div><button type="button" data-creator-add>Add to loadout</button><div class="creator-equipment">${selectedEquipment.map((r, i) => `<div data-rarity="${html(r.quality)}"><strong>${html(r.name)}</strong><small>${html(r.quality)}</small><button type="button" data-creator-remove="${i}" aria-label="Remove ${html(r.name)}">Remove</button></div>`).join("") || "<p>No starting equipment selected.</p>"}</div>`;
+    const c = candidate(), issues = problems();
+    return `<h3>Review ${html(draft.name)}</h3><p>${html(klass().name)} / ${html(draft.path)} \xB7 ${api.overseer ? "Overseer duty" : role === "ai" ? "AI core" : "Operator"} \xB7 Level 1</p><dl class="cmd-facts">${Object.entries(c.scores).map(([k, v]) => `<dt>${html(k)}</dt><dd>${v}</dd>`).join("")}</dl><h4>Training</h4><p>${html(Object.entries(draft.skills).filter(([, v]) => v > 0).map(([k]) => k).join(", "))}</p><h4>${role === "ai" ? "Programs" : "Abilities"}</h4><p>${html(selectedPowers.join(", "))}</p><h4>Issued loadout</h4><p>${html(selectedEquipment.map((r) => r.name + " (" + r.quality + ")").join(", ") || "No equipment")}</p><div class="creator-validation" role="status">${issues.length ? "<ul>" + issues.map((e) => "<li>" + html(e) + "</li>").join("") : "All required selections are valid. Ready to create."}</div><button type="button" class="primary" data-creator-commit ${issues.length ? "disabled" : ""}>Create ${api.overseer ? "Overseer" : role === "ai" ? "AI" : "Operator"}</button>`;
+  }
+  function comparison() {
+    const box = dialog.querySelector(".creator-comparison");
+    if (!box) return;
+    const item = stock.find((p) => p.name === dialog.querySelector("[name=creatorItem]").value);
+    if (!item) {
+      box.textContent = "No matching equipment.";
+      return;
+    }
+    const grade = dialog.querySelector("[name=creatorGrade]").value;
+    const armor = selectedEquipment.find((r) => stock.find((p) => p.name === r.name)?.type === "armor");
+    const current = armor ? market.stats(stock.find((p) => p.name === armor.name), armor.quality).rating : klass().armor || 0;
+    box.innerHTML = `<div class="stock-heading">${illustration?.(item.system.department, item.type) || ""}<strong>${html(item.name)}</strong></div><p>${html(item.system.description)}</p><p>${html(market.detail(item, grade))}</p><small>Requires ${html(item.system.requirement || "standard access")}</small>${item.type === "armor" ? `<p>Armor comparison: ${current} \u2192 ${market.stats(item, grade).rating}</p>` : ""}`;
+  }
+  function draw() {
+    dialog.innerHTML = `<header class="creator-header"><div><p class="eyebrow">ASTARI / PERSONNEL FABRICATION</p><h2 id="creator-title">Create ${api.overseer ? "Overseer" : role === "ai" ? "AI core" : "Operator"}</h2></div><button type="button" data-creator-cancel aria-label="Cancel character creation">Close \xD7</button></header><nav class="creator-steps" aria-label="Creation steps">${steps.map((s, i) => `<button type="button" data-creator-step="${i}" aria-current="${step === i ? "step" : "false"}">${i + 1}. ${s}</button>`).join("")}</nav><div class="creator-layout"><aside class="creator-preview" aria-label="Live character preview"></aside><section class="creator-fields" aria-label="${steps[step]}">${body()}</section></div><footer><span role="status" class="creator-error"></span><button type="button" data-creator-back ${step === 0 ? "disabled" : ""}>Previous</button>${step < 4 ? '<button type="button" class="primary" data-creator-next>Continue \u2192</button>' : ""}</footer>`;
+    preview();
+    comparison();
+  }
+  dialog.addEventListener("input", (event) => {
+    const el = event.target;
+    if (el.name === "creatorName") draft.name = el.value;
+    else if (el.name === "creatorForm") draft.embodiment = el.value;
+    else if (el.name === "creatorHost") draft.host = el.value;
+    else if (el.dataset.creatorScore) draft.scores[el.dataset.creatorScore] = Number(el.value);
+    else if (el.name === "creatorFind") {
+      const q = el.value.toLowerCase(), select = dialog.querySelector("[name=creatorItem]");
+      select.innerHTML = stock.filter((p) => (p.name + " " + p.system.department).toLowerCase().includes(q)).map((p) => option(p.name, p.name, "")).join("");
+      const item = stock.find((p) => p.name === select.value);
+      dialog.querySelector("[name=creatorGrade]").innerHTML = item ? market.allowed(item).map((q2) => option(q2, q2, "Regular")).join("") : "";
+      comparison();
+      return;
+    } else return;
+    preview();
+  });
+  dialog.addEventListener("change", (event) => {
+    const el = event.target;
+    if (el.name === "creatorRole") {
+      role = el.value;
+      draft = { ...draft, role, classId: firstClass().id, path: firstClass().paths[0], scores: { ...game.scores[role] }, embodiment: role === "ai" ? "AI" : "Person" };
+      selectedEquipment = [];
+      defaults();
+      draw();
+    } else if (el.name === "creatorClass") {
+      draft.classId = el.value;
+      draft.path = klass().paths[0];
+      defaults();
+      draw();
+    } else if (el.name === "creatorPath") {
+      draft.path = el.value;
+      preview();
+    } else if (el.dataset.creatorSkill) {
+      draft.skills[el.dataset.creatorSkill] = el.checked ? 15 : 0;
+      preview();
+    } else if (el.dataset.creatorPower) {
+      selectedPowers = selectedPowers.filter((p) => p !== el.dataset.creatorPower);
+      if (el.checked) selectedPowers.push(el.dataset.creatorPower);
+      preview();
+    } else if (el.name === "creatorItem") {
+      const item = stock.find((p) => p.name === el.value);
+      dialog.querySelector("[name=creatorGrade]").innerHTML = market.allowed(item).map((q) => option(q, q, "Regular")).join("");
+      comparison();
+    } else if (el.name === "creatorGrade") comparison();
+  });
+  dialog.addEventListener("click", (event) => {
+    const b = event.target.closest("button");
+    if (!b) return;
+    if (b.hasAttribute("data-creator-cancel")) {
+      dialog.close();
+      return;
+    }
+    if (b.dataset.creatorStep != null) step = Number(b.dataset.creatorStep);
+    else if (b.hasAttribute("data-creator-next")) step = Math.min(4, step + 1);
+    else if (b.hasAttribute("data-creator-back")) step = Math.max(0, step - 1);
+    else if (b.hasAttribute("data-creator-reset")) draft.scores = { ...game.scores[role] };
+    else if (b.hasAttribute("data-creator-add")) {
+      const select = dialog.querySelector("[name=creatorItem]"), item = stock.find((p) => p.name === select.value);
+      if (!item) return;
+      const quality = dialog.querySelector("[name=creatorGrade]").value;
+      if (!selectedEquipment.some((r) => r.name === item.name)) selectedEquipment.push({ name: item.name, quality });
+    } else if (b.dataset.creatorRemove != null) selectedEquipment.splice(Number(b.dataset.creatorRemove), 1);
+    else if (b.hasAttribute("data-creator-commit")) {
+      const issues = problems();
+      if (issues.length) {
+        dialog.querySelector(".creator-error").textContent = issues.join(" ");
+        return;
+      }
+      onCreate(candidate());
+      dialog.close();
+      return;
+    } else return;
+    draw();
+    dialog.querySelector(".creator-fields h3, .creator-fields input")?.focus({ preventScroll: true });
+  });
+  dialog.addEventListener("close", () => {
+    dialog.remove();
+    api.returnFocus?.focus();
+  }, { once: true });
+  document.body.append(dialog);
+  draw();
+  dialog.showModal();
+  dialog.querySelector("[name=creatorName]").focus();
+}
+function openShipCreator(render, initial, validate) {
+  return new Promise((resolve) => {
+    const dialog = document.createElement("dialog");
+    dialog.className = "command-creator ship-creator";
+    dialog.id = "ship-creator";
+    dialog.setAttribute("aria-labelledby", "ship-creator-title");
+    dialog.innerHTML = '<header class="creator-header"><div><p class="eyebrow">ASTARI / VESSEL FABRICATION</p><h2 id="ship-creator-title">Create ship</h2></div><button type="button" data-cancel-ship>Cancel</button></header><p>Build your hull and fittings in the live designer. The design is saved only after final review.</p><div class="ship-creator-mount"></div><section class="ship-creator-review" hidden></section><p class="creator-error" role="status"></p><footer><button type="button" data-review-ship>Review design \u2192</button><button type="button" class="primary" data-create-ship hidden>Create ship</button></footer>';
+    let draft = structuredClone(initial), result = null, revision = 0;
+    render(dialog.querySelector(".ship-creator-mount"), { get: () => draft, editable: true, save: async (next) => {
+      draft = next;
+      revision++;
+      dialog.querySelector("[data-create-ship]").hidden = true;
+      dialog.querySelector(".ship-creator-review").hidden = true;
+    } });
+    dialog.querySelector("[data-cancel-ship]").onclick = () => dialog.close();
+    dialog.querySelector("[data-review-ship]").onclick = () => {
+      try {
+        draft = validate(draft);
+        if (!draft.name.trim() || draft.name === "Unnamed ship") throw Error("Enter a registered ship name before creating the design.");
+        const box = dialog.querySelector(".ship-creator-review");
+        box.hidden = false;
+        box.innerHTML = `<h3>Review ${html(draft.name)}</h3><p>${html(draft.system.design.hull)} \xB7 ${draft.system.design.fittings.length} installed modules \xB7 Hull ${draft.system.design.integrity}</p><ul>${draft.system.design.fittings.map((f) => `<li>${html(f.section)}: ${html(f.module)} \xB7 ${html(f.quality)}</li>`).join("")}</ul>`;
+        const commit = dialog.querySelector("[data-create-ship]");
+        commit.hidden = false;
+        commit.dataset.revision = String(revision);
+        dialog.querySelector(".creator-error").textContent = "Review complete. Create ship to save this design.";
+        commit.focus();
+      } catch (error) {
+        dialog.querySelector(".creator-error").textContent = error.message;
+      }
+    };
+    dialog.querySelector("[data-create-ship]").onclick = (event) => {
+      if (Number(event.target.dataset.revision) !== revision) return;
+      result = validate(draft);
+      dialog.close();
+    };
+    dialog.addEventListener("close", () => {
+      dialog.remove();
+      resolve(result);
+    }, { once: true });
+    document.body.append(dialog);
+    dialog.showModal();
+  });
 }
 
 // source/game/runtime.js
@@ -10710,6 +10988,8 @@ function initializeGame() {
           pins: Tactical.pins(raw.pins),
           shellBay: Tactical.bay(role === "ai" ? raw.shellBay : null),
           wornRating: role === "crew" && raw.wornRating != null ? base.clamp(base.integer(raw.wornRating), 0, 20) : null,
+          loadout: { armor: raw.loadout?.armor && typeof raw.loadout.armor.name === "string" ? { name: shortText(raw.loadout.armor.name, 90), quality: base.qualities.includes(raw.loadout.armor.quality) ? raw.loadout.armor.quality : "Regular" } : null },
+          augmentationSites: Object.fromEntries(Object.entries(raw.augmentationSites || {}).filter(([name, site]) => name.length <= 90 && ["Unassigned", "Head", "Torso", "Arms", "Legs"].includes(site))),
           mode: modes.includes(raw.mode) ? raw.mode : "Overwatch",
           weapons: []
         };
@@ -11283,6 +11563,17 @@ function initializeGame() {
       storageAvailable = false;
     }
     function save() {
+      for (const character of saved) {
+        if (character.role !== "crew" || !character.loadout?.armor) continue;
+        const selected = character.loadout.armor, owned = character.supplies.find((row) => row.name === selected.name && row.quality === selected.quality) || character.supplies.find((row) => row.name === selected.name), item = model.catalog.find((item2) => item2.name === selected.name && item2.type === "armor");
+        if (owned && item) {
+          character.wornRating = AstariMarket.stats(item, owned.quality).rating;
+          character.loadout.armor = { name: owned.name, quality: owned.quality };
+        } else {
+          character.wornRating = 0;
+          character.loadout.armor = null;
+        }
+      }
       try {
         const next = JSON.stringify({ version: 1, selectedId, characters: saved, mission: board });
         profileStorage.setItem(storageKey, next);
@@ -11294,6 +11585,7 @@ function initializeGame() {
       storageText();
       renderPlayerHud();
       if (chosen()) syncSheetOverview(byId("sheet-content"), chosen(), game.limits(chosen(), classes.get(chosen().classId)));
+      if (chosen()) syncCommandSurface(chosen());
     }
     function storageText() {
       byId("storage-status").textContent = storageAvailable ? profileStorage === localStorage ? "Characters save in this browser." : "Characters are queued for cloud saving. Check the portal sync status." : "Browser storage is unavailable. Export your characters to keep them.";
@@ -11743,7 +12035,7 @@ function initializeGame() {
     }
     function renderWeapons(character) {
       byId("weapon-list").innerHTML = character.weapons.length ? character.weapons.map(
-        (weapon) => '<article class="weapon-card"><div class="weapon-artwork"><span aria-hidden="true">\u25C7</span>' + (weapon.img ? '<img data-weapon-image alt="" loading="lazy" referrerpolicy="no-referrer" src="' + escape2(weapon.img) + '">' : "") + '</div><div class="weapon-card-copy"><strong>' + escape2(weapon.name) + '</strong><p class="hint">' + escape2([weapon.skill, weapon.range, weapon.damageDice + " " + weapon.damageType, weapon.pierce ? "Pierce " + weapon.pierce : ""].filter(Boolean).join(" \xB7 ")) + "</p>" + weaponDetails(weapon) + '</div><div class="weapon-card-actions"><button type="button" class="button small" data-edit-weapon="' + weapon.id + '" aria-label="Edit ' + escape2(weapon.name) + '">Edit</button><button type="button" class="button small" data-roll-weapon="' + weapon.id + '" aria-label="Set up an attack with ' + escape2(weapon.name) + '">Set attack</button></div></article>'
+        (weapon) => '<article class="weapon-card"><div class="weapon-artwork"><span aria-hidden="true">\u25C7</span>' + (weapon.img ? '<img data-weapon-image alt="" loading="lazy" referrerpolicy="no-referrer" src="' + escape2(weapon.img) + '">' : "") + '</div><div class="weapon-card-copy"><strong>' + escape2(weapon.name) + '</strong><p class="hint">' + escape2([weapon.skill, weapon.range, weapon.damageDice + " " + weapon.damageType, weapon.pierce ? "Pierce " + weapon.pierce : ""].filter(Boolean).join(" \xB7 ")) + "</p>" + weaponDetails(weapon) + '</div><div class="weapon-card-actions"><button type="button" class="button small" data-edit-weapon="' + weapon.id + '" aria-label="Edit ' + escape2(weapon.name) + '">Edit</button>' + ((character.supplies || []).some((r) => r.name === weapon.name && r.quality === weapon.quality) ? '<button type="button" class="button small" data-command-unready="' + weapon.id + '" aria-label="Unready ' + escape2(weapon.name) + '">Unready</button>' : "") + '<button type="button" class="button small" data-roll-weapon="' + weapon.id + '" aria-label="Set up an attack with ' + escape2(weapon.name) + '">Set attack</button></div></article>'
       ).join("") : '<p class="hint">No custom weapons yet.</p>';
     }
     const samePower = (a, b) => a.type === b.type && a.name === b.name && (a.system.classId || "") === (b.system.classId || "");
@@ -11838,7 +12130,7 @@ function initializeGame() {
       function ownedRow(r, editable, role) {
         const item = stock.get(r.name), s = item?.system;
         const use = editable && AstariField.canUse(r.name, role) ? `<button type="button" data-ag="field-use" data-id="${r.index}" data-stack="${text(JSON.stringify([r.name, r.quality, r.unit]))}">Use</button>` : "";
-        const remove = editable ? `<button type="button" data-ag="inventory-remove" data-id="${r.index}" data-stack="${text(JSON.stringify([r.name, r.quality, r.unit]))}" aria-label="Remove one ${text(r.name)}">Remove one</button>` : "";
+        const remove = editable ? `${item && ["armor", "weapon"].includes(item.type) ? '<button type="button" data-command-equip="' + r.index + '">' + (item.type === "armor" ? "Equip armor" : "Ready weapon") + "</button>" : ""}<button type="button" data-ag="inventory-remove" data-id="${r.index}" data-stack="${text(JSON.stringify([r.name, r.quality, r.unit]))}" aria-label="Remove one ${text(r.name)}">Remove one</button>` : "";
         return `<li data-bag-key="${text([r.name, r.quality, s?.department].filter(Boolean).join(" ").toLowerCase())}"><div class="owned-line">${stockIllustration(s?.department, item?.type)}<div><strong>${text(r.name)}</strong><small>${text(r.quality)} \xB7 Qty ${r.qty} \xB7 ${r.unit ? "Purchased" : "Issued / recovered"}</small></div></div>${s ? `<p class="ag-kit-facts">${text(AstariMarket.detail(item, r.quality))}</p><details><summary>Effect and requirements</summary>${effectMarkup(s.description)}${guideMarkup(equipmentGuide(item, AstariMarket.detail(item, r.quality)))}</details>` : ""}${use}${remove}</li>`;
       }
       function draw(role, overseer2, bag, editable, readied = [], character = {}) {
@@ -11860,8 +12152,8 @@ function initializeGame() {
       }
       function preview(item, grade) {
         if (!item) return '<p role="status">No matching equipment.</p>';
-        const s = item.system;
-        return `<div class="gear-preview">${stockIllustration(s.department, item.type)}<div><strong>${text(item.name)}</strong>${effectMarkup(s.description)}${guideMarkup(equipmentGuide(item, AstariMarket.detail(item, grade)))}<small>${text(AstariMarket.detail(item, grade))} \xB7 Requires ${text(s.requirement || "standard equipment access")}</small></div></div>`;
+        const s = item.system, current = chosen(), protection = current?.role === "crew" ? Math.max(current.resources.armor || 0, current.wornRating || 0) : null;
+        return `<div class="gear-preview">${stockIllustration(s.department, item.type)}<div><strong>${text(item.name)}</strong>${effectMarkup(s.description)}${guideMarkup(equipmentGuide(item, AstariMarket.detail(item, grade)))}<small>${text(AstariMarket.detail(item, grade))} \xB7 Requires ${text(s.requirement || "standard equipment access")}</small>${item.type === "armor" && protection != null ? '<p class="cmd-comparison">Effective Armor: ' + protection + " \u2192 " + Math.max(current.resources.armor || 0, AstariMarket.stats(item, grade).rating) + " \xB7 Candidate rating " + AstariMarket.stats(item, grade).rating + "</p>" : ""}</div></div>`;
       }
       function refresh(root, source = "item") {
         const select = root.querySelector("[data-inv-item]"), grade = root.querySelector("[data-inv-grade]");
@@ -12041,15 +12333,31 @@ function initializeGame() {
       }
     });
     const classNotes = { "vanguard": "Take the position the rest of the crew needs to survive. At a boarding ramp, decide whether to screen the medic, lead the crossing or keep the approach covered.", "operative": "Choose the route and timing of an encounter. You give the crew options by spotting danger, reaching an objective quietly or drawing a guard away from a teammate.", "ace": "Treat the vehicle as part of the team. Decide where it must be next, who needs a ride and how long you can hold that position.", "engineer": "Turn a failing machine into a decision the crew can act on. At a powerless airlock, you might restore local controls, send a drone through or rig an alternate route.", "field-medic": "Keep a casualty stable while the mission changes around you. Decide who needs immediate care, who can move and what the team needs for extraction.", "envoy": "Learn who can change the outcome and what they need in return. In combat, an order or a negotiated pause can give a teammate room to act.", "technomancer": "Use anomalous power through machinery. A live circuit, a failing generator or a prepared ward can become the point where you influence a scene.", "void-adept": "Read and shape the forces ordinary sensors struggle to measure. Your path determines whether the team relies on you for movement, foresight or guidance through the mind.", "operator": "Work through reachable devices. Before committing Bandwidth, identify the device, the access you have and the concrete result the field team needs.", "sentinel": "Protect a partner\u2019s ability to keep operating. Watch the critical link, decide when it needs intervention and preserve a route back after a failure.", "tactician": "Build one operational picture from several imperfect reports. Tell a gunner, pilot or signal operator what changed and when to act on it.", "empath": "Notice strain that a normal status feed misses. Help a partner regain their bearings or give two parties a way to understand each other.", "void-ranger": "Take responsibility for the route beyond reliable charts. On approach, pick the last safe beacon. At the wreck, mark an exit the rest of the crew can follow.", "fleet-steward": "Keep several crews moving as one operation. When two ships need the same berth, decide who enters first and who can provide cover or supplies.", "wayfinder": "Test a route against live telemetry. When the plotted course stops matching the sky, give the pilot a new bearing and explain the uncertainty.", "archivist": "Preserve evidence that will still make sense after the mission. Track the source, compare independent records and explain what you can actually establish.", "rescue-marshal": "Organize evacuation around people, pressure and time. Mark a route, count who has passed and keep a safe compartment available for those still waiting.", "signal-custodian": "Tell a reliable report from a convincing imitation. Compare the timing and provenance of feeds before the field crew acts on an order.", "rescue-marshal-ai": "Organize evacuation around people, pressure and time. Mark a route, count who has passed and keep a safe compartment available for those still waiting.", "psion": "Choose whose attention, perception or position matters most. Coordinate with your companion so a psychic opening comes when an ally can use it." }, pathNotes = { "Gadgeteer": "Prepare an arsenal before a job and deploy field gadgets or a Mirage Unit when the crew needs a distraction, cover or a route out.", "Bulwark": "Stand beside the ally most likely to draw fire. Your line is strongest when nobody has to cross open ground alone.", "Breach Trooper": "Turn a narrow entrance into a route the rest of the team can use. Go first and make room for the second person through.", "Heavy Gunner": "Cover a lane while allies move. Choose a firing position with a clear view of the approach they need.", "Infiltrator": "Reach an objective without announcing the team. Learn the routines of a place and leave a way out.", "Blade Ghost": "Work at arm\u2019s length in the gaps between enemy positions. Isolate one threat before the fight spreads.", "Recon Scout": "Move ahead, mark what you can verify and report back before the team commits.", "Courier": "Deliver people, evidence or cargo through a closing window. Plan around what has to arrive intact.", "Interceptor": "Read another craft\u2019s intentions and take the position it needs next.", "Rescue Pilot": "Bring the ship close enough for an extraction and keep it steady until the last passenger is aboard.", "Dronewright": "Extend the crew\u2019s reach through remote bodies. Send a machine where a person cannot safely work.", "Saboteur": "Recognize the machine a hostile plan depends on and create an opening for the team by disabling it in play.", "Systems Architect": "Keep power, controls and backups working as a whole. Decide what can go offline while the crew repairs the rest.", "Drydock Rigger": "Handle damaged fittings, awkward loads and emergency repairs where a vessel meets the dock.", "Habitat Tender": "Keep a shelter habitable under pressure. Look after air, heat and the routes residents use to evacuate.", "Trauma Surgeon": "Keep a critically injured ally alive long enough to extract. Triage scarce time between casualties.", "Biohacker": "Read biological signals and adapt field treatment to unfamiliar bodies or augmentations.", "Hazard Medic": "Reach patients in contaminated or failing environments and bring them out with the rescue team.", "Commander": "Give the team a shared priority and make sure the person best placed to act hears the order.", "Diplomat": "Find the promise each side can actually keep, then turn it into an agreement.", "Fixer": "Know who has a berth, a spare part or a favor to trade when official channels close.", "Circuit Mage": "Use a machine as the focus of anomalous power. Work where the physical and digital problems meet.", "Storm Smith": "Shape unstable energy into a brief advantage and leave allies a safe path around the discharge.", "Wardcrafter": "Prepare a threshold against anomalous interference. Decide what needs protection before the event begins.", "Gravitist": "Manipulate local weight and direction to reposition people and objects.", "Star Oracle": "Read a pattern in uncertain events. Warn the crew early enough to change its course.", "Mindwalker": "Reach another mind across sensory confusion and guide attention through anomalous effects.", "Echo Reader": "Interpret the psychic impressions a scene leaves behind and distinguish a clear memory from a misleading echo.", "Kinetic Savant": "Turn concentration into directed force, moving an obstacle or creating space for an ally.", "Exploit Specialist": "Study a fictional system\u2019s defenses and choose the program that opens the team\u2019s objective.", "Hijacker": "Take the controls of an accessible device during a mission and use its listed functions for the crew.", "Network Cartographer": "Map connections and dead ends so another crew member knows where a command can reach.", "Shield": "Interpose your processes when an allied core comes under pressure. Decide which link most needs protection.", "Counterintelligence": "Compare a message with its source and expose false orders before the crew acts on them.", "Recovery Core": "Preserve a usable backup and restore essential services after a system failure.", "Watchtower": "Watch several feeds from one station and alert the crew when a contact breaks its pattern.", "Channel Guard": "Keep an essential communications path available under interference and prioritize the traffic it carries.", "Fire Controller": "Correlate allied sensors and call a shared firing solution against a selected target.", "Navigator": "Convert uncertain bearings into a route the pilot can follow during an encounter.", "Signals Coordinator": "Keep different teams on the same clock and relay the right observation to the right station.", "Anchor": "Help a linked partner stay oriented when fear or an anomaly disrupts their judgment.", "Liaison": "Translate human intent into a request a synthetic mind can act on, and explain its answer to the crew.", "Mediator": "Give opposing parties a way to communicate and identify one step both sides can accept.", "Beacon Warden": "Maintain a chain of reliable signals so a crew can find its way home through unreliable space.", "Wreck Diver": "Read the hazards of a drifting hull, enter it and bring the team back with what it came for.", "Convoy Marshal": "Keep scattered ships in formation and choose which escort answers a threat.", "Dockmaster": "Turn a crowded berth into an orderly transfer. Match arriving ships with repairs, cargo space and crews.", "Echo Cartographer": "Reconstruct a route from weak echoes when ordinary navigation marks disappear.", "Route Weaver": "Link several viable bearings into a passage and feed the pilot a replacement when one leg closes.", "Archive Custodian": "Preserve the origin and integrity of evidence so later crews can establish what actually happened.", "Mirror Core": "Compare independent copies of a record and recover the part one version has lost.", "Passage Lead": "Track evacuees and guide them between safe points. A missed headcount matters as much as a blocked door.", "Seal Keeper": "Keep a refuge separated from a failing compartment and tell rescuers when it is safe to open a passage.", "Witness Array": "Cross-check independent feeds and identify which observation can support a decision.", "Relay Cantor": "Keep messages intelligible across unreliable relays and sequence competing transmissions." }, overseerNote = "An Overseer is the crew member who sees the mission from its station. An Operator might watch the docking cameras while an AI coordinates suit telemetry. On your turn, tell one teammate what you can verify and use an available action to help. Choose the beginning or end of the round for your station turn. You have one Action and one Bonus Action. With an Operator body you can deploy into the field. Track that body\u2019s position and use only feeds and devices you can still reach. Your class and its subclass or AI specialization continue to describe how you work.";
+    const commandTabs = /* @__PURE__ */ new Map();
+    const commandCatalog = new Map(model.catalog.map((item) => [item.name, item]));
+    function commandContext(c) {
+      return { max: game.limits(c, classes.get(c.classId)), klass: classes.get(c.classId), effective: Object.fromEntries(Object.keys(c.scores).map((k) => [k, AstariField.score(c, k)])), skills: model.skills[c.role], catalog: commandCatalog, target: (attribute, training) => game.target({ attribute, training }), overseer: overseer(c), peers: saved, armor: Math.max(c.resources.armor || 0, c.wornRating || 0) };
+    }
+    function syncCommandSurface(c) {
+      const root = byId("sheet-content"), surface = root.querySelector(".command-dashboard");
+      if (surface) {
+        const markup = commandDashboard(c, commandContext(c));
+        if (root._commandMarkup === markup) return;
+        root._commandMarkup = markup;
+        surface.outerHTML = markup;
+      }
+    }
     function renderSheet() {
       const container = byId("sheet-content");
       const c = chosen();
       byId("sheet-pdf").disabled = !c;
+      if (container.dataset.profileId) commandTabs.set(container.dataset.profileId, container.dataset.activeCommandTab || "Overview");
       if (!c) {
         container.innerHTML = emptyStateHtml("characters");
         return;
       }
       container.dataset.accent = c.appearance?.accent || "cyan";
+      container.dataset.profileId = c.id;
       container.dataset.portraitFrame = c.appearance?.frame || "hex";
       const klass = classes.get(c.classId);
       const ai = c.role === "ai";
@@ -12062,6 +12370,19 @@ function initializeGame() {
       container.innerHTML = '<div class="sheet-header"><img class="ag-hero-art" alt="">' + identityFrame(c) + '<div class="identity-copy"><p class="eyebrow">' + (overseer(c) ? "OVERSEER \xB7 " + (ai ? "AI core" : "Operator") + " \xB7 " + (game.deployment(c) === "field" ? "In the field" : "At station") : ai ? "AI core" : "Operator") + "</p>" + (AstariField.active(c.activeStim) ? '<p class="ag-field-status">' + escape2(c.activeStim) + " \xB7 " + escape2(AstariField.effectText(AstariField.byName.get(c.activeStim))) + "</p>" : "") + '<h2 id="active-name" class="visually-hidden">' + escape2(displayName(c)) + '</h2><label class="identity-name"><span class="visually-hidden">Character name</span><input id="profile-name" data-text="name" maxlength="90" value="' + escape2(c.name) + '"></label><p>' + escape2(klass.name) + " \xB7 " + escape2(c.path) + " \xB7 Level " + c.rank + '</p></div><div class="sheet-head-actions"><button type="button" class="button small" id="sheet-back">\u2190 Back to characters</button><button type="button" class="button small" id="edit-stats">Edit Stats</button><a class="button small" href="#ranks">Resource rules</a><a class="button small" href="#' + (klass.guide || klass.id) + '">View class rules</a></div></div><nav class="sheet-jumps" aria-label="Jump to character sheet section">' + (overseer(c) ? ["Actions", "Skills", "Resources", "Inventory", "Notes", "Weapons"] : ai ? ["Resources", "Actions", "Skills", "Inventory", "Notes", "Weapons"] : ["Resources", "Weapons", "Inventory", "Skills", "Actions", "Notes"]).concat(["Configure", "Advancement"]).map((label) => '<button type="button" data-sheet-jump="' + label + '">' + (label === "Actions" && ai ? "Programs" : label === "Weapons" && ai ? "Armaments" : label) + "</button>").join("") + "</nav>" + sheetOverview(c, max, overseer(c)) + '<div class="dossier-grid"><section class="sheet-section"><h3>' + (overseer(c) ? "Command attributes" : ai ? "Processing attributes" : "Field attributes") + '</h3><div class="ag-score-strip">' + Object.entries(c.scores).map(([name, value]) => "<label>" + name + '<input data-score="' + name + '" type="number" min="0" max="100" value="' + value + '"></label>').join("") + '</div><details class="ag-definitions"><summary>Attribute guide</summary><dl>' + Object.keys(c.scores).map((name) => "<dt>" + escape2(name) + "</dt><dd>" + escape2(game.attributes[name]) + "</dd>").join("") + '</dl><p class="hint">Assign level 1 values ' + Object.values(game.scores[c.role]).join(", ") + ". Level increases cap attributes at " + game.progression.attributeCap + '.</p></details></section><section class="sheet-section" tabindex="-1" data-sheet-stop="Resources"><h3>' + (overseer(c) ? "Station readiness" : ai ? "Core diagnostics" : "Field readiness") + '</h3><div class="sheet-tracks">' + Object.entries(max).map(([key, value]) => track(c, key, value)).join("") + "</div>" + (ai ? '<p class="hint">Trace tracks exposure in the current hostile zone. Write additional zones under Links.</p>' : "") + ' </section></div><h3 tabindex="-1" data-sheet-stop="Configure">Configure character</h3><div class="input-grid"><label>Level<select id="profile-rank">' + options(Array.from({ length: game.progression.maxLevel }, (_, i) => [i + 1, i + 1]), c.rank) + "</select></label>" + identity(c) + '<label>Class<select id="profile-class">' + classOptions + "</select></label><label>" + (ai ? "Specialization" : "Subclass") + '<select id="profile-path">' + options(klass.paths.map((p) => [p, p]), c.path) + "</select></label>" + (ai ? "" : input("Background", "origin", c.origin, 'maxlength="180"') + input("Contact", "contact", c.contact, 'maxlength="180"')) + '</div><div class="class-brief"><p><b>' + escape2(klass.name) + "</b> \xB7 " + escape2(classNotes[c.classId]) + "</p><p><b>" + escape2(c.path) + "</b> \xB7 " + escape2(pathNotes[c.path]) + "</p>" + (overseer(c) ? "<details><summary>Overseer duty</summary><p>" + escape2(overseerNote) + "</p></details>" : "") + "</div>" + characterInventory.draw(c.role, overseer(c), c.supplies || [], true, [...c.weapons, ...ai ? c.powers || [] : []].map((v) => v.name), c) + (klass.trait ? '<p class="hint"><strong>' + escape2((ai ? "Protocol" : "Signature") + " \xB7 " + klass.trait.name) + ".</strong> " + escape2(klass.trait.text) + "</p>" : "") + '<section class="sheet-section" tabindex="-1" data-sheet-stop="Advancement"><div class="level-heading"><h3>' + (ai ? "Core architecture" : "Advancement") + '</h3><span class="level-damage" id="level-damage"></span></div><p class="hint" id="level-benefits"></p>' + awards(c) + '<p class="level-perk" id="level-perk" hidden></p><details class="subclass-card sheet-path"><summary>Unlocked path features</summary><div class="subclass-body" id="path-features"></div></details></section><section class="sheet-section" tabindex="-1" data-sheet-stop="Skills"><h3>' + (ai ? "AI Skills" : "Skills") + ' <a class="text-link" href="#' + (ai ? "ai-build" : "crew-skills") + '">Rules \u2192</a></h3><p id="trained-count" class="hint">' + skillCount(c) + '</p><div class="table-scroll skills-table" tabindex="0" role="region" aria-label="Skills and targets"><table><thead><tr><th scope="col">Skill</th><th scope="col">Training</th><th scope="col">TN</th><th scope="col">Dice</th></tr></thead><tbody>' + skillRows + "</tbody></table></div></section>" + guideMarkup(roleGuides[overseer(c) ? "overseer" : c.role], "Your role: " + (overseer(c) ? "Overseer" : ai ? "AI core" : "Operator")) + actionCards(c) + (ai ? '<section class="sheet-section"><h3>Links and backup</h3><div class="input-grid"><label>Link mode<select id="profile-mode">' + options(AstariCampaign.modes.map((m) => [m, m]), c.mode) + "</select></label>" + input("Host or relay", "host", c.host, 'maxlength="180" list="offline-hosts"') + '<datalist id="offline-hosts">' + saved.filter((h) => h.role === "crew").map((h) => '<option value="' + escape2(h.id) + '" label="' + escape2(displayName(h)) + '"></option>').join("") + "</datalist>" + input("Backup location", "backup", c.backup, 'maxlength="180"') + textarea("Zone and access notes", "access", c.access) + "</div></section>" : "") + '<section class="sheet-section" tabindex="-1" data-sheet-stop="Weapons" aria-label="Weapons"><div class="weapon-section-head"><h3>Weapons</h3><button type="button" class="button small" id="new-weapon">Create weapon</button></div><div class="weapon-list" id="weapon-list"></div></section><section class="sheet-section" tabindex="-1" data-sheet-stop="Notes"><h3>Character notes</h3><div class="input-grid">' + textarea(ai ? "Program notes" : "Ability notes", "abilities", c.abilities) + textarea(ai ? "Hardware and credits" : "Gear, ammo and credits", "gear", c.gear) + textarea("Notes", "notes", c.notes) + '</div></section><div class="sheet-actions-bottom"><a class="text-link" href="#ranks">Levels and recovery \u2192</a><button type="button" class="button small danger" id="remove-profile">Delete profile</button></div>';
       const art2 = container.querySelector(".ag-hero-art"), cover = document.querySelector("#welcome .hero img");
       if (art2 && cover) art2.src = cover.src;
+      const attributes = container.querySelector(".ag-score-strip")?.closest("section");
+      if (attributes) {
+        attributes.dataset.sheetStop = "Attributes";
+        attributes.tabIndex = -1;
+      }
+      container._commandMarkup = commandDashboard(c, commandContext(c));
+      container.querySelector(".sheet-cockpit").insertAdjacentHTML("beforebegin", container._commandMarkup);
+      let activeCommandTab = commandTabs.get(c.id);
+      if (!activeCommandTab) try {
+        activeCommandTab = sessionStorage.getItem("astari-command-tab-" + c.id);
+      } catch {
+      }
+      organizeSheet(container, activeCommandTab || "Overview");
       syncRankOptions(c);
       syncLevel(c);
       renderWeapons(c);
@@ -12137,6 +12458,11 @@ function initializeGame() {
       const c = chosen();
       const el = event.target;
       if (!c) return;
+      if (el.dataset.augmentationSite) {
+        c.augmentationSites = { ...c.augmentationSites, [el.dataset.augmentationSite]: el.value };
+        save();
+        return;
+      }
       if (el.id === "profile-duty") {
         c.duty = el.value === "overseer" ? "overseer" : "field";
         renderProfiles();
@@ -12225,6 +12551,54 @@ function initializeGame() {
       const c = chosen();
       const button = event.target.closest("button");
       if (!button || !c) return;
+      if (button.dataset.commandTab) {
+        byId("sheet-content")._activateCommandTab(button.dataset.commandTab);
+        commandTabs.set(c.id, button.dataset.commandTab);
+        return;
+      }
+      if (button.hasAttribute("data-command-unequip")) {
+        try {
+          financeCommit(c, { wornRating: 0, loadout: { ...c.loadout, armor: null } });
+          renderSheet();
+          showStatus("Armor unequipped. The item remains in inventory.");
+        } catch (error) {
+          showStatus(error.message, true);
+        }
+        return;
+      }
+      if (button.dataset.commandUnready) {
+        try {
+          const weapon = c.weapons.find((w) => w.id === button.dataset.commandUnready);
+          if (!weapon || !c.supplies.some((row) => row.name === weapon.name && row.quality === weapon.quality)) throw Error("This custom weapon is stored on the sheet. Use Edit to manage its record.");
+          financeCommit(c, { weapons: c.weapons.filter((w) => w.id !== button.dataset.commandUnready) });
+          renderSheet();
+          showStatus("Weapon unreadied. Inventory items are unchanged.");
+        } catch (error) {
+          showStatus(error.message, true);
+        }
+        return;
+      }
+      if (button.dataset.commandEquip != null) {
+        try {
+          const row = c.supplies[Number(button.dataset.commandEquip)], item = row && commandCatalog.get(row.name);
+          if (!item) throw Error("This item is no longer in your inventory.");
+          const stats = AstariMarket.stats(item, row.quality);
+          if (item.type === "armor") {
+            if (c.role !== "crew") throw Error("Equip body armor on an Operator sheet.");
+            financeCommit(c, { wornRating: stats.rating, loadout: { ...c.loadout, armor: { name: row.name, quality: row.quality } } });
+          } else if (item.type === "weapon") {
+            if (c.weapons.some((w) => w.name === row.name && w.quality === row.quality)) throw Error("This weapon is already readied.");
+            const weapon = normalizeWeapon({ ...item.system, ...stats, name: item.name, quality: row.quality, damageDice: AstariDamage.formula(stats.base) }, c.role);
+            financeCommit(c, { weapons: [...c.weapons, weapon] });
+          } else return;
+          save();
+          renderSheet();
+          showStatus(item.type === "armor" ? "Armor equipped; effective protection updated." : "Weapon readied in Weapons.");
+        } catch (error) {
+          showStatus(error.message, true);
+        }
+        return;
+      }
       if (["apply-damage", "buffer-tick", "buffer-clear"].includes(button.dataset.ag)) {
         try {
           let change;
@@ -12280,7 +12654,11 @@ function initializeGame() {
         return;
       }
       if (button.dataset.sheetJump) {
+        const tab = byId("sheet-content")._commandStopToTab?.[button.dataset.sheetJump];
+        if (tab) byId("sheet-content")._activateCommandTab?.(tab);
         const stop = byId("sheet-content").querySelector('[data-sheet-stop="' + button.dataset.sheetJump + '"]');
+        const editor = stop?.closest(".cmd-editor");
+        if (editor) editor.open = true;
         if (stop) {
           stop.focus({ preventScroll: true });
           stop.scrollIntoView({ block: "start" });
@@ -12591,19 +12969,17 @@ function initializeGame() {
       renderProfiles();
       showStatus("");
     });
-    byId("new-overseer").addEventListener("click", () => {
-      byId("new-overseer-form").reset();
-      byId("new-overseer-dialog").showModal();
-    });
-    byId("cancel-overseer").addEventListener("click", () => byId("new-overseer-dialog").close());
-    byId("new-overseer-form").addEventListener("submit", (event) => {
-      event.preventDefault();
-      const form = event.currentTarget.elements;
-      const role = form.pcType.value === "ai" ? "ai" : "crew";
-      add(role, null, { name: form.pcName.value.trim() || "New Overseer", duty: "overseer", embodiment: form.pcForm.value.trim() || (role === "ai" ? "AI" : "Person") });
-      byId("new-overseer-dialog").close();
-    });
-    for (const [id, role, preset] of [["new-crew", "crew"], ["new-ai", "ai"], ["load-lio", "crew", "lio"], ["load-mica", "ai", "mica"]]) {
+    for (const [id, role, isOverseer] of [["new-crew", "crew", false], ["new-ai", "ai", false], ["new-overseer", "crew", true]]) {
+      byId(id).addEventListener("click", () => openCharacterCreator({ role, overseer: isOverseer, model, game, normalize, normalizeWeapon, market: AstariMarket, damageFormula: AstariDamage.formula, illustration: stockIllustration, returnFocus: byId(id), onCreate: (character) => {
+        saved.push(character);
+        selectedId = character.id;
+        showRoster(false);
+        save();
+        renderProfiles();
+        showStatus("Created " + displayName(character) + ".");
+      } }));
+    }
+    for (const [id, role, preset] of [["load-lio", "crew", "lio"], ["load-mica", "ai", "mica"]]) {
       byId(id).addEventListener("click", () => add(role, preset));
     }
     byId("export-button").addEventListener("click", () => {
@@ -13670,6 +14046,7 @@ function initializeGame() {
       return { ...s, ...art && !art.startsWith("data:") ? { img: art, prototypeToken: { texture: { src: art } } } : {}, _stats: { systemId: "astari-gemini-d100", systemVersion: "0.36.0", coreVersion: "14.370" } };
     }
     function shipEditor(root, api) {
+      let shipPanel = "Overview";
       const E = escapeShip;
       let selectedModule = 0, selectedGrade = "Regular", catalogOpen = false, category = "", showArt = Boolean(api.get()?.system?.design?.art);
       let pending = null, busy = false, notice = "", activeBay = api.initialBay || "";
@@ -13690,7 +14067,8 @@ function initializeGame() {
           const mod = catalog.find((m) => m[0] === x.module);
           return '<article class="sd-fitting"><div class="owned-line">' + stockIllustration(mod[1], "gear", true) + "<div><b>" + E(x.module) + "</b><small>" + E(x.quality) + " \xB7 Tier " + x.tier + " \xB7 " + x.condition + "% condition \xB7 " + (x.condition ? "Online" : "Offline") + "</small></div></div>" + effectMarkup(mod[5]) + guideMarkup(componentGuide(mod), "Component operation") + "<p>" + fitBenefit(x.quality) + "</p>" + (editable ? "<div>" + button("swap", "Replace", 'data-i="' + i + '" title="Replace with selected module"') + button("upgrade", "Upgrade", 'data-i="' + i + '" ' + (["Military", "Archeo-tech"].includes(x.quality) ? "disabled" : "")) + button("damage", "Damage", 'data-i="' + i + '" ' + (!x.condition ? "disabled" : "")) + button("repair", "Repair", 'data-i="' + i + '" ' + (x.condition === 100 ? "disabled" : "")) + button("remove", "Unfit", 'data-i="' + i + '"') + "</div>" : "") + "</article>";
         };
-        root.innerHTML = '<div class="ship-design"><div class="sd-heading"><div><small>ASTARI GEMINI / SHIPYARD</small><h2>Ship Design</h2></div><div>' + button("export", "Export Actor JSON") + button("downloadPdf", "Download PDF") + button("pdf", "Print") + (api.close ? button("close", "\u2190 Back") : "") + "</div></div>" + (api.register ? '<div class="sd-register">' + api.register() + "</div>" : "") + '<div aria-live="polite" class="sd-feedback">' + E(notice) + '</div><div class="sd-body"><div class="sd-plate"><div class="sd-caption"><small>' + E(groups2[h[1]]) + "</small><h3>" + E(ship.name) + "</h3><p>" + E(h[0]) + " \xB7 " + E(h[5]) + '</p></div><div class="sd-figure"><img src="' + E(picture) + '" alt="' + E(h[0]) + ' top view">' + (showArt && d.art ? "" : blockView(bays, h, d, activeBay)) + "</div>" + (d.art ? button("layer", showArt ? "Show module blocks" : "View ship artwork") : "") + '<div class="sd-stats">' + meter("Hull", d.integrity, hullMax(h, d)) + meter("Blocks used", used[0], h[3] + d.extra) + meter("Power used", used[1], h[4] + d.extra) + "</div></div><div><fieldset " + (editable ? "" : "disabled") + '><legend>Ship record</legend><label>Registered name<input data-field="name" maxlength="90" value="' + E(ship.name) + '"></label><label>Hull class<select data-field="hull">' + groups2.map((g, i) => '<optgroup label="' + E(g) + '">' + hulls.filter((row) => row[1] === i).map((row) => opt(row[0], h[0])).join("") + "</optgroup>").join("") + "</select></label><div>" + button("priorHull", "Previous hull", hulls.indexOf(h) === 0 ? "disabled" : "") + button("nextHull", "Next hull", hulls.indexOf(h) === hulls.length - 1 ? "disabled" : "") + '</div><label>Current Hull<input type="number" min="0" max="' + hullMax(h, d) + '" data-field="integrity" value="' + d.integrity + '"></label><label>Ship artwork<input data-field="art" placeholder="Image URL or Foundry asset path" value="' + E(d.art.startsWith("data:") ? "" : d.art) + '"></label><div>' + button("artfile", "Choose image") + (d.art ? button("clearart", "Use hull illustration") : "") + '</div></fieldset><div class="sd-bays"><h3>Section register</h3>' + bays.map((b, i) => button("bay", '<span class="sd-key-number">' + (i + 1) + "</span>" + E(b) + " <small>(" + d.fittings.filter((x) => x.section === b).length + ")</small>", 'data-bay="' + E(b) + '" aria-pressed="' + (b === activeBay) + '"')).join("") + "</div></div></div>" + combatBoard(d, editable, button) + '<section class="sd-mods"><h3>' + E(activeBay) + " fittings</h3><p>" + E(bayPurpose[activeBay]) + "</p>" + (editable ? '<div class="fit-controls"><label>Component<select data-field="module">' + groupedModules(selectedModule, opt) + '</select></label><div class="sd-spec">' + moduleInfo(catalog[selectedModule], selectedGrade, [h[3] + d.extra - used[0], h[4] + d.extra - used[1]]) + '</div><label>Fitting grade<select data-field="grade">' + permitted(catalog[selectedModule][0]).map((q) => opt(q, selectedGrade)).join("") + "</select></label>" + button("fit", "Install in " + E(activeBay)) + "</div>" : "") + (fitted.length ? fitted.map(entry).join("") : "<p>No modules fitted in this section.</p>") + "</section>" + marketView(catalogOpen, category, selectedGrade, button, opt) + reserveView(d, h, editable, button) + orderView(d, h, editable, button) + '<footer role="status">' + E(notice) + "</footer></div>";
+        root.innerHTML = '<div class="ship-design"><div class="sd-heading"><div><small>ASTARI GEMINI / SHIPYARD</small><h2>Ship Design</h2></div><div>' + button("export", "Export Actor JSON") + button("downloadPdf", "Download PDF") + button("pdf", "Print") + (api.close ? button("close", "\u2190 Back") : "") + "</div></div>" + (api.register ? '<div class="sd-register">' + api.register() + "</div>" : "") + '<div aria-live="polite" class="sd-feedback">' + E(notice) + "</div>" + shipDashboard(ship, h, catalog, { hull: hullMax(h, d), powerUsed: used[1], power: h[4] + d.extra, blocksUsed: used[0], blocks: h[3] + d.extra }) + '<div class="sd-body"><div class="sd-plate"><div class="sd-caption"><small>' + E(groups2[h[1]]) + "</small><h3>" + E(ship.name) + "</h3><p>" + E(h[0]) + " \xB7 " + E(h[5]) + '</p></div><div class="sd-figure"><img src="' + E(picture) + '" alt="' + E(h[0]) + ' top view">' + (showArt && d.art ? "" : blockView(bays, h, d, activeBay)) + "</div>" + (d.art ? button("layer", showArt ? "Show module blocks" : "View ship artwork") : "") + '<div class="sd-stats">' + meter("Hull", d.integrity, hullMax(h, d)) + meter("Blocks used", used[0], h[3] + d.extra) + meter("Power used", used[1], h[4] + d.extra) + "</div></div><div><fieldset " + (editable ? "" : "disabled") + '><legend>Ship record</legend><label>Registered name<input data-field="name" maxlength="90" value="' + E(ship.name) + '"></label><label>Hull class<select data-field="hull">' + groups2.map((g, i) => '<optgroup label="' + E(g) + '">' + hulls.filter((row) => row[1] === i).map((row) => opt(row[0], h[0])).join("") + "</optgroup>").join("") + "</select></label><div>" + button("priorHull", "Previous hull", hulls.indexOf(h) === 0 ? "disabled" : "") + button("nextHull", "Next hull", hulls.indexOf(h) === hulls.length - 1 ? "disabled" : "") + '</div><label>Current Hull<input type="number" min="0" max="' + hullMax(h, d) + '" data-field="integrity" value="' + d.integrity + '"></label><label>Ship artwork<input data-field="art" placeholder="Image URL or Foundry asset path" value="' + E(d.art.startsWith("data:") ? "" : d.art) + '"></label><div>' + button("artfile", "Choose image") + (d.art ? button("clearart", "Use hull illustration") : "") + '</div></fieldset><div class="sd-bays"><h3>Section register</h3>' + bays.map((b, i) => button("bay", '<span class="sd-key-number">' + (i + 1) + "</span>" + E(b) + " <small>(" + d.fittings.filter((x) => x.section === b).length + ")</small>", 'data-bay="' + E(b) + '" aria-pressed="' + (b === activeBay) + '"')).join("") + "</div></div></div>" + combatBoard(d, editable, button) + '<section class="sd-mods"><h3>' + E(activeBay) + " fittings</h3><p>" + E(bayPurpose[activeBay]) + "</p>" + (editable ? '<div class="fit-controls"><label>Component<select data-field="module">' + groupedModules(selectedModule, opt) + '</select></label><div class="sd-spec">' + moduleInfo(catalog[selectedModule], selectedGrade, [h[3] + d.extra - used[0], h[4] + d.extra - used[1]]) + '</div><label>Fitting grade<select data-field="grade">' + permitted(catalog[selectedModule][0]).map((q) => opt(q, selectedGrade)).join("") + "</select></label>" + button("fit", "Install in " + E(activeBay)) + "</div>" : "") + (fitted.length ? fitted.map(entry).join("") : "<p>No modules fitted in this section.</p>") + "</section>" + marketView(catalogOpen, category, selectedGrade, button, opt) + reserveView(d, h, editable, button) + orderView(d, h, editable, button) + '<footer role="status">' + E(notice) + "</footer></div>";
+        organizeShip(root, shipPanel);
       }
       function exportData() {
         const a = document.createElement("a");
@@ -13860,8 +14238,18 @@ function initializeGame() {
         }
       }
       root.onclick = (e) => {
+        const tab = e.target.closest("[data-ship-panel]");
+        if (tab) {
+          shipPanel = tab.dataset.shipPanel;
+          organizeShip(root, shipPanel);
+          root.querySelectorAll(".cmd-ship-tabs").forEach((nav, i) => {
+            if (i) nav.remove();
+          });
+          return;
+        }
         const el = e.target.closest("[data-ship]");
         if (el) {
+          if (el.dataset.ship === "bay") shipPanel = "Components";
           e.preventDefault();
           run(el.dataset.ship, el);
         }
@@ -13904,6 +14292,17 @@ function initializeGame() {
       });
       let rows = db ? await transact("readonly", (s) => s.getAll()) : [], idx = 0;
       const make = () => readShip({ type: "ship", name: "Unnamed ship" });
+      try {
+        const selected = localStorage.getItem("astari-ship-selected");
+        idx = Math.max(0, rows.findIndex((row) => row.id === selected));
+      } catch {
+      }
+      const rememberShip = () => {
+        try {
+          localStorage.setItem("astari-ship-selected", rows[idx].id);
+        } catch {
+        }
+      };
       if (!rows.length) {
         const first = { id: crypto.randomUUID(), doc: make() };
         await persistFirst(first);
@@ -13958,10 +14357,15 @@ function initializeGame() {
             const index = rows.findIndex((x) => x.id === el.value);
             if (index < 0) throw Error("Choose a saved design.");
             idx = index;
+            rememberShip();
             return true;
           }
           if (k !== "new" && k !== "import") return false;
           let doc = make();
+          if (k === "new") {
+            doc = await openShipCreator(shipEditor, doc, readShip);
+            if (!doc) return true;
+          }
           if (k === "import") {
             const f = await file("application/json,.json");
             if (!f) return true;
@@ -13971,6 +14375,7 @@ function initializeGame() {
           await put(row);
           rows.push(row);
           idx = rows.length - 1;
+          rememberShip();
           return true;
         }
       });
@@ -14473,9 +14878,9 @@ function initializeGameChrome() {
 }
 
 // source/game/main.tsx
-var import_jsx_runtime28 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime27 = __toESM(require_jsx_runtime(), 1);
 document.body.classList.add("game-shell");
-mountControllerPage(/* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Layout, {}), () => {
+mountControllerPage(/* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Layout, {}), () => {
   initializeGame();
   initializeGameChrome();
 });
