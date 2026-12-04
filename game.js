@@ -9495,6 +9495,556 @@ function Layout() {
   ] });
 }
 
+// source/game/character-layout.js
+function initializeCharacterMenus() {
+  if (document._astariCharacterMenus) return;
+  document._astariCharacterMenus = true;
+  const openMenus = () => document.querySelectorAll("#characters-view .export-menu[open]");
+  function position(menu) {
+    const panel = menu.querySelector(".export-menu-content"), summary = menu.querySelector("summary"), rect = summary.getBoundingClientRect();
+    if (rect.bottom < 60 || rect.top > innerHeight) {
+      menu.open = false;
+      return;
+    }
+    const width = Math.min(260, innerWidth - 24), desired = Math.min(360, panel.scrollHeight || 200), below = innerHeight - rect.bottom - 12, above = rect.top - 72;
+    const upward = below < desired && above > below, available = Math.max(1, upward ? above : below), height = Math.min(desired, available);
+    Object.assign(panel.style, { position: "fixed", width: width + "px", left: Math.max(12, Math.min(rect.right - width, innerWidth - width - 12)) + "px", right: "auto", top: (upward ? rect.top - 8 - height : rect.bottom + 8) + "px", maxHeight: available + "px" });
+  }
+  document.addEventListener("toggle", (event) => {
+    if (event.target.matches?.("#characters-view .export-menu[open]")) position(event.target);
+  }, true);
+  document.addEventListener("click", (event) => {
+    for (const menu of openMenus()) if (!menu.contains(event.target)) menu.open = false;
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      for (const menu of openMenus()) {
+        menu.open = false;
+        menu.querySelector("summary").focus();
+        event.preventDefault();
+      }
+    }
+  });
+  window.addEventListener("resize", () => openMenus().forEach(position));
+  document.addEventListener("scroll", (event) => {
+    if (!event.target.closest?.(".export-menu-content")) openMenus().forEach(position);
+  }, true);
+}
+
+// source/game/archive-data.js
+var escapeHTML = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var plain = (v) => String(v ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+var grades = ["Crude", "Regular", "Rare", "Industrial", "Military", "Archeo-tech"];
+var groups2 = [
+  { id: "weapons", name: "Weapons", icon: "ranged", description: "Personal armaments, damage and firing requirements.", children: [["weapon", "All weapons"], ["melee", "Melee weapons"], ["ranged", "Ranged weapons"], ["energy", "Energy weapons"], ["ballistic", "Ballistic weapons"], ["heavy-weapons", "Heavy weapons"]] },
+  { id: "defense", name: "Armor & defense", icon: "suit", description: "Body protection, shield coverage and defensive systems.", children: [["armor", "Armor"], ["light-armor", "Light armor"], ["medium-armor", "Medium armor"], ["heavy-armor", "Heavy armor"], ["Shields", "Personal shields"]] },
+  { id: "augments", name: "Cybernetics & augmentations", icon: "implant", description: "Body interfaces, mechanical enhancements and implants.", children: [["Cybernetics", "Cybernetics"], ["implants", "Implants"], ["optical", "Optical systems"], ["neural", "Neural interfaces"], ["limb-augments", "Limb augmentations"]] },
+  { id: "software", name: "Software & AI technology", icon: "chip", description: "Programs, security tools and digital upgrades.", children: [["program", "AI programs"], ["ai-upgrades", "Software upgrades"], ["security-programs", "Security programs"], ["hacking-programs", "Hacking programs"]] },
+  { id: "medical", name: "Medical & consumables", icon: "medical", description: "Treatment, recovery, stims and temporary protection.", children: [["Medical", "Medical equipment"], ["healing", "Healing & repair supplies"], ["Stims", "Stims"], ["buffers", "Temporary protection"], ["restoration", "Resource restoration"]] },
+  { id: "utilities", name: "Tools & field utilities", icon: "scanner", description: "Engineering, communications and deployment tools.", children: [["Field utilities", "Field utilities"], ["tools", "Tools"], ["communications", "Communications"], ["scanners", "Surveillance & sensors"], ["gear", "All other gear"]] },
+  { id: "disciplines", name: "Skills & abilities", icon: "ability", description: "Character capabilities, training and command actions.", children: [["operator-skills", "Operator skills"], ["ability", "Operator abilities"], ["ai-skills", "AI skills"], ["overseer-actions", "Overseer actions"]] },
+  { id: "space-tech", name: "Ships & space technology", icon: "turret", description: "Hull classifications, ship components and operations.", children: [["ship-module", "Ship modules"], ["ship-weapons", "Ship weapons"], ["propulsion", "Propulsion & power"], ["navigation", "Navigation systems"], ["cargo-modules", "Cargo & support"]] },
+  { id: "materials", name: "Resources & materials", icon: "case", description: "Components, data chips and recovered materials.", children: [["components", "Components"], ["data-chips", "Data chips"], ["living-metal", "Living metal"]] },
+  { id: "entities", name: "Entities & intelligence", icon: "enemy", description: "Encounter records, creatures and known adversaries.", children: [["enemy", "All enemies"], ["creature", "Creatures"], ["mechanical-entities", "Mechanical entities"]] },
+  { id: "galactic", name: "Galactic archive", icon: "book", description: "Setting references and the existing Galaxy Atlas.", children: [["setting-guides", "Setting & location references"]] },
+  { id: "gameplay", name: "Gameplay database", icon: "skills", description: "Core checks, combat, progression and creation guides.", children: [["rules", "All rulebook references"]] }
+];
+var hash = (s) => {
+  let h = 2166136261;
+  for (const c of s) {
+    h ^= c.charCodeAt(0);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(36);
+};
+var entryId = (e) => "ag-" + hash(JSON.stringify([e.category, e.name, e.source?.type, e.source?.system?.classId, e.source?.system?.department, e.role]));
+var groupName = (id) => groups2.find((g) => g.id === id)?.name || groups2.flatMap((g) => g.children).find(([key]) => key === id)?.[1] || "Campaign archive";
+function onShelf(e, key) {
+  if (key && (e.groupId === key || e.customCategory === key || e.ancestorGroups?.includes(key))) return true;
+  const s = e.source?.system || {}, d = s.department || "", type = e.source?.type || e.category, tags = plain(s.tags), text = plain(e.name + " " + e.description + " " + s.requirement);
+  const group = groups2.find((g) => g.id === key);
+  if (group) return group.children.some(([id]) => onShelf(e, id));
+  if (!key) return true;
+  if (e.groupId === key || e.customCategory === key) return true;
+  if (key === "equipment") return ["equipment", "ship-module"].includes(e.category);
+  if (["weapon", "armor", "gear"].includes(key)) return e.category === "equipment" && type === key;
+  if (["Shields", "Cybernetics", "Field utilities", "Stims", "Medical"].includes(key)) return e.category === "equipment" && d === key;
+  if (key === "melee") return type === "weapon" && s.range === "Engaged";
+  if (key === "ranged") return type === "weapon" && s.range !== "Engaged";
+  if (key === "energy") return type === "weapon" && (/energy/.test(tags) || ["Burning", "Lightning", "Plasma", "Ion", "Neural", "Digital", "Force", "Gravitic"].includes(s.damageType));
+  if (key === "ballistic") return type === "weapon" && ["Piercing", "Blunt", "Slashing"].includes(s.damageType) && s.range !== "Engaged";
+  if (key === "heavy-weapons") return type === "weapon" && tags.includes("heavy");
+  if (key.endsWith("-armor")) return type === "armor" && (key === "light-armor" ? s.rating <= 1 : key === "medium-armor" ? s.rating === 2 : s.rating >= 3);
+  if (key === "implants") return d === "Implants";
+  if (["neural", "optical", "limb-augments"].includes(key)) return ["Cybernetics", "Implants"].includes(d) && (key === "neural" ? /neural|mind|memory|brain/.test(text) : key === "optical" ? /eye|optic|vision/.test(text) : /arm|leg|hand|limb|foot/.test(text));
+  if (key === "ai-upgrades") return /AI|software/.test(d) && e.category === "equipment";
+  if (key === "security-programs") return e.category === "program" && /firewall|security|defense|protect/.test(text);
+  if (key === "hacking-programs") return e.category === "program" && /intrusion|hack|access/.test(text);
+  if (key === "healing") return s.recoveryAmount > 0;
+  if (key === "buffers") return s.temporaryAmount > 0;
+  if (key === "restoration") return /restore.*focus|restores.*bandwidth|focus recovery/.test(text) && e.category === "equipment";
+  if (key === "tools") return d === "Tools";
+  if (key === "communications") return d === "Communications";
+  if (key === "scanners") return d === "Surveillance";
+  if (key === "ship-weapons") return e.category === "ship-module" && /weapon|gunnery|turret|battery/.test(plain(d + " " + e.name));
+  if (key === "propulsion") return e.category === "ship-module" && /engine|reactor|propulsion|hyperdrive|power/.test(text + " " + plain(d));
+  if (key === "navigation") return e.category === "ship-module" && /navigation|course|routing/.test(text + " " + plain(d));
+  if (key === "cargo-modules") return e.category === "ship-module" && /cargo|storage|medical|rescue|survival/.test(text + " " + plain(d));
+  if (key === "components") return d === "Components";
+  if (key === "data-chips") return d === "Data chips";
+  if (key === "living-metal") return d === "Living metal";
+  if (key === "creature") return e.category === "enemy" && e.kind === "Creature";
+  if (key === "mechanical-entities") return e.category === "enemy" && ["Mech", "Hovercraft", "Tank", "Battleship", "Transport ship"].includes(e.kind);
+  if (key === "rules") return e.category === "rule";
+  if (key === "setting-guides") return e.category === "rule" && /atlas|setting|station|galaxy|mission/.test(text);
+  return e.category === key;
+}
+function buildEntries(records, extras = []) {
+  const seen = /* @__PURE__ */ new Map();
+  return [...records, ...extras].map((source, index) => {
+    const base = source.id || entryId(source), n = seen.get(base) || 0;
+    seen.set(base, n + 1);
+    const entry = { ...source, id: n ? base + "-" + n : base, index, origin: source.origin || "catalogue" };
+    entry.search = plain([entry.name, entry.description, entry.detail, entry.example, entry.category, entry.faction, entry.kind, entry.sourceSkill?.attribute, JSON.stringify(entry.source?.system || {}), entry.tags, entry.facts?.flat().join(" ")].join(" "));
+    entry.groupId = source.groupId || groups2.find((g) => onShelf(entry, g.id))?.id || "utilities";
+    return entry;
+  });
+}
+function compatibility(e, c, { powerLimit = Infinity } = {}) {
+  const s = e.source?.system || {}, reasons = [];
+  let context = false;
+  if (!c) return { state: "context", reasons: ["Choose a character to check personal requirements."], owned: false };
+  const ai = c.role === "ai";
+  if (e.category === "program" && !ai) reasons.push("Requires an AI sheet.");
+  if (e.category === "ability" && ai) reasons.push("Requires an Operator sheet.");
+  if (e.category === "overseer-actions" && c.duty !== "overseer" && !c.fleet?.station) reasons.push("Requires Overseer duty.");
+  if (s.level > c.rank) reasons.push("Requires level " + s.level + ".");
+  if (s.classId && s.classId !== c.classId) reasons.push("Requires the listed class: " + s.classId + ".");
+  if (e.role && e.role !== c.role) reasons.push("Uses the " + (e.role === "ai" ? "AI" : "Operator") + " skill system.");
+  if (e.source?.type === "armor" && ai) reasons.push("Body armor is equipped on an Operator sheet.");
+  if (s.recoveryTrack === "integrity" && !ai) reasons.push("Repairs AI Integrity; does not heal an Operator.");
+  if (s.fieldSupply && s.recoveryTrack === "vitality" && ai && !s.temporaryAmount) reasons.push("Body treatment requires an Operator sheet.");
+  if (s.department === "Stims" && ai) reasons.push("Body stims do not modify AI attributes.");
+  const requirement = String(s.requirement || "");
+  if (/\bOperator\b/i.test(requirement) && ai && !/Operator.*\bAI\b/i.test(requirement)) reasons.push("Requires an Operator body or sheet; cosmetic forms do not change this.");
+  if (/\bAI core\b|\bAI only\b/i.test(requirement) && !ai) reasons.push("Requires an AI core.");
+  const skillMatches = [...requirement.matchAll(/\b(Trained|Expert|Master)\s+([A-Z][A-Za-z]+(?:\s+[A-Z][a-z]+)?)/g)].map(([, tier, name]) => ({ name, tier, value: { Trained: 15, Expert: 25, Master: 35 }[tier] }));
+  const missing = skillMatches.filter((r) => (c.skills?.[r.name] || 0) < r.value);
+  if (missing.length && (!/\bor\b/i.test(requirement) || missing.length === skillMatches.length)) reasons.push("Missing training: " + missing.map((r) => r.tier + " " + r.name).join(", ") + ".");
+  const known = (c.powers || []).some((p) => p.name === (e.source?.name || e.name) && p.type === e.source?.type);
+  if (e.category === "ability" && !known && (c.powers || []).length >= powerLimit) reasons.push("All learned ability slots are full.");
+  const hardFailures = reasons.length;
+  if (e.category === "ship-module") {
+    context = true;
+    reasons.push("Install in a shipyard; hull blocks, power and bay capacity are checked there.");
+  }
+  if (requirement && skillMatches.length === 0 && !reasons.length) {
+    context = true;
+    reasons.push("Check at the table: " + requirement);
+  }
+  const owned = known || (c.supplies || []).some((r) => r.name === (e.source?.name || e.name)) || (c.weapons || []).some((w) => w.name === (e.source?.name || e.name));
+  return { state: hardFailures ? "blocked" : context ? "context" : "eligible", reasons: reasons.length ? reasons : ["No unmet structured character requirements. Follow the listed effect and scene restrictions."], owned, known };
+}
+function statRows(e, market, grade) {
+  const s = e.source?.system || {}, rows = [], add = (k, v) => {
+    if (v !== void 0 && v !== null && v !== "") rows.push([k, v]);
+  };
+  const q = e.source && ["equipment", "ship-module"].includes(e.category) ? market.quality(e.source, grade || s.stockGrade || "Regular") : null;
+  const stats = q ? market.stats(e.source, q) : {};
+  if (q) {
+    add("Grade", q);
+    add("Availability", q === "Archeo-tech" ? "Recovered or awarded; not sold" : "Catalogue stock");
+    add("Price", market.price(e.source, q) + " Cr");
+  }
+  if (e.source?.type === "weapon") {
+    add("Damage", s.damageDice && stats.base === s.base ? s.damageDice : stats.base != null ? market.damageFormula?.(stats.base) : s.damageDice);
+    add("Damage type", s.damageType);
+    add("Pierce", stats.pierce);
+    add("Range", stats.range || s.range);
+    if (stats.mag > 0) add("Magazine", stats.mag);
+    if (s.reloads > 0) add("Reloads", s.reloads);
+    add("Attack skill", s.skill);
+    add("Traits", s.tags);
+  }
+  if (e.source?.type === "armor") {
+    add("Armor rating", stats.rating);
+    add("Construction", s.construction);
+    add("Equipment slots", stats.slots);
+  }
+  if (s.shieldMechanism) {
+    add("Coverage", s.shieldCoverage);
+    add("Mechanism", s.shieldMechanism);
+    add("Capacity", stats.capacity);
+  }
+  if (e.source && ["ability", "program"].includes(e.category)) {
+    add("Level", s.level);
+    add("Cost", s.cost + " " + (e.category === "program" ? "Bandwidth" : "Focus"));
+    add("Timing", s.timing);
+    add("Skill", s.skill);
+    add("Range", s.range);
+    add("Damage", s.damageDice);
+  }
+  if (e.category.endsWith("-skills")) {
+    add("Attribute", e.sourceSkill?.attribute);
+    add("Example", e.example);
+  }
+  if (e.category === "ship-module") {
+    add("Wear per damage step", stats.wear != null ? stats.wear + "%" : null);
+    add("Crew test bonus", stats.bonus != null ? "+" + stats.bonus : null);
+    for (const k of ["slots", "power", "blocks"]) add(k[0].toUpperCase() + k.slice(1), s[k]);
+    if (s.power == null) {
+      const power = String(s.description).match(/\b(\d+) power\b/);
+      if (power) add("Power", Number(power[1]));
+    }
+  }
+  if (s.recoveryAmount) {
+    add("Recovery", s.recoveryAmount + " " + (s.recoveryTrack === "integrity" ? "Integrity" : "HP"));
+  }
+  if (s.recoveryText) add("Recovery details", s.recoveryText);
+  if (s.temporaryAmount) {
+    add("Temporary HP", s.temporaryAmount);
+    add("Decay per own turn", s.decayPerTurn);
+  }
+  if (s.fieldSupply) add("Uses", "Single use");
+  else if (stats.uses != null) add("Uses per resupply", stats.uses);
+  const duration = String(s.description || "").match(/Duration:\s*([^.]*)/i);
+  if (duration) add("Duration", duration[1]);
+  add("Requires", s.requirement || e.requirement);
+  if (e.category === "enemy") for (const [key, value] of [["Classification", e.kind], ["Faction / habitat", e.faction], [e.track, e.hp], ["Armor", e.armor], ["Move", e.move], ["Weapon", e.weapon], ["Attack TN", e.tn], ["Damage", e.dice + " " + e.dtype], ["Range", e.range], ["Security", e.security], ["Threat", e.threat]]) add(key, value);
+  for (const row of e.facts || []) add(row[0], row[1]);
+  return rows;
+}
+var compareFamily = (e) => !e?.source ? null : e.category === "program" ? "program" : e.category === "ability" ? "ability" : e.category === "ship-module" ? "ship-module" : e.source?.type === "weapon" ? "weapon" : e.source?.type === "armor" ? "armor" : /Cybernetics|Implants/.test(e.source?.system.department) ? "augmentation" : e.source?.system.department === "Shields" ? "shield" : null;
+function numericFacts(e, market, grade) {
+  if (!e?.source) return {};
+  if (["program", "ability"].includes(e.category)) return { level: e.source.system.level, cost: e.source.system.cost };
+  const s = e.source?.system || {}, q = market.quality(e.source, grade || s.stockGrade || "Regular"), v = market.stats(e.source, q);
+  return Object.fromEntries(Object.entries({ price: market.price(e.source, q), damage: v.base, pierce: v.pierce, defense: v.rating, capacity: v.capacity, uses: v.uses, bonus: v.bonus, wear: v.wear, level: s.level, power: s.power, slots: s.slots }).filter(([, value]) => typeof value === "number"));
+}
+var str = (v, max = 4e3) => typeof v === "string" ? v.slice(0, max) : "";
+function safeImage(v) {
+  return typeof v === "string" && v.length < 9e5 && (/^(?:https?:\/\/)[^\s<>"']+$/i.test(v) || /^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(v)) ? v : "";
+}
+function normalizeManaged(raw) {
+  if (!raw || !Array.isArray(raw.entries) || raw.entries.length > 500) throw Error("Choose an archive with at most 500 records.");
+  const seen = /* @__PURE__ */ new Set();
+  const entries = raw.entries.map((e) => {
+    if (!e || typeof e.id !== "string" || !/^[\w-]{1,100}$/.test(e.id) || seen.has(e.id) || !str(e.name, 100).trim()) throw Error("Every record needs a unique ID and name.");
+    seen.add(e.id);
+    const date = (v) => typeof v === "string" && Number.isFinite(Date.parse(v)) ? new Date(v).toISOString() : "";
+    return { id: e.id, baseId: str(e.baseId, 100), name: str(e.name, 100), description: str(e.description, 8e3), category: str(e.category, 60) || "reference", groupId: str(e.groupId, 100) || "gameplay", tags: str(e.tags, 500), requirement: str(e.requirement, 1e3), image: safeImage(e.image), visibility: ["Public", "GM Only", "Hidden", "Restricted", "Undiscovered", "Unlocked"].includes(e.visibility) ? e.visibility : "Hidden", unlock: str(e.unlock, 500), archived: e.archived === true, createdAt: date(e.createdAt), updatedAt: date(e.updatedAt), facts: (Array.isArray(e.facts) ? e.facts : []).filter((r) => Array.isArray(r) && r.length === 2 && ["string", "number"].includes(typeof r[1])).slice(0, 25).map(([k, v]) => [String(k).slice(0, 60), String(v).slice(0, 600)]) };
+  });
+  const categories = (Array.isArray(raw.categories) ? raw.categories : []).slice(0, 50).filter((c) => c && typeof c.id === "string" && /^[\w-]{1,100}$/.test(c.id)).map((c) => ({ id: c.id, name: str(c.name, 70), parent: str(c.parent, 100) }));
+  const categoryIds = new Set(groups2.flatMap((g) => [g.id, ...g.children.map(([id]) => id)]));
+  for (const c of categories) {
+    if (categoryIds.has(c.id) || !c.name.trim()) throw Error("Categories need unique IDs and names.");
+    categoryIds.add(c.id);
+  }
+  const parents = new Map(categories.map((c) => [c.id, c.parent]));
+  for (const c of categories) {
+    const path = /* @__PURE__ */ new Set([c.id]);
+    let parent = c.parent;
+    while (parent) {
+      if (path.has(parent) || !categoryIds.has(parent)) throw Error("Category parents must exist and cannot form a cycle.");
+      path.add(parent);
+      parent = parents.get(parent);
+    }
+  }
+  return { version: 1, entries, categories };
+}
+function publicPublication(raw) {
+  const clean = normalizeManaged(raw);
+  const entries = clean.entries.filter((e) => ["Public", "Unlocked"].includes(e.visibility));
+  const used = new Set(entries.map((e) => e.groupId));
+  for (let i = 0; i < clean.categories.length; i++) for (const c of clean.categories) if (used.has(c.id)) used.add(c.parent);
+  return { ...clean, entries, categories: clean.categories.filter((c) => used.has(c.id)) };
+}
+function mergePublished(base, raw) {
+  let published;
+  try {
+    published = publicPublication(raw || { entries: [] });
+  } catch {
+    return base;
+  }
+  const overrides = new Map(published.entries.filter((e) => e.baseId).map((e) => [e.baseId, e]));
+  const entries = base.map((e) => {
+    const patch = overrides.get(e.id);
+    return patch ? { ...e, name: patch.name, description: patch.description, groupId: patch.groupId, tags: patch.tags, image: patch.image, archived: patch.archived, updatedAt: patch.updatedAt, facts: patch.facts, origin: "campaign", search: plain(e.search + " " + patch.name + " " + patch.description + " " + patch.tags) } : e;
+  });
+  entries.push(...buildEntries(published.entries.filter((e) => !e.baseId).map((e) => ({ ...e, origin: "campaign" }))));
+  const categories = new Map(published.categories.map((c) => [c.id, c]));
+  return entries.filter((e) => !e.archived).map((e) => {
+    const ancestors = [];
+    let parent = categories.get(e.groupId)?.parent;
+    while (parent) {
+      ancestors.push(parent);
+      parent = categories.get(parent)?.parent;
+    }
+    return { ...e, ancestorGroups: ancestors, groupLabel: categories.get(e.groupId)?.name };
+  });
+}
+function normalizePersonal(raw) {
+  const ids = (v) => [...new Set((Array.isArray(v) ? v : []).filter((id) => typeof id === "string" && id.length <= 100))].slice(0, 2e3);
+  return { favorites: ids(raw?.favorites), bookmarks: ids(raw?.bookmarks), wishlist: ids(raw?.wishlist), history: (Array.isArray(raw?.history) ? raw.history : []).filter((r) => r && typeof r.id === "string").slice(0, 100).map((r) => ({ id: r.id, count: Math.min(99999, Math.max(1, Number(r.count) || 1)), at: str(r.at, 40) })), collections: (Array.isArray(raw?.collections) ? raw.collections : []).filter((c) => c && typeof c.id === "string").slice(0, 40).map((c) => ({ id: str(c.id, 80), name: str(c.name, 70), ids: ids(c.ids) })), view: ["grid", "list", "compact"].includes(raw?.view) ? raw.view : "grid" };
+}
+
+// source/game/body-equipment-data.js
+var bodyAreas = ["Head", "Torso", "Left arm", "Right arm", "Left leg", "Right leg", "Spine"];
+var systemAreas = ["Cognitive core", "Optical systems", "Actuators", "Defense systems", "Program slots", "Operator link"];
+var softwareItem = (item) => /^AI$|AI software upgrades|Software/i.test(item?.system?.department || "");
+var implantItem = (item) => /^(Cybernetics|Implants)$/.test(item?.system?.department || "");
+function installations(c, catalog) {
+  const byName = new Map(catalog.map((i) => [i.name, i]));
+  const rows = Array.isArray(c.loadout?.installations) ? c.loadout.installations : Object.entries(c.augmentationSites || {}).flatMap(([name, site]) => {
+    const row = (c.supplies || []).find((r) => r.name === name && r.qty > 0), item = byName.get(name);
+    return row && site !== "Unassigned" && (implantItem(item) || softwareItem(item)) ? [{ name, quality: row.quality, site }] : [];
+  });
+  const seen = /* @__PURE__ */ new Set();
+  return rows.filter((r) => r && !seen.has(r.name) && (c.supplies || []).some((s) => s.name === r.name && s.quality === r.quality && s.qty > 0) && byName.has(r.name) && seen.add(r.name));
+}
+function slotSummary(c, catalog) {
+  const rows = installations(c, catalog), byName = new Map(catalog.map((i) => [i.name, i])), isAI = c.role === "ai";
+  const used = rows.filter((r) => isAI ? softwareItem(byName.get(r.name)) : implantItem(byName.get(r.name))).length;
+  return { used, limit: isAI ? 3 : 2, label: isAI ? "Loaded software upgrades" : "Installed body implants" };
+}
+function itemAccess(c, item, site, catalog) {
+  const category = item.type === "program" ? "program" : "equipment", result = compatibility({ name: item.name, category, source: item }, c);
+  const reasons = result.state === "blocked" ? [...result.reasons] : [];
+  if (implantItem(item) && c.role === "ai") reasons.push("Body cybernetics require an Operator body.");
+  if (softwareItem(item) && c.role !== "ai") reasons.push("Software upgrades require an AI core.");
+  const installed = installations(c, catalog).some((r) => r.name === item.name), slots = slotSummary(c, catalog);
+  if ((implantItem(item) || softwareItem(item)) && !installed && slots.used >= slots.limit) reasons.push("All " + slots.limit + " shared " + (c.role === "ai" ? "software" : "implant") + " slots are occupied.");
+  if (item.type === "armor" && c.role === "ai") reasons.push("AI cores do not wear Operator body armor.");
+  return { allowed: !reasons.length, reasons, context: result.state === "context" ? result.reasons : [], installed, site };
+}
+function installChange(c, item, quality, site, catalog) {
+  if (!(c.role === "ai" ? systemAreas : bodyAreas).includes(site)) throw Error("Choose a valid body region or system area.");
+  if (!(c.supplies || []).some((r) => r.name === item.name && r.quality === quality && r.qty > 0)) throw Error("This item is not in the selected character's inventory.");
+  if (!implantItem(item) && !softwareItem(item)) throw Error("This item does not use an implant or software slot.");
+  const access = itemAccess(c, item, site, catalog);
+  if (!access.allowed) throw Error(access.reasons.join(" "));
+  const rows = installations(c, catalog).filter((r) => r.name !== item.name);
+  rows.push({ name: item.name, quality, site });
+  return { loadout: { ...c.loadout, installations: rows }, augmentationSites: { ...c.augmentationSites, [item.name]: site } };
+}
+function uninstallChange(c, name, catalog) {
+  const rows = installations(c, catalog).filter((r) => r.name !== name), sites = { ...c.augmentationSites };
+  delete sites[name];
+  return { loadout: { ...c.loadout, installations: rows }, augmentationSites: sites };
+}
+function visualAreas(c, site) {
+  const legacy = { Head: "Cognitive core", Torso: "Defense systems", Arms: "Actuators", Legs: "Actuators", "Left arm": "Actuators", "Right arm": "Actuators", "Left leg": "Actuators", "Right leg": "Actuators", Spine: "Program slots" };
+  return c.role === "ai" ? [legacy[site] || site] : site === "Arms" ? ["Left arm", "Right arm"] : site === "Legs" ? ["Left leg", "Right leg"] : [site];
+}
+function areaItems(c, site, catalog) {
+  return installations(c, catalog).filter((r) => visualAreas(c, r.site).includes(site));
+}
+
+// source/game/body-equipment.js
+var views = /* @__PURE__ */ new Map();
+function bodyEquipmentMarkup(c) {
+  return `<section class="body-system3d" data-character="${escapeHTML(c.id)}" aria-label="3D ${c.role === "ai" ? "AI systems" : "body equipment"} interface"><p role="status">Loading equipment interface...</p></section>`;
+}
+function mountBodyEquipment(root, api) {
+  const initial = api.character(), view = views.get(initial.id) || { site: initial.role === "ai" ? "Cognitive core" : "Torso", camera: null };
+  views.set(initial.id, view);
+  let scene = null, disposed = false, loading = false, page = 0, selected = "", catalogue = false, status = "", error = false, sceneStatus = "Loading rotatable 3D model...";
+  const areas = initial.role === "ai" ? systemAreas : bodyAreas;
+  if (!areas.includes(view.site)) view.site = areas[0];
+  root.innerHTML = `<header class="body-system-heading"><div><small>ASTARI / ${initial.role === "ai" ? "CORE ARCHITECTURE" : "CYBERNETIC LOADOUT"}</small><h3>${initial.role === "ai" ? "AI system interface" : "Body equipment interface"}</h3></div><span data-body-capacity></span></header><div class="body-system-grid"><nav class="body-area-nav" aria-label="${initial.role === "ai" ? "System areas" : "Body regions"}">${areas.map((a) => `<button type="button" data-select-area="${escapeHTML(a)}">${escapeHTML(a)}</button>`).join("")}</nav><div class="body-model-column"><div class="body-canvas-host" data-body-canvas></div><div class="body-camera-controls" aria-label="3D camera controls"><button type="button" data-camera="left" aria-label="Rotate body left">\u21B6</button><button type="button" data-camera="right" aria-label="Rotate body right">\u21B7</button><button type="button" data-camera="in" aria-label="Zoom body in">+</button><button type="button" data-camera="out" aria-label="Zoom body out">\u2212</button><button type="button" data-camera="reset">Reset view</button><button type="button" data-body-retry hidden>Retry 3D</button></div><p class="body-model-status" data-scene-status role="status"></p><p class="body-gesture-help">Drag to rotate \xB7 Scroll or pinch to zoom \xB7 Select a region</p></div><section class="body-area-panel" aria-label="Selected area equipment"><header><small>SELECTED REGION</small><h4 data-area-title tabindex="-1"></h4></header><div data-area-installed></div><details class="body-sheet-stats"><summary>Sheet statistics & active effects</summary><div data-body-stats></div></details><div class="body-available-heading"><h4>Compatible equipment</h4><label><input type="checkbox" data-show-catalogue>Include unowned catalogue items</label><label>Find an item<input type="search" data-body-find placeholder="Name, effects or requirements"></label></div><div data-available-items></div><div class="body-item-pages"><button type="button" data-body-page="prev">Previous</button><span data-body-page-label></span><button type="button" data-body-page="next">Next</button></div><div data-body-item-detail></div><p class="body-action-status" data-body-status role="status" aria-live="polite"></p></section></div><p class="body-system-note">Installation uses owned inventory and the existing shared slot allowance. Removing an installed item returns it to stored inventory. Site assignment does not add bonuses; resolve the listed effects and installation requirements through the existing game rules.</p>`;
+  const $ = (s) => root.querySelector(s), current = () => {
+    const c = api.character();
+    if (!c || c.id !== initial.id) throw Error("This character is no longer selected. Reopen its equipment interface.");
+    return c;
+  };
+  function compatibleType(item) {
+    const ai = current().role === "ai";
+    if (item.type === "program") return ai && view.site === "Program slots";
+    if (implantItem(item)) return !ai;
+    if (softwareItem(item)) return ai;
+    if (item.type === "armor") return !ai && view.site === "Torso";
+    if (item.type === "weapon") return view.site.endsWith("arm") || view.site === "Actuators";
+    return false;
+  }
+  function list() {
+    const c = current(), q = $("[data-body-find]").value.toLowerCase().trim(), stock = api.catalog.filter(compatibleType).filter((item) => !q || [item.name, item.system.description, item.system.requirement].join(" ").toLowerCase().includes(q));
+    const rows = stock.flatMap((item) => {
+      if (item.type === "program") return [{ item, quality: "Regular", owned: (c.powers || []).some((p) => p.name === item.name) }];
+      const bag = [...new Map((c.supplies || []).filter((r) => r.name === item.name && r.qty > 0).map((r) => [r.quality, r])).values()];
+      return bag.length ? bag.map((r) => ({ item, quality: r.quality, owned: true })) : catalogue ? [{ item, quality: item.system.stockGrade || "Regular", owned: false }] : [];
+    });
+    const pages = Math.max(1, Math.ceil(rows.length / 12));
+    page = Math.max(0, Math.min(page, pages - 1));
+    $("[data-available-items]").innerHTML = rows.slice(page * 12, page * 12 + 12).map(({ item, quality, owned }) => {
+      const access = itemAccess(c, item, view.site, api.catalog);
+      return `<button type="button" data-body-item="${api.catalog.indexOf(item)}" data-quality="${escapeHTML(quality)}" aria-pressed="${selected === api.catalog.indexOf(item) + "|" + quality}"><strong>${escapeHTML(item.name)}</strong><span>${escapeHTML(item.type === "program" ? "Program / Level " + item.system.level : quality)} \xB7 ${owned ? "Owned" : "Catalogue reference"}</span><small>${access.allowed ? "Requirements checked" : "Requirements not met"}</small></button>`;
+    }).join("") || '<p class="body-empty">No matching owned equipment. Include catalogue items to inspect upgrades; browsing does not grant ownership.</p>';
+    $("[data-body-page-label]").textContent = rows.length + " items / " + (page + 1) + " of " + pages;
+    $("[data-body-page=prev]").disabled = page === 0;
+    $("[data-body-page=next]").disabled = page >= pages - 1;
+  }
+  function details() {
+    const [index, quality] = selected.split("|"), item = api.catalog[Number(index)], c = current();
+    if (!selected || !item) {
+      $("[data-body-item-detail]").innerHTML = "";
+      return;
+    }
+    const access = itemAccess(c, item, view.site, api.catalog), owned = (c.supplies || []).some((r) => r.name === item.name && r.quality === quality && r.qty > 0), known = (c.powers || []).some((p) => p.name === item.name && p.type === item.type), installed = installations(c, api.catalog).find((r) => r.name === item.name), isArmor = item.type === "armor", weapon = item.type === "weapon";
+    let action = "";
+    if (item.type === "program") action = `<button type="button" data-body-action="${known ? "forget" : "learn"}" ${!known && !access.allowed ? "disabled" : ""}>${known ? "Uninstall program" : "Learn program"}</button>`;
+    else if (!owned && quality === "Archeo-tech") action = "<p>Recovered or awarded equipment. This item is not sold in the shop.</p>";
+    else if (!owned) action = '<button type="button" data-body-action="shop">Find in equipment shop</button>';
+    else if (isArmor) action = `<button type="button" data-body-action="equip" ${access.allowed ? "" : "disabled"}>Equip owned armor</button>`;
+    else if (weapon) action = `<button type="button" data-body-action="ready" ${access.allowed ? "" : "disabled"}>Ready owned weapon</button>`;
+    else action = `<button type="button" data-body-action="install" ${access.allowed ? "" : "disabled"}>${installed ? "Move installation here" : "Install owned item"}</button>`;
+    const entry = { category: item.type === "program" ? "program" : "equipment", source: item };
+    $("[data-body-item-detail]").innerHTML = `<article class="body-item-detail"><h4>${escapeHTML(item.name)}</h4><p>${escapeHTML(item.system.description)}</p><dl>${statRows(entry, api.market, quality).map(([k, v]) => `<dt>${escapeHTML(k)}</dt><dd>${escapeHTML(v)}</dd>`).join("")}</dl>${access.reasons.length ? '<p class="body-requirement-error">' + escapeHTML(access.reasons.join(" ")) + "</p>" : ""}${access.context.length ? "<p>" + escapeHTML(access.context.join(" ")) + "</p>" : ""}${installed ? "<p>Installed at " + escapeHTML(installed.site) + "</p>" : ""}${action}</article>`;
+  }
+  function update() {
+    if (disposed) return;
+    const c = current(), slots = slotSummary(c, api.catalog), installed = areaItems(c, view.site, api.catalog);
+    $("[data-body-capacity]").textContent = slots.label + ": " + slots.used + " / " + slots.limit + " \xB7 " + Math.max(0, slots.limit - slots.used) + " available across " + (c.role === "ai" ? "the core" : "the body");
+    $("[data-area-title]").textContent = view.site;
+    for (const b of root.querySelectorAll("[data-select-area]")) {
+      b.setAttribute("aria-pressed", String(b.dataset.selectArea === view.site));
+      const count = areaItems(c, b.dataset.selectArea, api.catalog).length;
+      b.innerHTML = escapeHTML(b.dataset.selectArea) + (count ? "<small>" + count + " installed</small>" : "");
+    }
+    const rows = installed.map((r) => `<li><strong>${escapeHTML(r.name)}</strong><small>${escapeHTML(r.quality)} \xB7 ${escapeHTML(r.site)}</small><button type="button" data-uninstall="${escapeHTML(r.name)}">Remove installation</button></li>`);
+    if (view.site === "Operator link") rows.push("<li><strong>Operator connection</strong><small>" + escapeHTML(c.host || "No assigned host recorded") + " / " + escapeHTML(c.mode) + "</small></li>");
+    if (c.loadout?.armor) rows.push(`<li><strong>${escapeHTML(c.loadout.armor.name)}</strong><small>Worn suit \xB7 ${escapeHTML(c.loadout.armor.quality)} \xB7 Armor ${c.wornRating} \xB7 sheet-wide protection</small><button type="button" data-remove-armor>Unequip armor</button></li>`);
+    if (view.site.endsWith("arm") || view.site === "Actuators") for (const w of c.weapons || []) rows.push(`<li><strong>${escapeHTML(w.name)}</strong><small>Readied \xB7 ${escapeHTML(w.damageDice)} ${escapeHTML(w.damageType)} \xB7 handedness not recorded</small>${(c.supplies || []).some((r) => r.name === w.name && r.quality === w.quality) ? `<button type="button" data-unready="${escapeHTML(w.id)}">Unready weapon</button>` : "<small>Custom sheet weapon: manage in Loadout.</small>"}</li>`);
+    if (view.site === "Program slots") for (const p of c.powers || []) rows.push(`<li><strong>${escapeHTML(p.name)}</strong><small>${escapeHTML(p.system.cost)} Bandwidth \xB7 ${escapeHTML(p.system.timing)}</small><button type="button" data-forget="${escapeHTML(p.name)}">Uninstall program</button></li>`);
+    $("[data-area-installed]").innerHTML = "<h5>Installed & applied</h5>" + (rows.length ? '<ul class="body-installed">' + rows.join("") + "</ul>" : '<p class="body-empty">No installed items in this region.</p>') + '<p class="body-slot-note">Shared capacity: ' + slots.used + " / " + slots.limit + ". Regional slots are not separately limited by the game rules.</p>";
+    const context = api.context(c);
+    $("[data-body-stats]").innerHTML = "<dl>" + Object.entries(c.resources).filter(([k]) => ["vitality", "integrity", "focus", "bandwidth", "wounds", "trace"].includes(k)).map(([k, v]) => "<dt>" + escapeHTML(k) + "</dt><dd>" + escapeHTML(v) + (context.max[k] != null ? " / " + context.max[k] : "") + "</dd>").join("") + "<dt>Effective Armor</dt><dd>" + context.armor + "</dd></dl><p>" + escapeHTML(c.resources.wounds ? c.resources.wounds + " Wounds (global; no injury site recorded)" : "No tracked Wounds") + "</p>" + (c.activeStim ? "<p>" + escapeHTML(c.activeStim) + " / " + c.activeStimRounds + " turns</p>" : "") + (c.temporaryHP?.value ? "<p>" + c.temporaryHP.value + " temporary HP / " + c.temporaryHP.decay + " decay per own turn</p>" : "");
+    scene?.update({ installed: [...installations(c, api.catalog).flatMap((r) => visualAreas(c, r.site)), ...c.role === "ai" && c.powers?.length ? ["Program slots"] : []], armor: Boolean(c.loadout?.armor), offline: c.resources[c.role === "ai" ? "integrity" : "vitality"] === 0 });
+    scene?.select(view.site);
+    list();
+    details();
+    $("[data-body-status]").textContent = status;
+    $("[data-body-status]").dataset.error = String(error);
+    $("[data-scene-status]").textContent = sceneStatus;
+  }
+  function select(site, focus = false) {
+    if (!areas.includes(site)) return;
+    view.site = site;
+    page = 0;
+    selected = "";
+    update();
+    if (focus) $("[data-area-title]").focus({ preventScroll: true });
+  }
+  async function loadScene() {
+    if (loading || disposed) return;
+    loading = true;
+    try {
+      const { createBodyScene } = await import("./assets/chunks/body-scene3d-ZOMLZQVN.js");
+      if (disposed) return;
+      scene?.dispose();
+      $("[data-body-canvas]").innerHTML = "";
+      scene = createBodyScene($("[data-body-canvas]"), { ai: initial.role === "ai", view, onSelect: (site) => select(site), onError: (message) => {
+        if (disposed) return;
+        for (const button of root.querySelectorAll("[data-camera]")) button.disabled = true;
+        sceneStatus = message;
+        root.dataset.scene = "fallback";
+        $("[data-body-retry]").hidden = false;
+        $("[data-scene-status]").textContent = message;
+      } });
+      sceneStatus = "3D model ready. Use the body or region buttons to manage equipment.";
+      root.dataset.scene = "ready";
+      for (const button of root.querySelectorAll("[data-camera]")) button.disabled = false;
+      $("[data-body-retry]").hidden = true;
+      update();
+    } catch {
+      for (const button of root.querySelectorAll("[data-camera]")) button.disabled = true;
+      sceneStatus = "3D is unavailable on this device. Use the region buttons to manage all equipment, or retry 3D.";
+      root.dataset.scene = "fallback";
+      $("[data-body-retry]").hidden = false;
+      $("[data-scene-status]").textContent = sceneStatus;
+      $("[data-body-canvas]").innerHTML = '<div class="body-graphics-fallback">Graphics unavailable<br>Region controls remain available.</div>';
+    } finally {
+      loading = false;
+    }
+  }
+  root.addEventListener("input", (e) => {
+    if (e.target.hasAttribute("data-body-find")) {
+      page = 0;
+      list();
+    }
+  });
+  root.addEventListener("change", (e) => {
+    if (e.target.hasAttribute("data-show-catalogue")) {
+      catalogue = e.target.checked;
+      page = 0;
+      list();
+    }
+  });
+  root.addEventListener("click", async (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    try {
+      if (b.dataset.selectArea) {
+        select(b.dataset.selectArea);
+        return;
+      }
+      if (b.hasAttribute("data-body-retry")) {
+        await loadScene();
+        return;
+      }
+      if (b.dataset.camera) {
+        const command = b.dataset.camera;
+        if (command === "left" || command === "right") scene?.turn(command === "left" ? -1 : 1);
+        else if (command === "reset") scene?.reset();
+        else scene?.zoom(command === "in" ? -1 : 1);
+        return;
+      }
+      if (b.dataset.bodyPage) {
+        page += b.dataset.bodyPage === "next" ? 1 : -1;
+        list();
+        return;
+      }
+      if (b.dataset.bodyItem != null) {
+        selected = b.dataset.bodyItem + "|" + b.dataset.quality;
+        list();
+        details();
+        return;
+      }
+      let action = b.dataset.bodyAction, name = b.dataset.uninstall || b.dataset.forget || "", quality = "", weaponId = b.dataset.unready;
+      if (b.hasAttribute("data-remove-armor")) action = "unarmor";
+      else if (b.dataset.uninstall) action = "uninstall";
+      else if (b.dataset.unready) action = "unready";
+      else if (b.dataset.forget) action = "forget";
+      if (!action) return;
+      const c = current();
+      let item;
+      if (selected) {
+        const [index, q] = selected.split("|");
+        item = api.catalog[Number(index)];
+        quality = q;
+      }
+      if (name) item = api.catalog.find((i) => i.name === name);
+      if (!name) name = item?.name;
+      await api.apply({ action, character: c, item, quality, site: view.site, name, weaponId });
+      status = action === "shop" ? "Opened the equipment shop." : "Equipment record saved.";
+      error = false;
+      update();
+    } catch (err) {
+      status = err.message || "Equipment action failed.";
+      error = true;
+      if (!disposed) {
+        $("[data-body-status]").textContent = status;
+        $("[data-body-status]").dataset.error = "true";
+      }
+    }
+  });
+  update();
+  loadScene();
+  return { update, dispose() {
+    disposed = true;
+    scene?.dispose();
+  } };
+}
+
 // source/game/item-descriptions.js
 function cleanDescription(value = "") {
   return String(value).replace(/\s+/g, " ").trim().replace(/\bHP \(Vitality\) \(Vitality\)/g, "HP (Vitality)").replace(/\s+([,.;:!?])/g, "$1").replace(
@@ -9995,13 +10545,13 @@ function commandDashboard(c, context) {
     <div class="cmd-layout"><div class="cmd-column">
       <section class="cmd-panel"><h3>${ai ? "System resources" : "Vitals & protection"}</h3>${resourceBar(ai ? "Integrity" : "Vitality", c.resources[ai ? "integrity" : "vitality"], max[ai ? "integrity" : "vitality"])}${resourceBar(ai ? "Bandwidth" : "Focus", c.resources[ai ? "bandwidth" : "focus"], max[ai ? "bandwidth" : "focus"])}${ai ? resourceBar("Trace", c.resources.trace, max.trace) : resourceBar("Effective Armor", armor, null, "Base " + c.resources.armor + " \xB7 Worn " + (c.wornRating ?? 0))}${jump("Manage resources", "Resources", "Damage, recovery & temporary HP")}</section>
       <section class="cmd-panel"><h3>${ai ? "Processing profile" : "Attribute profile"}</h3>${radar(c.scores, effective)}<div class="cmd-score-list">${Object.entries(c.scores).map(([k, v]) => `<span title="Base ${v}; modifier ${effective[k] - v}">${html(k)}<b>${effective[k]}</b><small>${v} ${effective[k] - v >= 0 ? "+" : ""}${effective[k] - v}</small></span>`).join("")}</div>${jump("Distribute attributes", "Attributes")}</section>
-    </div><div class="cmd-center"><div class="cmd-entity-stage" data-armored="${Boolean(c.loadout?.armor)}" data-core-state="${c.resources[ai ? "integrity" : "vitality"] > 0 ? "ready" : "offline"}"><div class="cmd-stage-label">${html(formFor(normalizeAppearance(c.appearance, c.role)).name)}<span>${html(c.path)}</span></div>${bodyMap({ ...c, supplies: inventory, diagnosticScores: effective, diagnosticLimits: max, diagnosticArmor: armor }, ai ? "ai" : "operator")}<button type="button" class="cmd-appearance-open" data-appearance-open>Customize appearance</button><div class="cmd-stage-hotspots"><button type="button" data-sheet-jump="Weapons" aria-label="Manage weapon hardpoints" title="Manage weapon hardpoints">+</button><button type="button" data-sheet-jump="Inventory" aria-label="Manage armor and augmentations" title="Manage armor and augmentations">+</button></div><p class="anatomy-help">Select a segment to inspect its diagnostic record</p><div class="cmd-stage-footer"><span>${c.resources[ai ? "integrity" : "vitality"] > 0 ? "\u25CF OPERATIVE" : "\u25CB RECOVERY REQUIRED"}</span><strong>${html(c.name)}</strong><small>${ai ? html(c.mode) : "Body load \xB7 " + inventory.reduce((n, r) => n + r.qty, 0) + " stored items"}</small></div></div>
+    </div><div class="cmd-center">${overseer ? `<div class="cmd-entity-stage" data-armored="${Boolean(c.loadout?.armor)}" data-core-state="${c.resources[ai ? "integrity" : "vitality"] > 0 ? "ready" : "offline"}"><div class="cmd-stage-label">${html(formFor(normalizeAppearance(c.appearance, c.role)).name)}<span>${html(c.path)}</span></div>${bodyMap({ ...c, supplies: inventory, diagnosticScores: effective, diagnosticLimits: max, diagnosticArmor: armor }, ai ? "ai" : "operator")}<button type="button" class="cmd-appearance-open" data-appearance-open>Customize appearance</button><div class="cmd-stage-hotspots"><button type="button" data-sheet-jump="Weapons" aria-label="Manage weapon hardpoints" title="Manage weapon hardpoints">+</button><button type="button" data-sheet-jump="Inventory" aria-label="Manage armor and augmentations" title="Manage armor and augmentations">+</button></div><p class="anatomy-help">Select a segment to inspect its diagnostic record</p><div class="cmd-stage-footer"><span>${c.resources[ai ? "integrity" : "vitality"] > 0 ? "\u25CF OPERATIVE" : "\u25CB RECOVERY REQUIRED"}</span><strong>${html(c.name)}</strong><small>${ai ? html(c.mode) : "Body load \xB7 " + inventory.reduce((n, r) => n + r.qty, 0) + " stored items"}</small></div></div>` : bodyEquipmentMarkup(c)}
       <div class="cmd-loadout">${(c.weapons || []).map((w) => jump(w.name, "Weapons", w.damageDice + " " + w.damageType + " \xB7 " + w.range)).join("") || jump(ai ? "No readied armaments" : "Weapon hardpoints", "Weapons", "Create or ready a weapon")}${jump(ai ? "Hardware & software" : c.loadout?.armor?.name || "Armor & equipment", "Inventory", c.loadout?.armor ? "Armor " + armor + " / " + c.loadout.armor.quality : inventory.length + " carried stacks")}${c.loadout?.armor ? '<button type="button" class="cmd-unequip" data-command-unequip>Unequip armor</button>' : ""}${jump(ai ? "Program architecture" : "Augmentation map", "Inventory", cyber.length + " owned augmentations")}</div>
     </div><div class="cmd-column"><section class="cmd-panel"><h3>${overseer ? "Command network" : ai ? "Operator connection" : "Deployment status"}</h3><dl class="cmd-facts">${ai ? `<dt>Mode</dt><dd>${html(c.mode)}</dd><dt>Assigned host</dt><dd>${html(host?.name || c.host || "Unassigned")}</dd><dt>Link record</dt><dd>${host ? "Roster host resolved" : c.host ? "External host recorded" : "No host recorded"}</dd><dt>Backup</dt><dd>${html(c.backup || "Not recorded")}</dd>` : `<dt>Duty</dt><dd>${overseer ? "Overseer" : "Field team"}</dd><dt>Deployment</dt><dd>${html(c.deployment || "station")}</dd><dt>Confidence</dt><dd>${c.resources.confidence} / ${max.confidence}</dd>`}<dt>Station</dt><dd>${html(c.fleet?.station || "Unassigned")}</dd><dt>Assigned assets</dt><dd>${c.fleet?.ships?.length || 0} ships</dd></dl>${jump("Configure identity & links", "Configure")}${overseer ? '<button type="button" class="cmd-slot" data-open-fleet data-fleet-station>Open command station \u2197</button>' : ""}</section>
       <section class="cmd-panel"><h3>Active effects</h3><ul class="cmd-status">${status.length ? status.map((s) => `<li>${html(s)}</li>`).join("") : '<li class="cmd-muted">No active tracked effects</li>'}</ul>${jump("Effects & recovery", "Resources")}</section>
       <section class="cmd-panel"><h3>${ai ? "Installed programs" : "Learned abilities"}</h3><div class="cmd-powers">${(c.powers || []).map((p, i) => `<button type="button" data-known-power="${i}" ${p.system.level > c.rank || p.system.classId && p.system.classId !== c.classId ? "disabled" : ""} title="${html(p.system.description)}"><strong>${html(p.name)}</strong><small>LV ${p.system.level} \xB7 ${p.system.cost} ${ai ? "BW" : "Focus"}</small></button>`).join("") || '<p class="cmd-muted">No learned powers. Choose eligible options in Operations.</p>'}</div>${jump(ai ? "Manage programs" : "Manage abilities", "Actions")}</section></div></div>
     <section class="cmd-skill-panel cmd-panel"><header><h3>Trained capabilities</h3>${jump("All skills & training", "Skills")}</header><div class="cmd-skills">${trained.map((s) => `<button type="button" data-use-skill="${s.index}" title="${html(s.use)}"><span>${html(s.name)}</span><strong>${target(effective[s.attribute], s.rank)}<small> TN</small></strong><small>${html(s.attribute)} ${effective[s.attribute]} + ${s.rank}</small></button>`).join("") || '<p class="cmd-muted">No trained skills recorded.</p>'}</div></section>
-    ${cyber.length ? `<section class="cmd-panel"><h3>Augmentation register</h3><div class="cmd-augmentations">${cyber.map((r) => `<button type="button" data-sheet-jump="Inventory" data-rarity="${html(r.quality)}"><strong>${html(r.name)}</strong><small>${html(r.department)} \xB7 ${html(r.quality)} \xB7 Owned ${r.qty}</small></button>`).join("")}</div><div class="cmd-augmentation-mapping">${cyber.map((r) => `<label class="cmd-site">${html(r.name)} location<select data-augmentation-site="${html(r.name)}" aria-label="Map ${html(r.name)}">${["Unassigned", "Head", "Torso", "Arms", "Legs", "Left arm", "Right arm", "Left leg", "Right leg", "Spine"].map((site) => `<option ${site === (c.augmentationSites?.[r.name] || "Unassigned") ? "selected" : ""}>${site}</option>`).join("")}</select></label>`).join("")}</div><p class="cmd-muted">Owned components. Follow each component\u2019s installation, requirements and use rules.</p></section>` : ""}
+    ${cyber.length ? `<section class="cmd-panel"><h3>Augmentation register</h3><div class="cmd-augmentations">${cyber.map((r) => `<button type="button" data-sheet-jump="Inventory" data-rarity="${html(r.quality)}"><strong>${html(r.name)}</strong><small>${html(r.department)} \xB7 ${html(r.quality)} \xB7 Owned ${r.qty}</small></button>`).join("")}</div>${overseer ? `<div class="cmd-augmentation-mapping">${cyber.map((r) => `<label class="cmd-site">${html(r.name)} location<select data-augmentation-site="${html(r.name)}" aria-label="Map ${html(r.name)}">${["Unassigned", "Head", "Torso", "Arms", "Legs", "Left arm", "Right arm", "Left leg", "Right leg", "Spine"].map((site) => `<option ${site === (c.augmentationSites?.[r.name] || "Unassigned") ? "selected" : ""}>${site}</option>`).join("")}</select></label>`).join("")}</div>` : '<p class="cmd-muted">Install, move or remove owned components through the 3D loadout interface.</p>'}<p class="cmd-muted">Owned components. Follow each component\u2019s installation, requirements and use rules.</p></section>` : ""}
     <div class="cmd-progression"><span>LEVEL ${c.rank} / 20 \xB7 ${html(c.path)}</span><progress max="20" value="${c.rank}" aria-label="Character level"></progress>${jump("Progression & specialization", "Advancement")}</div>
   </section>`;
 }
@@ -10011,7 +10561,7 @@ function organizeSheet(root, active = "Overview") {
   const nav = root.querySelector(".sheet-jumps");
   if (!nav) return;
   nav.setAttribute("aria-label", "Character workspaces");
-  nav.innerHTML = groups3.map((g) => `<button type="button" data-command-tab="${g}" aria-pressed="false">${g}</button>`).join("") + '<button type="button" data-appearance-open>Appearance</button><button type="button" data-command-tab="All" aria-pressed="false">All information</button>';
+  nav.innerHTML = groups3.map((g) => `<button type="button" data-command-tab="${g}" aria-pressed="false">${g}</button>`).join("") + (root.querySelector(".command-dashboard")?.dataset.entity === "overseer" ? '<button type="button" data-appearance-open>Appearance</button>' : '<button type="button" data-body-focus>3D loadout</button>') + '<button type="button" data-command-tab="All" aria-pressed="false">All information</button>';
   let current = "Overview";
   const panels = new Map(groups3.map((g) => [g, document.createElement("div")]));
   for (const [g, panel] of panels) {
@@ -10197,8 +10747,8 @@ function openAppearanceEditor({ character, onApply, returnFocus, draftOnly = fal
     }
     if (action === "rotate-left" || action === "rotate-right") {
       if (draft.family === "body" || formFor(draft).humanoid) {
-        const views = ["front", "profile", "back"];
-        view = views[(views.indexOf(view) + (action === "rotate-right" ? 1 : 2)) % 3];
+        const views2 = ["front", "profile", "back"];
+        view = views2[(views2.indexOf(view) + (action === "rotate-right" ? 1 : 2)) % 3];
       } else rotation = (rotation + (action === "rotate-right" ? 15 : -15) + 360) % 360;
       preview();
       return;
@@ -10267,263 +10817,6 @@ function openAppearanceEditor({ character, onApply, returnFocus, draftOnly = fal
   dialog.showModal();
   dialog.querySelector("[data-look-family]").focus({ preventScroll: true });
   return dialog;
-}
-
-// source/game/archive-data.js
-var escapeHTML = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-var plain = (v) => String(v ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-var grades = ["Crude", "Regular", "Rare", "Industrial", "Military", "Archeo-tech"];
-var groups2 = [
-  { id: "weapons", name: "Weapons", icon: "ranged", description: "Personal armaments, damage and firing requirements.", children: [["weapon", "All weapons"], ["melee", "Melee weapons"], ["ranged", "Ranged weapons"], ["energy", "Energy weapons"], ["ballistic", "Ballistic weapons"], ["heavy-weapons", "Heavy weapons"]] },
-  { id: "defense", name: "Armor & defense", icon: "suit", description: "Body protection, shield coverage and defensive systems.", children: [["armor", "Armor"], ["light-armor", "Light armor"], ["medium-armor", "Medium armor"], ["heavy-armor", "Heavy armor"], ["Shields", "Personal shields"]] },
-  { id: "augments", name: "Cybernetics & augmentations", icon: "implant", description: "Body interfaces, mechanical enhancements and implants.", children: [["Cybernetics", "Cybernetics"], ["implants", "Implants"], ["optical", "Optical systems"], ["neural", "Neural interfaces"], ["limb-augments", "Limb augmentations"]] },
-  { id: "software", name: "Software & AI technology", icon: "chip", description: "Programs, security tools and digital upgrades.", children: [["program", "AI programs"], ["ai-upgrades", "Software upgrades"], ["security-programs", "Security programs"], ["hacking-programs", "Hacking programs"]] },
-  { id: "medical", name: "Medical & consumables", icon: "medical", description: "Treatment, recovery, stims and temporary protection.", children: [["Medical", "Medical equipment"], ["healing", "Healing & repair supplies"], ["Stims", "Stims"], ["buffers", "Temporary protection"], ["restoration", "Resource restoration"]] },
-  { id: "utilities", name: "Tools & field utilities", icon: "scanner", description: "Engineering, communications and deployment tools.", children: [["Field utilities", "Field utilities"], ["tools", "Tools"], ["communications", "Communications"], ["scanners", "Surveillance & sensors"], ["gear", "All other gear"]] },
-  { id: "disciplines", name: "Skills & abilities", icon: "ability", description: "Character capabilities, training and command actions.", children: [["operator-skills", "Operator skills"], ["ability", "Operator abilities"], ["ai-skills", "AI skills"], ["overseer-actions", "Overseer actions"]] },
-  { id: "space-tech", name: "Ships & space technology", icon: "turret", description: "Hull classifications, ship components and operations.", children: [["ship-module", "Ship modules"], ["ship-weapons", "Ship weapons"], ["propulsion", "Propulsion & power"], ["navigation", "Navigation systems"], ["cargo-modules", "Cargo & support"]] },
-  { id: "materials", name: "Resources & materials", icon: "case", description: "Components, data chips and recovered materials.", children: [["components", "Components"], ["data-chips", "Data chips"], ["living-metal", "Living metal"]] },
-  { id: "entities", name: "Entities & intelligence", icon: "enemy", description: "Encounter records, creatures and known adversaries.", children: [["enemy", "All enemies"], ["creature", "Creatures"], ["mechanical-entities", "Mechanical entities"]] },
-  { id: "galactic", name: "Galactic archive", icon: "book", description: "Setting references and the existing Galaxy Atlas.", children: [["setting-guides", "Setting & location references"]] },
-  { id: "gameplay", name: "Gameplay database", icon: "skills", description: "Core checks, combat, progression and creation guides.", children: [["rules", "All rulebook references"]] }
-];
-var hash = (s) => {
-  let h = 2166136261;
-  for (const c of s) {
-    h ^= c.charCodeAt(0);
-    h = Math.imul(h, 16777619);
-  }
-  return (h >>> 0).toString(36);
-};
-var entryId = (e) => "ag-" + hash(JSON.stringify([e.category, e.name, e.source?.type, e.source?.system?.classId, e.source?.system?.department, e.role]));
-var groupName = (id) => groups2.find((g) => g.id === id)?.name || groups2.flatMap((g) => g.children).find(([key]) => key === id)?.[1] || "Campaign archive";
-function onShelf(e, key) {
-  if (key && (e.groupId === key || e.customCategory === key || e.ancestorGroups?.includes(key))) return true;
-  const s = e.source?.system || {}, d = s.department || "", type = e.source?.type || e.category, tags = plain(s.tags), text = plain(e.name + " " + e.description + " " + s.requirement);
-  const group = groups2.find((g) => g.id === key);
-  if (group) return group.children.some(([id]) => onShelf(e, id));
-  if (!key) return true;
-  if (e.groupId === key || e.customCategory === key) return true;
-  if (key === "equipment") return ["equipment", "ship-module"].includes(e.category);
-  if (["weapon", "armor", "gear"].includes(key)) return e.category === "equipment" && type === key;
-  if (["Shields", "Cybernetics", "Field utilities", "Stims", "Medical"].includes(key)) return e.category === "equipment" && d === key;
-  if (key === "melee") return type === "weapon" && s.range === "Engaged";
-  if (key === "ranged") return type === "weapon" && s.range !== "Engaged";
-  if (key === "energy") return type === "weapon" && (/energy/.test(tags) || ["Burning", "Lightning", "Plasma", "Ion", "Neural", "Digital", "Force", "Gravitic"].includes(s.damageType));
-  if (key === "ballistic") return type === "weapon" && ["Piercing", "Blunt", "Slashing"].includes(s.damageType) && s.range !== "Engaged";
-  if (key === "heavy-weapons") return type === "weapon" && tags.includes("heavy");
-  if (key.endsWith("-armor")) return type === "armor" && (key === "light-armor" ? s.rating <= 1 : key === "medium-armor" ? s.rating === 2 : s.rating >= 3);
-  if (key === "implants") return d === "Implants";
-  if (["neural", "optical", "limb-augments"].includes(key)) return ["Cybernetics", "Implants"].includes(d) && (key === "neural" ? /neural|mind|memory|brain/.test(text) : key === "optical" ? /eye|optic|vision/.test(text) : /arm|leg|hand|limb|foot/.test(text));
-  if (key === "ai-upgrades") return /AI|software/.test(d) && e.category === "equipment";
-  if (key === "security-programs") return e.category === "program" && /firewall|security|defense|protect/.test(text);
-  if (key === "hacking-programs") return e.category === "program" && /intrusion|hack|access/.test(text);
-  if (key === "healing") return s.recoveryAmount > 0;
-  if (key === "buffers") return s.temporaryAmount > 0;
-  if (key === "restoration") return /restore.*focus|restores.*bandwidth|focus recovery/.test(text) && e.category === "equipment";
-  if (key === "tools") return d === "Tools";
-  if (key === "communications") return d === "Communications";
-  if (key === "scanners") return d === "Surveillance";
-  if (key === "ship-weapons") return e.category === "ship-module" && /weapon|gunnery|turret|battery/.test(plain(d + " " + e.name));
-  if (key === "propulsion") return e.category === "ship-module" && /engine|reactor|propulsion|hyperdrive|power/.test(text + " " + plain(d));
-  if (key === "navigation") return e.category === "ship-module" && /navigation|course|routing/.test(text + " " + plain(d));
-  if (key === "cargo-modules") return e.category === "ship-module" && /cargo|storage|medical|rescue|survival/.test(text + " " + plain(d));
-  if (key === "components") return d === "Components";
-  if (key === "data-chips") return d === "Data chips";
-  if (key === "living-metal") return d === "Living metal";
-  if (key === "creature") return e.category === "enemy" && e.kind === "Creature";
-  if (key === "mechanical-entities") return e.category === "enemy" && ["Mech", "Hovercraft", "Tank", "Battleship", "Transport ship"].includes(e.kind);
-  if (key === "rules") return e.category === "rule";
-  if (key === "setting-guides") return e.category === "rule" && /atlas|setting|station|galaxy|mission/.test(text);
-  return e.category === key;
-}
-function buildEntries(records, extras = []) {
-  const seen = /* @__PURE__ */ new Map();
-  return [...records, ...extras].map((source, index) => {
-    const base = source.id || entryId(source), n = seen.get(base) || 0;
-    seen.set(base, n + 1);
-    const entry = { ...source, id: n ? base + "-" + n : base, index, origin: source.origin || "catalogue" };
-    entry.search = plain([entry.name, entry.description, entry.detail, entry.example, entry.category, entry.faction, entry.kind, entry.sourceSkill?.attribute, JSON.stringify(entry.source?.system || {}), entry.tags, entry.facts?.flat().join(" ")].join(" "));
-    entry.groupId = source.groupId || groups2.find((g) => onShelf(entry, g.id))?.id || "utilities";
-    return entry;
-  });
-}
-function compatibility(e, c, { powerLimit = Infinity } = {}) {
-  const s = e.source?.system || {}, reasons = [];
-  let context = false;
-  if (!c) return { state: "context", reasons: ["Choose a character to check personal requirements."], owned: false };
-  const ai = c.role === "ai";
-  if (e.category === "program" && !ai) reasons.push("Requires an AI sheet.");
-  if (e.category === "ability" && ai) reasons.push("Requires an Operator sheet.");
-  if (e.category === "overseer-actions" && c.duty !== "overseer" && !c.fleet?.station) reasons.push("Requires Overseer duty.");
-  if (s.level > c.rank) reasons.push("Requires level " + s.level + ".");
-  if (s.classId && s.classId !== c.classId) reasons.push("Requires the listed class: " + s.classId + ".");
-  if (e.role && e.role !== c.role) reasons.push("Uses the " + (e.role === "ai" ? "AI" : "Operator") + " skill system.");
-  if (e.source?.type === "armor" && ai) reasons.push("Body armor is equipped on an Operator sheet.");
-  if (s.recoveryTrack === "integrity" && !ai) reasons.push("Repairs AI Integrity; does not heal an Operator.");
-  if (s.fieldSupply && s.recoveryTrack === "vitality" && ai && !s.temporaryAmount) reasons.push("Body treatment requires an Operator sheet.");
-  if (s.department === "Stims" && ai) reasons.push("Body stims do not modify AI attributes.");
-  const requirement = String(s.requirement || "");
-  if (/\bOperator\b/i.test(requirement) && ai && !/Operator.*\bAI\b/i.test(requirement)) reasons.push("Requires an Operator body or sheet; cosmetic forms do not change this.");
-  if (/\bAI core\b|\bAI only\b/i.test(requirement) && !ai) reasons.push("Requires an AI core.");
-  const skillMatches = [...requirement.matchAll(/\b(Trained|Expert|Master)\s+([A-Z][A-Za-z]+(?:\s+[A-Z][a-z]+)?)/g)].map(([, tier, name]) => ({ name, tier, value: { Trained: 15, Expert: 25, Master: 35 }[tier] }));
-  const missing = skillMatches.filter((r) => (c.skills?.[r.name] || 0) < r.value);
-  if (missing.length && (!/\bor\b/i.test(requirement) || missing.length === skillMatches.length)) reasons.push("Missing training: " + missing.map((r) => r.tier + " " + r.name).join(", ") + ".");
-  const known = (c.powers || []).some((p) => p.name === (e.source?.name || e.name) && p.type === e.source?.type);
-  if (e.category === "ability" && !known && (c.powers || []).length >= powerLimit) reasons.push("All learned ability slots are full.");
-  const hardFailures = reasons.length;
-  if (e.category === "ship-module") {
-    context = true;
-    reasons.push("Install in a shipyard; hull blocks, power and bay capacity are checked there.");
-  }
-  if (requirement && skillMatches.length === 0 && !reasons.length) {
-    context = true;
-    reasons.push("Check at the table: " + requirement);
-  }
-  const owned = known || (c.supplies || []).some((r) => r.name === (e.source?.name || e.name)) || (c.weapons || []).some((w) => w.name === (e.source?.name || e.name));
-  return { state: hardFailures ? "blocked" : context ? "context" : "eligible", reasons: reasons.length ? reasons : ["No unmet structured character requirements. Follow the listed effect and scene restrictions."], owned, known };
-}
-function statRows(e, market, grade) {
-  const s = e.source?.system || {}, rows = [], add = (k, v) => {
-    if (v !== void 0 && v !== null && v !== "") rows.push([k, v]);
-  };
-  const q = e.source && ["equipment", "ship-module"].includes(e.category) ? market.quality(e.source, grade || s.stockGrade || "Regular") : null;
-  const stats = q ? market.stats(e.source, q) : {};
-  if (q) {
-    add("Grade", q);
-    add("Availability", q === "Archeo-tech" ? "Recovered or awarded; not sold" : "Catalogue stock");
-    add("Price", market.price(e.source, q) + " Cr");
-  }
-  if (e.source?.type === "weapon") {
-    add("Damage", s.damageDice && stats.base === s.base ? s.damageDice : stats.base != null ? market.damageFormula?.(stats.base) : s.damageDice);
-    add("Damage type", s.damageType);
-    add("Pierce", stats.pierce);
-    add("Range", stats.range || s.range);
-    if (stats.mag > 0) add("Magazine", stats.mag);
-    if (s.reloads > 0) add("Reloads", s.reloads);
-    add("Attack skill", s.skill);
-    add("Traits", s.tags);
-  }
-  if (e.source?.type === "armor") {
-    add("Armor rating", stats.rating);
-    add("Construction", s.construction);
-    add("Equipment slots", stats.slots);
-  }
-  if (s.shieldMechanism) {
-    add("Coverage", s.shieldCoverage);
-    add("Mechanism", s.shieldMechanism);
-    add("Capacity", stats.capacity);
-  }
-  if (e.source && ["ability", "program"].includes(e.category)) {
-    add("Level", s.level);
-    add("Cost", s.cost + " " + (e.category === "program" ? "Bandwidth" : "Focus"));
-    add("Timing", s.timing);
-    add("Skill", s.skill);
-    add("Range", s.range);
-    add("Damage", s.damageDice);
-  }
-  if (e.category.endsWith("-skills")) {
-    add("Attribute", e.sourceSkill?.attribute);
-    add("Example", e.example);
-  }
-  if (e.category === "ship-module") {
-    add("Wear per damage step", stats.wear != null ? stats.wear + "%" : null);
-    add("Crew test bonus", stats.bonus != null ? "+" + stats.bonus : null);
-    for (const k of ["slots", "power", "blocks"]) add(k[0].toUpperCase() + k.slice(1), s[k]);
-    if (s.power == null) {
-      const power = String(s.description).match(/\b(\d+) power\b/);
-      if (power) add("Power", Number(power[1]));
-    }
-  }
-  if (s.recoveryAmount) {
-    add("Recovery", s.recoveryAmount + " " + (s.recoveryTrack === "integrity" ? "Integrity" : "HP"));
-  }
-  if (s.recoveryText) add("Recovery details", s.recoveryText);
-  if (s.temporaryAmount) {
-    add("Temporary HP", s.temporaryAmount);
-    add("Decay per own turn", s.decayPerTurn);
-  }
-  if (s.fieldSupply) add("Uses", "Single use");
-  else if (stats.uses != null) add("Uses per resupply", stats.uses);
-  const duration = String(s.description || "").match(/Duration:\s*([^.]*)/i);
-  if (duration) add("Duration", duration[1]);
-  add("Requires", s.requirement || e.requirement);
-  if (e.category === "enemy") for (const [key, value] of [["Classification", e.kind], ["Faction / habitat", e.faction], [e.track, e.hp], ["Armor", e.armor], ["Move", e.move], ["Weapon", e.weapon], ["Attack TN", e.tn], ["Damage", e.dice + " " + e.dtype], ["Range", e.range], ["Security", e.security], ["Threat", e.threat]]) add(key, value);
-  for (const row of e.facts || []) add(row[0], row[1]);
-  return rows;
-}
-var compareFamily = (e) => !e?.source ? null : e.category === "program" ? "program" : e.category === "ability" ? "ability" : e.category === "ship-module" ? "ship-module" : e.source?.type === "weapon" ? "weapon" : e.source?.type === "armor" ? "armor" : /Cybernetics|Implants/.test(e.source?.system.department) ? "augmentation" : e.source?.system.department === "Shields" ? "shield" : null;
-function numericFacts(e, market, grade) {
-  if (!e?.source) return {};
-  if (["program", "ability"].includes(e.category)) return { level: e.source.system.level, cost: e.source.system.cost };
-  const s = e.source?.system || {}, q = market.quality(e.source, grade || s.stockGrade || "Regular"), v = market.stats(e.source, q);
-  return Object.fromEntries(Object.entries({ price: market.price(e.source, q), damage: v.base, pierce: v.pierce, defense: v.rating, capacity: v.capacity, uses: v.uses, bonus: v.bonus, wear: v.wear, level: s.level, power: s.power, slots: s.slots }).filter(([, value]) => typeof value === "number"));
-}
-var str = (v, max = 4e3) => typeof v === "string" ? v.slice(0, max) : "";
-function safeImage(v) {
-  return typeof v === "string" && v.length < 9e5 && (/^(?:https?:\/\/)[^\s<>"']+$/i.test(v) || /^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(v)) ? v : "";
-}
-function normalizeManaged(raw) {
-  if (!raw || !Array.isArray(raw.entries) || raw.entries.length > 500) throw Error("Choose an archive with at most 500 records.");
-  const seen = /* @__PURE__ */ new Set();
-  const entries = raw.entries.map((e) => {
-    if (!e || typeof e.id !== "string" || !/^[\w-]{1,100}$/.test(e.id) || seen.has(e.id) || !str(e.name, 100).trim()) throw Error("Every record needs a unique ID and name.");
-    seen.add(e.id);
-    const date = (v) => typeof v === "string" && Number.isFinite(Date.parse(v)) ? new Date(v).toISOString() : "";
-    return { id: e.id, baseId: str(e.baseId, 100), name: str(e.name, 100), description: str(e.description, 8e3), category: str(e.category, 60) || "reference", groupId: str(e.groupId, 100) || "gameplay", tags: str(e.tags, 500), requirement: str(e.requirement, 1e3), image: safeImage(e.image), visibility: ["Public", "GM Only", "Hidden", "Restricted", "Undiscovered", "Unlocked"].includes(e.visibility) ? e.visibility : "Hidden", unlock: str(e.unlock, 500), archived: e.archived === true, createdAt: date(e.createdAt), updatedAt: date(e.updatedAt), facts: (Array.isArray(e.facts) ? e.facts : []).filter((r) => Array.isArray(r) && r.length === 2 && ["string", "number"].includes(typeof r[1])).slice(0, 25).map(([k, v]) => [String(k).slice(0, 60), String(v).slice(0, 600)]) };
-  });
-  const categories = (Array.isArray(raw.categories) ? raw.categories : []).slice(0, 50).filter((c) => c && typeof c.id === "string" && /^[\w-]{1,100}$/.test(c.id)).map((c) => ({ id: c.id, name: str(c.name, 70), parent: str(c.parent, 100) }));
-  const categoryIds = new Set(groups2.flatMap((g) => [g.id, ...g.children.map(([id]) => id)]));
-  for (const c of categories) {
-    if (categoryIds.has(c.id) || !c.name.trim()) throw Error("Categories need unique IDs and names.");
-    categoryIds.add(c.id);
-  }
-  const parents = new Map(categories.map((c) => [c.id, c.parent]));
-  for (const c of categories) {
-    const path = /* @__PURE__ */ new Set([c.id]);
-    let parent = c.parent;
-    while (parent) {
-      if (path.has(parent) || !categoryIds.has(parent)) throw Error("Category parents must exist and cannot form a cycle.");
-      path.add(parent);
-      parent = parents.get(parent);
-    }
-  }
-  return { version: 1, entries, categories };
-}
-function publicPublication(raw) {
-  const clean = normalizeManaged(raw);
-  const entries = clean.entries.filter((e) => ["Public", "Unlocked"].includes(e.visibility));
-  const used = new Set(entries.map((e) => e.groupId));
-  for (let i = 0; i < clean.categories.length; i++) for (const c of clean.categories) if (used.has(c.id)) used.add(c.parent);
-  return { ...clean, entries, categories: clean.categories.filter((c) => used.has(c.id)) };
-}
-function mergePublished(base, raw) {
-  let published;
-  try {
-    published = publicPublication(raw || { entries: [] });
-  } catch {
-    return base;
-  }
-  const overrides = new Map(published.entries.filter((e) => e.baseId).map((e) => [e.baseId, e]));
-  const entries = base.map((e) => {
-    const patch = overrides.get(e.id);
-    return patch ? { ...e, name: patch.name, description: patch.description, groupId: patch.groupId, tags: patch.tags, image: patch.image, archived: patch.archived, updatedAt: patch.updatedAt, facts: patch.facts, origin: "campaign", search: plain(e.search + " " + patch.name + " " + patch.description + " " + patch.tags) } : e;
-  });
-  entries.push(...buildEntries(published.entries.filter((e) => !e.baseId).map((e) => ({ ...e, origin: "campaign" }))));
-  const categories = new Map(published.categories.map((c) => [c.id, c]));
-  return entries.filter((e) => !e.archived).map((e) => {
-    const ancestors = [];
-    let parent = categories.get(e.groupId)?.parent;
-    while (parent) {
-      ancestors.push(parent);
-      parent = categories.get(parent)?.parent;
-    }
-    return { ...e, ancestorGroups: ancestors, groupLabel: categories.get(e.groupId)?.name };
-  });
-}
-function normalizePersonal(raw) {
-  const ids = (v) => [...new Set((Array.isArray(v) ? v : []).filter((id) => typeof id === "string" && id.length <= 100))].slice(0, 2e3);
-  return { favorites: ids(raw?.favorites), bookmarks: ids(raw?.bookmarks), wishlist: ids(raw?.wishlist), history: (Array.isArray(raw?.history) ? raw.history : []).filter((r) => r && typeof r.id === "string").slice(0, 100).map((r) => ({ id: r.id, count: Math.min(99999, Math.max(1, Number(r.count) || 1)), at: str(r.at, 40) })), collections: (Array.isArray(raw?.collections) ? raw.collections : []).filter((c) => c && typeof c.id === "string").slice(0, 40).map((c) => ({ id: str(c.id, 80), name: str(c.name, 70), ids: ids(c.ids) })), view: ["grid", "list", "compact"].includes(raw?.view) ? raw.view : "grid" };
 }
 
 // source/game/archive-manager.js
@@ -11422,12 +11715,12 @@ function openCharacterCreator(api) {
     dialog.querySelector(".creator-preview").innerHTML = `<div class="cmd-topline"><span>LIVE ${api.overseer ? "COMMAND" : role === "ai" ? "CORE" : "OPERATOR"} PREVIEW</span></div><h3>${html(draft.name || "Unnamed character")}</h3><p>${html(klass().name)} \xB7 ${html(draft.path)}</p><div class="creator-entity" data-entity="${role === "ai" ? "ai" : "operator"}">${bodyMap(c, role === "ai" ? "ai" : "operator")}</div>${radar(c.scores)}${resourceBar(role === "ai" ? "Integrity" : "Vitality", c.resources[role === "ai" ? "integrity" : "vitality"], limits[role === "ai" ? "integrity" : "vitality"])}${resourceBar(role === "ai" ? "Bandwidth" : "Focus", c.resources[role === "ai" ? "bandwidth" : "focus"], limits[role === "ai" ? "bandwidth" : "focus"])}<div class="creator-load-preview">${selectedEquipment.map((r) => `<span data-rarity="${html(r.quality)}">${html(r.name)}<small>${html(market.detail(stock.find((p) => p.name === r.name), r.quality))}</small></span>`).join("") || "<p>No starting equipment selected.</p>"}</div><p class="cmd-muted">${selectedPowers.length} learned ${role === "ai" ? "programs" : "abilities"} \xB7 ${Object.values(draft.skills).filter((v) => v > 0).length} trained skills</p>`;
   }
   function body() {
-    if (step === 0) return `<label>Character name<input name="creatorName" maxlength="90" required value="${html(draft.name)}"></label>${api.overseer ? `<label>Underlying sheet<select name="creatorRole">${option("crew", "Operator \xB7 Vitality and Focus", role)}${option("ai", "AI \xB7 Integrity and Bandwidth", role)}</select></label>` : ""}<button type="button" class="creator-appearance-button" data-creator-appearance>Customize appearance</button><label>Body or form<input name="creatorForm" maxlength="70" value="${html(draft.embodiment)}"></label><label>Class<select name="creatorClass">${model.classes.filter((k) => k.role === role && !k.legacy).map((k) => option(k.id, k.name, draft.classId)).join("")}</select></label><label>Specialization<select name="creatorPath">${klass().paths.map((p) => option(p, p, draft.path)).join("")}</select></label>${role === "ai" ? `<label>Host or assigned Operator<input name="creatorHost" maxlength="180" value="${html(draft.host || "")}" placeholder="Optional host name or roster ID"></label>` : '<p class="cmd-muted">Starting gear is issued equipment. It does not spend credits or count as a shop purchase.</p>'}`;
+    if (step === 0) return `<label>Character name<input name="creatorName" maxlength="90" required value="${html(draft.name)}"></label>${api.overseer ? `<label>Underlying sheet<select name="creatorRole">${option("crew", "Operator \xB7 Vitality and Focus", role)}${option("ai", "AI \xB7 Integrity and Bandwidth", role)}</select></label>` : ""}${api.overseer ? `<button type="button" class="creator-appearance-button" data-creator-appearance>Customize appearance</button><label>Body or form<input name="creatorForm" maxlength="70" value="${html(draft.embodiment)}"></label>` : ""}<label>Class<select name="creatorClass">${model.classes.filter((k) => k.role === role && !k.legacy).map((k) => option(k.id, k.name, draft.classId)).join("")}</select></label><label>Specialization<select name="creatorPath">${klass().paths.map((p) => option(p, p, draft.path)).join("")}</select></label>${role === "ai" ? `<label>Host or assigned Operator<input name="creatorHost" maxlength="180" value="${html(draft.host || "")}" placeholder="Optional host name or roster ID"></label>` : '<p class="cmd-muted">Starting gear is issued equipment. It does not spend credits or count as a shop purchase.</p>'}`;
     if (step === 1) return `<h3>Distribute your starting values</h3><p>Use each starting value once: ${Object.values(game.scores[role]).join(", ")}. The preview calculates class resources as you edit.</p><div class="creator-attributes">${Object.entries(draft.scores).map(([key, value]) => `<label title="${html(game.attributes[key])}">${html(key)}<input type="number" min="0" max="100" step="1" data-creator-score="${key}" value="${value}"><small>${html(game.attributes[key])}</small></label>`).join("")}</div><button type="button" data-creator-reset>Reset distribution</button>`;
     if (step === 2) return `<h3>Skills & ${role === "ai" ? "programs" : "abilities"}</h3><p>Choose 3\u2013${game.slotsFor(1)[0].max} trained skills and two level 1 ${role === "ai" ? "programs" : "abilities"}.</p><h4>Skill training</h4><div class="creator-choices">${model.skills[role].map((s) => `<label class="creator-choice"><input type="checkbox" data-creator-skill="${html(s.name)}" ${draft.skills[s.name] ? "checked" : ""}><span><strong>${html(s.name)}</strong><small>${html(s.attribute)} \xB7 ${klass().trained.includes(s.name) ? "Class skill" : "Additional skill"}</small></span></label>`).join("")}</div><h4>${role === "ai" ? "Program slots" : "Ability slots"}</h4><div class="creator-choices">${powers().map((p) => `<label class="creator-choice" title="${html(p.system.description)}"><input type="checkbox" data-creator-power="${html(p.name)}" ${selectedPowers.includes(p.name) ? "checked" : ""}><span><strong>${html(p.name)}</strong><small>${p.system.cost} ${role === "ai" ? "BW" : "Focus"} \xB7 ${html(p.system.timing)}</small><small>${html(p.system.description)}</small></span></label>`).join("")}</div>`;
     if (step === 3) return `<h3>Starting loadout</h3><button type="button" data-creator-archive>Browse starting equipment archive</button><p>Choose issued gear, then inspect its statistics. Augmentations retain their listed requirements and use rules.</p><label>Find equipment<input type="search" name="creatorFind" placeholder="Name or department"></label><label>Equipment<select name="creatorItem">${stock.map((p) => option(p.name, p.name + " \xB7 " + p.system.department, "")).join("")}</select></label><label>Grade<select name="creatorGrade">${market.allowed(stock[0]).map((q) => option(q, q, "Regular")).join("")}</select></label><div class="creator-comparison"></div><button type="button" data-creator-add>Add to loadout</button><div class="creator-equipment">${selectedEquipment.map((r, i) => `<div data-rarity="${html(r.quality)}"><strong>${html(r.name)}</strong><small>${html(r.quality)}</small><button type="button" data-creator-remove="${i}" aria-label="Remove ${html(r.name)}">Remove</button></div>`).join("") || "<p>No starting equipment selected.</p>"}</div>`;
     const c = candidate(), issues = problems();
-    return `<h3>Review ${html(draft.name)}</h3><p>${html(klass().name)} / ${html(draft.path)} \xB7 ${api.overseer ? "Overseer duty" : role === "ai" ? "AI core" : "Operator"} \xB7 Level 1</p><dl class="cmd-facts">${Object.entries(c.scores).map(([k, v]) => `<dt>${html(k)}</dt><dd>${v}</dd>`).join("")}</dl><h4>Appearance</h4><p>${html(formFor(c.appearance).name)}</p><h4>Training</h4><p>${html(Object.entries(draft.skills).filter(([, v]) => v > 0).map(([k]) => k).join(", "))}</p><h4>${role === "ai" ? "Programs" : "Abilities"}</h4><p>${html(selectedPowers.join(", "))}</p><h4>Issued loadout</h4><p>${html(selectedEquipment.map((r) => r.name + " (" + r.quality + ")").join(", ") || "No equipment")}</p><div class="creator-validation" role="status">${issues.length ? "<ul>" + issues.map((e) => "<li>" + html(e) + "</li>").join("") : "All required selections are valid. Ready to create."}</div><button type="button" class="primary" data-creator-commit ${issues.length ? "disabled" : ""}>Create ${api.overseer ? "Overseer" : role === "ai" ? "AI" : "Operator"}</button>`;
+    return `<h3>Review ${html(draft.name)}</h3><p>${html(klass().name)} / ${html(draft.path)} \xB7 ${api.overseer ? "Overseer duty" : role === "ai" ? "AI core" : "Operator"} \xB7 Level 1</p><dl class="cmd-facts">${Object.entries(c.scores).map(([k, v]) => `<dt>${html(k)}</dt><dd>${v}</dd>`).join("")}</dl>${api.overseer ? `<h4>Appearance</h4><p>${html(formFor(c.appearance).name)}</p>` : ""}<h4>Training</h4><p>${html(Object.entries(draft.skills).filter(([, v]) => v > 0).map(([k]) => k).join(", "))}</p><h4>${role === "ai" ? "Programs" : "Abilities"}</h4><p>${html(selectedPowers.join(", "))}</p><h4>Issued loadout</h4><p>${html(selectedEquipment.map((r) => r.name + " (" + r.quality + ")").join(", ") || "No equipment")}</p><div class="creator-validation" role="status">${issues.length ? "<ul>" + issues.map((e) => "<li>" + html(e) + "</li>").join("") : "All required selections are valid. Ready to create."}</div><button type="button" class="primary" data-creator-commit ${issues.length ? "disabled" : ""}>Create ${api.overseer ? "Overseer" : role === "ai" ? "AI" : "Operator"}</button>`;
   }
   function comparison() {
     const box = dialog.querySelector(".creator-comparison");
@@ -11503,6 +11796,7 @@ function openCharacterCreator(api) {
       return;
     }
     if (b.hasAttribute("data-creator-appearance")) {
+      if (!api.overseer) return;
       openAppearanceEditor({ character: candidate(), returnFocus: b, draftOnly: true, onApply: (appearance, appearancePresets) => {
         draft = { ...draft, appearance, appearancePresets };
         preview();
@@ -11593,6 +11887,7 @@ function openShipCreator(render, initial, validate) {
 // source/game/runtime.js
 function initializeGame() {
   installDiagnosticInteractions();
+  initializeCharacterMenus();
   window.AstariGemini = catalogue_default;
   ;
   const characterForms = ["Person", "AI", "Robot", "Android", "Cyborg", "Synthetic organism"];
@@ -12563,8 +12858,8 @@ function initializeGame() {
           pins: Tactical.pins(raw.pins),
           shellBay: Tactical.bay(role === "ai" ? raw.shellBay : null),
           wornRating: role === "crew" && raw.wornRating != null ? base.clamp(base.integer(raw.wornRating), 0, 20) : null,
-          loadout: { armor: raw.loadout?.armor && typeof raw.loadout.armor.name === "string" ? { name: shortText(raw.loadout.armor.name, 90), quality: base.qualities.includes(raw.loadout.armor.quality) ? raw.loadout.armor.quality : "Regular" } : null },
-          augmentationSites: Object.fromEntries(Object.entries(raw.augmentationSites || {}).filter(([name, site]) => name.length <= 90 && ["Unassigned", "Head", "Torso", "Arms", "Legs", "Left arm", "Right arm", "Left leg", "Right leg", "Spine"].includes(site))),
+          loadout: { ...Array.isArray(raw.loadout?.installations) ? { installations: raw.loadout.installations.filter((r) => r && typeof r.name === "string" && ["Archeo-tech", ...base.qualities].includes(r.quality) && [...bodyAreas, ...systemAreas, "Arms", "Legs"].includes(r.site)).slice(0, 100).map((r) => ({ name: shortText(r.name, 90), quality: r.quality, site: r.site })) } : {}, armor: raw.loadout?.armor && typeof raw.loadout.armor.name === "string" ? { name: shortText(raw.loadout.armor.name, 90), quality: ["Archeo-tech", ...base.qualities].includes(raw.loadout.armor.quality) ? raw.loadout.armor.quality : "Regular" } : null },
+          augmentationSites: Object.fromEntries(Object.entries(raw.augmentationSites || {}).filter(([name, site]) => name.length <= 90 && ["Unassigned", "Arms", "Legs", ...bodyAreas, ...systemAreas].includes(site))),
           mode: modes.includes(raw.mode) ? raw.mode : "Overwatch",
           weapons: []
         };
@@ -13100,7 +13395,7 @@ function initializeGame() {
     const pages = new Map(model.pages.map((page) => [page.id, page]));
     const chapterNodes = new Map([...document.querySelectorAll("[data-chapter]")].map((article) => [article.dataset.chapter, article]));
     const tiers = [[0, "Untrained"], [15, "Trained"], [25, "Expert"], [35, "Master"]];
-    const views = ["rulebook", "dice", "characters", "compendium", "shop", "bank", "mission", "atlas", "shipyard", "contracts"];
+    const views2 = ["rulebook", "dice", "characters", "compendium", "shop", "bank", "mission", "atlas", "shipyard", "contracts"];
     const storageKey = "astari-gemini-d100-sheets-v1";
     const profileStorage = (() => {
       try {
@@ -13180,7 +13475,7 @@ function initializeGame() {
     function leaveAtlas() {
       if (location.hash !== "#atlas") return;
       const entry = window.history.state?.astariAtlasFrom;
-      if (entry && entry !== "atlas" && (views.includes(entry) || pages.has(entry))) window.history.back();
+      if (entry && entry !== "atlas" && (views2.includes(entry) || pages.has(entry))) window.history.back();
       else location.replace("#rulebook");
     }
     byId("atlas-back").addEventListener("click", leaveAtlas);
@@ -13195,7 +13490,7 @@ function initializeGame() {
     function setRoute(scroll = true) {
       const dest = location.hash.slice(1);
       if (dest === "main-content" && activeView) return;
-      const view = views.includes(dest) ? dest : "rulebook";
+      const view = views2.includes(dest) ? dest : "rulebook";
       const chapter = pages.has(dest) ? dest : "";
       const changed = view !== activeView || chapter !== activeChapter;
       if (view === "atlas" && activeView && activeView !== "atlas" && !window.history.state?.astariAtlasFrom) {
@@ -13205,7 +13500,7 @@ function initializeGame() {
       byId("mobile-tool").value = view === "mission" ? "" : view;
       activeView = view;
       activeChapter = chapter;
-      for (const name of views) byId(name + "-view").hidden = name !== view;
+      for (const name of views2) byId(name + "-view").hidden = name !== view;
       byId("welcome").hidden = !!chapter;
       for (const [id, article] of chapterNodes) article.hidden = id !== chapter;
       for (const link of document.querySelectorAll("[data-view-link]")) {
@@ -13861,6 +14156,7 @@ function initializeGame() {
       }
     });
     function identityFrame(c) {
+      if (!overseer(c)) return '<div class="character-identity-mark" aria-hidden="true">' + (c.portrait ? '<img src="' + escape2(c.portrait) + '" alt="">' : renderAppearance({ ...c, appearance: { family: c.role === "ai" ? "ai" : "body", form: c.role === "ai" ? "core" : "human", idle: "Off" } }, { thumbnail: true, idPrefix: "identity-" + c.id })) + "</div>";
       const initials = displayName(c).trim().split(/\s+/).slice(0, 2).map((v) => v[0]).join("");
       return '<div class="character-customization"><label class="portrait-input"><span class="hex-rim"><span>' + (c.portrait ? '<img alt="" src="' + escape2(c.portrait) + '">' : renderAppearance(c, { thumbnail: true, idPrefix: "identity-" + c.id })) + "</span></span><span>" + (c.portrait ? "Change portrait" : "Add portrait") + '</span><input type="file" accept="image/png,image/jpeg,image/webp" data-profile-portrait aria-label="Upload character portrait"></label><details class="appearance-controls"><summary>Customize character</summary><label>Signature color<select data-character-accent>' + options(["cyan", "violet", "rose", "amber", "mint"].map((v) => [v, v[0].toUpperCase() + v.slice(1)]), c.appearance?.accent || "cyan") + "</select></label><label>Portrait frame<select data-character-frame>" + options([["hex", "Hexagonal"], ["round", "Circular"], ["square", "Rounded square"]], c.appearance?.frame || "hex") + '</select></label><button type="button" data-appearance-open>Open appearance studio</button><button type="button" data-remove-portrait ' + (!c.portrait ? "disabled" : "") + ">Remove portrait</button><small>Portraits and styles save with this character.</small></details></div>";
     }
@@ -13910,6 +14206,69 @@ function initializeGame() {
       }
     });
     const classNotes = { "vanguard": "Take the position the rest of the crew needs to survive. At a boarding ramp, decide whether to screen the medic, lead the crossing or keep the approach covered.", "operative": "Choose the route and timing of an encounter. You give the crew options by spotting danger, reaching an objective quietly or drawing a guard away from a teammate.", "ace": "Treat the vehicle as part of the team. Decide where it must be next, who needs a ride and how long you can hold that position.", "engineer": "Turn a failing machine into a decision the crew can act on. At a powerless airlock, you might restore local controls, send a drone through or rig an alternate route.", "field-medic": "Keep a casualty stable while the mission changes around you. Decide who needs immediate care, who can move and what the team needs for extraction.", "envoy": "Learn who can change the outcome and what they need in return. In combat, an order or a negotiated pause can give a teammate room to act.", "technomancer": "Use anomalous power through machinery. A live circuit, a failing generator or a prepared ward can become the point where you influence a scene.", "void-adept": "Read and shape the forces ordinary sensors struggle to measure. Your path determines whether the team relies on you for movement, foresight or guidance through the mind.", "operator": "Work through reachable devices. Before committing Bandwidth, identify the device, the access you have and the concrete result the field team needs.", "sentinel": "Protect a partner\u2019s ability to keep operating. Watch the critical link, decide when it needs intervention and preserve a route back after a failure.", "tactician": "Build one operational picture from several imperfect reports. Tell a gunner, pilot or signal operator what changed and when to act on it.", "empath": "Notice strain that a normal status feed misses. Help a partner regain their bearings or give two parties a way to understand each other.", "void-ranger": "Take responsibility for the route beyond reliable charts. On approach, pick the last safe beacon. At the wreck, mark an exit the rest of the crew can follow.", "fleet-steward": "Keep several crews moving as one operation. When two ships need the same berth, decide who enters first and who can provide cover or supplies.", "wayfinder": "Test a route against live telemetry. When the plotted course stops matching the sky, give the pilot a new bearing and explain the uncertainty.", "archivist": "Preserve evidence that will still make sense after the mission. Track the source, compare independent records and explain what you can actually establish.", "rescue-marshal": "Organize evacuation around people, pressure and time. Mark a route, count who has passed and keep a safe compartment available for those still waiting.", "signal-custodian": "Tell a reliable report from a convincing imitation. Compare the timing and provenance of feeds before the field crew acts on an order.", "rescue-marshal-ai": "Organize evacuation around people, pressure and time. Mark a route, count who has passed and keep a safe compartment available for those still waiting.", "psion": "Choose whose attention, perception or position matters most. Coordinate with your companion so a psychic opening comes when an ally can use it." }, pathNotes = { "Gadgeteer": "Prepare an arsenal before a job and deploy field gadgets or a Mirage Unit when the crew needs a distraction, cover or a route out.", "Bulwark": "Stand beside the ally most likely to draw fire. Your line is strongest when nobody has to cross open ground alone.", "Breach Trooper": "Turn a narrow entrance into a route the rest of the team can use. Go first and make room for the second person through.", "Heavy Gunner": "Cover a lane while allies move. Choose a firing position with a clear view of the approach they need.", "Infiltrator": "Reach an objective without announcing the team. Learn the routines of a place and leave a way out.", "Blade Ghost": "Work at arm\u2019s length in the gaps between enemy positions. Isolate one threat before the fight spreads.", "Recon Scout": "Move ahead, mark what you can verify and report back before the team commits.", "Courier": "Deliver people, evidence or cargo through a closing window. Plan around what has to arrive intact.", "Interceptor": "Read another craft\u2019s intentions and take the position it needs next.", "Rescue Pilot": "Bring the ship close enough for an extraction and keep it steady until the last passenger is aboard.", "Dronewright": "Extend the crew\u2019s reach through remote bodies. Send a machine where a person cannot safely work.", "Saboteur": "Recognize the machine a hostile plan depends on and create an opening for the team by disabling it in play.", "Systems Architect": "Keep power, controls and backups working as a whole. Decide what can go offline while the crew repairs the rest.", "Drydock Rigger": "Handle damaged fittings, awkward loads and emergency repairs where a vessel meets the dock.", "Habitat Tender": "Keep a shelter habitable under pressure. Look after air, heat and the routes residents use to evacuate.", "Trauma Surgeon": "Keep a critically injured ally alive long enough to extract. Triage scarce time between casualties.", "Biohacker": "Read biological signals and adapt field treatment to unfamiliar bodies or augmentations.", "Hazard Medic": "Reach patients in contaminated or failing environments and bring them out with the rescue team.", "Commander": "Give the team a shared priority and make sure the person best placed to act hears the order.", "Diplomat": "Find the promise each side can actually keep, then turn it into an agreement.", "Fixer": "Know who has a berth, a spare part or a favor to trade when official channels close.", "Circuit Mage": "Use a machine as the focus of anomalous power. Work where the physical and digital problems meet.", "Storm Smith": "Shape unstable energy into a brief advantage and leave allies a safe path around the discharge.", "Wardcrafter": "Prepare a threshold against anomalous interference. Decide what needs protection before the event begins.", "Gravitist": "Manipulate local weight and direction to reposition people and objects.", "Star Oracle": "Read a pattern in uncertain events. Warn the crew early enough to change its course.", "Mindwalker": "Reach another mind across sensory confusion and guide attention through anomalous effects.", "Echo Reader": "Interpret the psychic impressions a scene leaves behind and distinguish a clear memory from a misleading echo.", "Kinetic Savant": "Turn concentration into directed force, moving an obstacle or creating space for an ally.", "Exploit Specialist": "Study a fictional system\u2019s defenses and choose the program that opens the team\u2019s objective.", "Hijacker": "Take the controls of an accessible device during a mission and use its listed functions for the crew.", "Network Cartographer": "Map connections and dead ends so another crew member knows where a command can reach.", "Shield": "Interpose your processes when an allied core comes under pressure. Decide which link most needs protection.", "Counterintelligence": "Compare a message with its source and expose false orders before the crew acts on them.", "Recovery Core": "Preserve a usable backup and restore essential services after a system failure.", "Watchtower": "Watch several feeds from one station and alert the crew when a contact breaks its pattern.", "Channel Guard": "Keep an essential communications path available under interference and prioritize the traffic it carries.", "Fire Controller": "Correlate allied sensors and call a shared firing solution against a selected target.", "Navigator": "Convert uncertain bearings into a route the pilot can follow during an encounter.", "Signals Coordinator": "Keep different teams on the same clock and relay the right observation to the right station.", "Anchor": "Help a linked partner stay oriented when fear or an anomaly disrupts their judgment.", "Liaison": "Translate human intent into a request a synthetic mind can act on, and explain its answer to the crew.", "Mediator": "Give opposing parties a way to communicate and identify one step both sides can accept.", "Beacon Warden": "Maintain a chain of reliable signals so a crew can find its way home through unreliable space.", "Wreck Diver": "Read the hazards of a drifting hull, enter it and bring the team back with what it came for.", "Convoy Marshal": "Keep scattered ships in formation and choose which escort answers a threat.", "Dockmaster": "Turn a crowded berth into an orderly transfer. Match arriving ships with repairs, cargo space and crews.", "Echo Cartographer": "Reconstruct a route from weak echoes when ordinary navigation marks disappear.", "Route Weaver": "Link several viable bearings into a passage and feed the pilot a replacement when one leg closes.", "Archive Custodian": "Preserve the origin and integrity of evidence so later crews can establish what actually happened.", "Mirror Core": "Compare independent copies of a record and recover the part one version has lost.", "Passage Lead": "Track evacuees and guide them between safe points. A missed headcount matters as much as a blocked door.", "Seal Keeper": "Keep a refuge separated from a failing compartment and tell rescuers when it is safe to open a passage.", "Witness Array": "Cross-check independent feeds and identify which observation can support a decision.", "Relay Cantor": "Keep messages intelligible across unreliable relays and sequence competing transmissions." }, overseerNote = "An Overseer is the crew member who sees the mission from its station. An Operator might watch the docking cameras while an AI coordinates suit telemetry. On your turn, tell one teammate what you can verify and use an available action to help. Choose the beginning or end of the round for your station turn. You have one Action and one Bonus Action. With an Operator body you can deploy into the field. Track that body\u2019s position and use only feeds and devices you can still reach. Your class and its subclass or AI specialization continue to describe how you work.";
+    let bodyEquipmentController = null, bodyEquipmentRoot = null;
+    function refreshBodyEquipment() {
+      const root = byId("sheet-content").querySelector(".body-system3d");
+      if (root !== bodyEquipmentRoot) {
+        bodyEquipmentController?.dispose();
+        bodyEquipmentController = null;
+        bodyEquipmentRoot = root;
+        if (root) bodyEquipmentController = mountBodyEquipment(root, { character: chosen, catalog: model.catalog, market: { ...AstariMarket, damageFormula: AstariDamage.formula }, context: commandContext, apply: applyBodyEquipment });
+      } else bodyEquipmentController?.update();
+    }
+    function applyBodyEquipment({ action, character: c, item, quality, site, name, weaponId }) {
+      if (chosen()?.id !== c.id) throw Error("The selected character changed.");
+      if (item && model.catalog.indexOf(item) < 0) throw Error("Choose a catalogue item.");
+      if (action === "shop") {
+        byId("store-dept").value = "";
+        byId("store-grade").value = "";
+        byId("store-search").value = item.name;
+        storeShelf = "";
+        storePage = 0;
+        location.hash = "shop";
+        setRoute();
+        renderShop();
+        return;
+      }
+      if (action === "install") {
+        financeCommit(c, installChange(c, item, quality, site, model.catalog));
+        return;
+      }
+      if (action === "uninstall") {
+        financeCommit(c, uninstallChange(c, name, model.catalog));
+        return;
+      }
+      if (action === "unarmor") {
+        financeCommit(c, { wornRating: 0, loadout: { ...c.loadout, armor: null } });
+        return;
+      }
+      if (action === "forget") {
+        financeCommit(c, { powers: (c.powers || []).filter((p) => !(p.type === "program" && p.name === name)) });
+        return;
+      }
+      if (action === "learn") {
+        if (item.type !== "program" || c.role !== "ai" || !itemAccess(c, item, site, model.catalog).allowed) throw Error("This program does not meet the selected AI requirements.");
+        changeLearned(c, model.catalog.indexOf(item));
+        return;
+      }
+      if (action === "unready") {
+        const w = c.weapons.find((w2) => w2.id === weaponId);
+        if (!w || !c.supplies.some((r) => r.name === w.name && r.quality === w.quality)) throw Error("Manage custom weapons through the Weapons controls.");
+        financeCommit(c, { weapons: c.weapons.filter((w2) => w2.id !== weaponId) });
+        return;
+      }
+      const row = c.supplies.find((r) => r.name === item?.name && r.quality === quality && r.qty > 0);
+      if (!row) throw Error("You do not own this item at the selected grade.");
+      const access = itemAccess(c, item, site, model.catalog);
+      if (!access.allowed) throw Error(access.reasons.join(" "));
+      const stats = AstariMarket.stats(item, quality);
+      if (action === "equip" && item.type === "armor" && c.role === "crew") financeCommit(c, { wornRating: stats.rating, loadout: { ...c.loadout, armor: { name: row.name, quality } } });
+      else if (action === "ready" && item.type === "weapon") {
+        if (c.weapons.some((w) => w.name === item.name && w.quality === quality)) throw Error("This weapon is already readied.");
+        if (c.weapons.length >= 2) throw Error("The two readied weapon positions are full.");
+        financeCommit(c, { weapons: [...c.weapons, normalizeWeapon({ ...item.system, ...stats, name: item.name, quality, damageDice: AstariDamage.formula(stats.base) }, c.role)] });
+      } else throw Error("This equipment action is unavailable.");
+    }
     const commandTabs = /* @__PURE__ */ new Map();
     const commandCatalog = new Map(model.catalog.map((item) => [item.name, item]));
     function commandContext(c) {
@@ -13919,9 +14278,16 @@ function initializeGame() {
       const root = byId("sheet-content"), surface = root.querySelector(".command-dashboard");
       if (surface) {
         const markup = commandDashboard(c, commandContext(c));
-        if (root._commandMarkup === markup) return;
+        if (root._commandMarkup === markup) {
+          refreshBodyEquipment();
+          return;
+        }
+        const oldBody = surface.querySelector(".body-system3d");
         root._commandMarkup = markup;
         surface.outerHTML = markup;
+        const newBody = root.querySelector(".body-system3d");
+        if (oldBody && newBody && oldBody.dataset.character === newBody.dataset.character) newBody.replaceWith(oldBody);
+        refreshBodyEquipment();
       }
     }
     function renderSheet() {
@@ -13931,6 +14297,7 @@ function initializeGame() {
       if (container.dataset.profileId) commandTabs.set(container.dataset.profileId, container.dataset.activeCommandTab || "Overview");
       if (!c) {
         container.innerHTML = emptyStateHtml("characters");
+        refreshBodyEquipment();
         return;
       }
       container.dataset.accent = c.appearance?.accent || "cyan";
@@ -13963,6 +14330,7 @@ function initializeGame() {
       syncRankOptions(c);
       syncLevel(c);
       renderWeapons(c);
+      refreshBodyEquipment();
     }
     function syncRankOptions(character) {
       const used = game.rankCounts(character.skills);
@@ -14134,7 +14502,15 @@ function initializeGame() {
         archiveEngine.open(button.dataset.archiveName, button.dataset.archiveCategory);
         return;
       }
+      if (button.hasAttribute("data-body-focus")) {
+        byId("sheet-content")._activateCommandTab("Overview");
+        const body = byId("sheet-content").querySelector(".body-system3d");
+        body?.scrollIntoView({ block: "start" });
+        body?.querySelector("[data-select-area][aria-pressed=true]")?.focus({ preventScroll: true });
+        return;
+      }
       if (button.hasAttribute("data-appearance-open")) {
+        if (!overseer(c)) return;
         openAppearanceEditor({ character: c, returnFocus: button, onApply: (appearance, appearancePresets) => {
           financeCommit(c, { appearance, appearancePresets });
           renderProfiles();

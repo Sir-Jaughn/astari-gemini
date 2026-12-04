@@ -8,7 +8,7 @@ const mechanics=(c:any)=>({role:c.role,scores:c.scores,resources:c.resources,ski
 
 test('creator transfers a reviewed appearance and sheet edits preserve mechanics and uploaded style',async({page})=>{
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.setViewportSize({width:1600,height:1100});
-  await page.goto('/game.html#characters');await page.locator('#new-crew').click();await page.locator('[data-creator-appearance]').click();
+  await page.goto('/game.html#characters');await page.locator('#new-overseer').click();await page.locator('[data-creator-appearance]').click();
   await expect(page.locator('[data-look-form]')).toHaveCount(10);
   await page.locator('[data-look-form=android]').click();
   await page.locator('[data-look-category=Energy]').click();await page.locator('[data-look=primary]').fill('#603b80');
@@ -35,7 +35,7 @@ test('creator transfers a reviewed appearance and sheet edits preserve mechanics
 });
 
 test('all body and AI forms render distinct live geometry and camera controls work',async({page})=>{
-  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/game.html#characters');await page.locator('#new-ai').click();await page.locator('[data-creator-appearance]').click();
+  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/game.html#characters');await page.locator('#new-overseer').click();await page.locator('[data-creator-appearance]').click();
   for(const family of ['body','ai']){
     await page.locator('[data-look-family]').selectOption(family);await expect(page.locator('[data-look-form]')).toHaveCount(10);
     const forms=await page.locator('[data-look-form]').evaluateAll(nodes=>nodes.map(node=>(node as HTMLElement).dataset.lookForm!));
@@ -53,7 +53,7 @@ test('all body and AI forms render distinct live geometry and camera controls wo
 });
 
 test('per-character presets save, load, duplicate, rename, delete and cancel transactionally',async({page})=>{
-  await page.goto('/game.html#characters');await page.locator('#new-crew').click();await completeCreator(page,false);const before=await character(page);
+  await page.goto('/game.html#characters');await page.locator('#new-overseer').click();await completeCreator(page,false);const before=await character(page);
   await page.locator('.sheet-jumps [data-appearance-open]').click();await page.locator('[data-look-form=heavy]').click();await page.locator('[data-look-category=Presets]').click();
   await page.locator('[data-preset-name]').fill('Dockside');await page.locator('[data-look-action=preset-save]').click();
   await page.locator('[data-look-action=preset-duplicate]').click();await expect(page.locator('[data-load-preset]')).toHaveCount(2);
@@ -67,11 +67,11 @@ test('per-character presets save, load, duplicate, rename, delete and cancel tra
   await page.locator('[data-look-action=cancel]').last().click();expect((await character(page)).appearancePresets).toHaveLength(2);
   await page.locator('.sheet-jumps [data-appearance-open]').click();await page.locator('[data-look-category=Presets]').click();await page.locator('[data-load-preset]').last().click();await page.locator('[data-look-action=preset-delete]').click();await page.locator('[data-look-action=apply]').click();
   expect((await character(page)).appearancePresets).toHaveLength(1);expect(mechanics(await character(page))).toEqual(mechanics(before));
-  await page.locator('#new-ai').click();await completeCreator(page,false);expect((await character(page)).appearancePresets).toHaveLength(0);
+  await page.locator('#new-overseer').click();await completeCreator(page,false);expect((await character(page)).appearancePresets).toHaveLength(0);
 });
 
 test('equipment and mapped limb visuals can be hidden without changing protection or inventory',async({page})=>{
-  await page.goto('/game.html#characters');await page.locator('#new-crew').click();await completeCreator(page,false);
+  await page.goto('/game.html#characters');await page.locator('#new-overseer').click();await completeCreator(page,false);
   await page.evaluate(key=>{const s=JSON.parse(localStorage.getItem(key)!);const c=s.characters[0];c.supplies=[{name:'Scoutweave',quality:'Regular',qty:1,unit:0},{name:'Clamber hand',quality:'Regular',qty:1,unit:0}];c.loadout={armor:{name:'Scoutweave',quality:'Regular'}};c.wornRating=1;c.augmentationSites={'Clamber hand':'Left arm'};localStorage.setItem(key,JSON.stringify(s));},key);await page.reload();const before=await character(page);
   await expect(page.locator('.command-dashboard [data-overlay=armor]')).toHaveCount(1);await expect(page.locator('.command-dashboard [data-overlay=augmentation]')).toHaveCount(1);
   await page.locator('.sheet-jumps [data-appearance-open]').click();await page.locator('[data-look-category=Outfit]').click();
@@ -96,7 +96,7 @@ test('legacy profiles, Overseer appearances, mobile studio and the campaign brid
 });
 
 test('short desktop windows keep the studio bounded and its save controls reachable',async({page})=>{
-  await page.setViewportSize({width:1440,height:600});await page.goto('/game.html#characters');await page.locator('#new-crew').click();await page.locator('[data-creator-appearance]').click();
+  await page.setViewportSize({width:1440,height:600});await page.goto('/game.html#characters');await page.locator('#new-overseer').click();await page.locator('[data-creator-appearance]').click();
   const studio=page.locator('#appearance-studio');const box=(await studio.boundingBox())!;
   expect(box.x).toBeGreaterThanOrEqual(0);expect(box.y).toBeGreaterThanOrEqual(0);expect(box.height).toBeLessThanOrEqual(568);
   await page.locator('[data-look=height]').fill('1.3');await page.locator('[data-look=headSize]').fill('1.3');

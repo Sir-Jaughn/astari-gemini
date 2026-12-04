@@ -5,7 +5,7 @@ test.use({reducedMotion:'reduce'});
 
 test('faceless anatomy inspects mapped regions, supports keyboard access and preserves mechanics',async({page})=>{
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto('/game.html#characters');await page.locator('#new-crew').click();await completeCreator(page,false);
+  await page.goto('/game.html#characters');await page.locator('#new-overseer').click();await completeCreator(page,false);
   await page.evaluate(key=>{const s=JSON.parse(localStorage.getItem(key)!);const c=s.characters[0];c.supplies=[{name:'Clamber hand',quality:'Regular',qty:1,unit:0},{name:'Scoutweave',quality:'Regular',qty:1,unit:0}];c.augmentationSites={'Clamber hand':'Left arm'};c.resources.wounds=1;c.loadout={armor:{name:'Scoutweave',quality:'Regular'}};c.wornRating=1;c.appearance={...c.appearance,skin:'#ff0000',hairColor:'#ffff00',hair:'Crest'};localStorage.setItem(key,JSON.stringify(s));},key);
   await page.reload();const before=await page.evaluate(key=>localStorage.getItem(key),key);
   const figure=page.locator('.command-dashboard .appearance-avatar');
@@ -27,7 +27,7 @@ test('faceless anatomy inspects mapped regions, supports keyboard access and pre
 
 test('AI cores and Overseer templates expose actual system diagnostics',async({page})=>{
   await page.goto('/game.html#characters');await page.locator('#new-ai').click();await completeCreator(page,false);
-  await page.locator('.command-dashboard [data-body-region="Program slots"]').click();await expect(page.locator('.body-diagnostic-dialog')).toContainText('Deep Probe');await page.locator('[data-diagnostic-close]').click();
+  await page.locator('.command-dashboard [data-select-area="Program slots"]').click();await expect(page.locator('[data-area-installed]')).toContainText('Deep Probe');
   await page.locator('#new-overseer').click();await completeCreator(page,false);await page.locator('.command-dashboard [data-body-region=Spine]').click();await expect(page.locator('.body-diagnostic-dialog')).toContainText('Spine');await page.locator('[data-diagnostic-close]').click();
   await page.screenshot({path:'test-results/body-diagnostic-overseer.png'});
 });

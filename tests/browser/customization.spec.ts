@@ -9,7 +9,7 @@ async function portraitFile(page: Page) {
 
 test("character portrait and frame persist after reload and can be removed", async ({ page }) => {
   await page.goto("/game.html#characters");
-  await page.locator("#new-crew").click();await completeCreator(page);
+  await page.locator("#new-overseer").click();await completeCreator(page);
   await page.locator(".appearance-controls summary").click();
   await page.locator("[data-character-accent]").selectOption("violet");
   await page.locator(".appearance-controls summary").click();
