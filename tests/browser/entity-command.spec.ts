@@ -71,8 +71,8 @@ test('legacy records, equipment protection, augmentation mapping and live modifi
   await page.goto('/game.html#characters');await page.locator('#new-crew').click();await completeCreator(page,false);
   await page.evaluate(key=>{const s=JSON.parse(localStorage.getItem(key)!);const c=s.characters[0];delete c.loadout;delete c.augmentationSites;c.supplies=[{name:'Scoutweave',quality:'Military',qty:1,unit:0},{name:'Clamber hand',quality:'Regular',qty:1,unit:0},{name:'Needle Stim',quality:'Regular',qty:1,unit:0}];localStorage.setItem(key,JSON.stringify(s));},key);await page.reload();
   await expect(page.locator('.command-dashboard')).toBeVisible();
-  await page.locator('[data-augmentation-site="Clamber hand"]').selectOption('Arms');
-  await expect(page.locator('.command-dashboard .augment-node')).toHaveCount(1);
+  await page.locator('[data-select-area="Left arm"]').click();await page.locator('[data-body-find]').fill('Clamber hand');await page.locator('[data-available-items]>button').first().click();await page.locator('[data-body-action=install]').click();
+  await expect(page.locator('[data-body-capacity]')).toContainText('1 / 2');
   await page.locator('[data-command-tab=Loadout]').click();
   await page.locator('[data-command-equip="0"]').click();
   await page.locator('[data-command-tab=Overview]').click();await expect(page.locator('.cmd-loadout')).toContainText('Armor 3');
@@ -81,7 +81,7 @@ test('legacy records, equipment protection, augmentation mapping and live modifi
   await page.locator('[data-command-tab=Overview]').click();
   await expect(page.locator('.command-dashboard .cmd-status')).toContainText('Needle Stim');
   await expect(page.locator('.cmd-score-list')).toContainText('55');
-  await page.reload();await expect(page.locator('.command-dashboard .augment-node')).toHaveCount(1);await expect(page.locator('.cmd-loadout')).toContainText('Armor 3');
+  await page.reload();await expect(page.locator('[data-body-capacity]')).toContainText('1 / 2');await expect(page.locator('.cmd-loadout')).toContainText('Armor 3');
 });
 
 test('creators cancel without writes and all workspaces fit mobile',async({page})=>{
