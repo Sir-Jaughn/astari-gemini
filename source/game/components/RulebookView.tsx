@@ -1,4 +1,5 @@
 import PlayGuide from "./PlayGuide";
+import OrbitalDisplay from "./OrbitalDisplay";
 export default function RulebookView() {
   return (
     <section
@@ -8,6 +9,7 @@ export default function RulebookView() {
     >
       {"\n      "}
       <aside className={"book-index"}>
+        <p className="book-index-title"><span>FIELD GUIDE</span><span>01 / INDEX</span></p>
         {"\n        "}
         <button
           type={"button"}
@@ -114,13 +116,14 @@ export default function RulebookView() {
         <div id={"welcome"}>
           {"\n          "}
           <section className={"hero"} aria-labelledby={"home-title"}>
+            <OrbitalDisplay />
             {"\n            "}
             {"\n            "}
             <div className={"hero-inner"}>
               {"\n              "}
               <p className={"eyebrow"}>{"THE OSIRIS CAMPAIGN / FIELD GUIDE"}</p>
               {"\n              "}
-              <h1 id={"home-title"}>{"Astari Gemini"}</h1>
+              <h1 id={"home-title"}>Your next chapter<br/><em>starts in orbit.</em></h1>
               {"\n              "}
               <p>
                 {

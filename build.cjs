@@ -26,6 +26,7 @@ function copyStyles() {
   fs.copyFileSync('source/shared/theme.css','assets/theme.css');
   fs.copyFileSync('source/shared/workspace.css','assets/workspace.css');
   fs.copyFileSync('source/shared/console.css','assets/console.css');
+  fs.copyFileSync('source/shared/hud.css','assets/hud.css');
   fs.copyFileSync('source/atlas/immersive.css','atlas/immersive.css');
 }
 if (require.main === module) {

@@ -75,11 +75,10 @@ test("redesigned tools have visible headings, consistent layouts and functional 
     });
   }
   await game.locator('.top-nav [data-view-link="rulebook"]').click();
-  await expect(game.locator("#book-contents")).toBeHidden();
+  await expect(game.locator("#book-contents")).toBeVisible();
   await expect(game.locator(".hero img")).toHaveCount(0);
   await page.screenshot({ path: "test-results/clean-workspace-overview.png", animations: "disabled" });
-  await game.locator("#index-toggle").click();
-  await expect(game.locator("#book-contents")).toBeVisible();
+  await expect(game.locator("#index-toggle")).toBeHidden();
   const chapter = game
     .locator("#book-contents a")
     .filter({ hasText: /Eclipse Phase integration/ })

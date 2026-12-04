@@ -3,8 +3,8 @@ import { roleGuides } from "../rules-guide.js";
 export default function PlayGuide() {
   return <section className="play-guide panel" aria-labelledby="play-guide-title">
     <p className="eyebrow">PLAY WITH CONFIDENCE</p>
-    <h2 id="play-guide-title">Know your role. Know your next step.</h2>
-    <p>Choose what you want to do, check its cost and requirements, roll if needed, then record the result. Item cards now separate the effect from the steps for using it.</p>
+    <h2 id="play-guide-title">Choose your role.</h2>
+    <p>Check your requirements, make your roll, and record the outcome. Open a role for a quick walkthrough.</p>
     <div className="role-guide-grid">{([['crew','Operator'],['ai','AI core'],['overseer','Overseer']] as const).map(([key,title])=><details key={key}>
       <summary>{title}</summary><dl>{roleGuides[key].map(([label,text])=><div key={label}><dt>{label}</dt><dd>{text}</dd></div>)}</dl>
     </details>)}</div>
