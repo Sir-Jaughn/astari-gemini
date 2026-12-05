@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import model from '../source/game/catalogue.js';
-import {installations,slotSummary,installChange,uninstallChange,itemAccess} from '../source/game/body-equipment-data.js';
+import {installations,slotSummary,installChange,uninstallChange,itemAccess,placementChange,placedGear,weaponsAt,carriedItem} from '../source/game/body-equipment-data.js';
 const catalog=model.catalog,find=name=>catalog.find(i=>i.name===name),bag=name=>({name,quality:'Regular',qty:1});
 const c={role:'crew',skills:{Athletics:15,Notice:15},resources:{},supplies:['Clamber hand','Vector ankle','Tactile reader'].map(bag),augmentationSites:{},loadout:{armor:null},appearance:{form:'heavy'}};
 const before=JSON.stringify(c);
@@ -20,4 +20,16 @@ const ai={role:'ai',skills:{Firewall:15},supplies:['Vestige sentinel','Doorwatch
 let loaded=ai;for(const row of ai.supplies.slice(0,3))loaded={...loaded,...installChange(loaded,find(row.name),'Regular','Cognitive core',catalog)};
 assert.equal(slotSummary(loaded,catalog).used,3);assert.equal(itemAccess(loaded,find('Needle custodian'),'Cognitive core',catalog).allowed,false);
 assert.equal(itemAccess(ai,find('Clamber hand'),'Actuators',catalog).allowed,false);
+const utility=catalog.find(carriedItem),carrier={...c,supplies:[bag(utility.name)]};
+const placed={...carrier,...placementChange(carrier,utility,'Regular','Torso',catalog)};
+assert.equal(placedGear(placed,catalog)[0].site,'Torso');
+const moved={...placed,...placementChange(placed,utility,'Regular','Left leg',catalog)};
+assert.equal(placedGear(moved,catalog).length,1);assert.equal(placedGear(moved,catalog)[0].site,'Left leg');
+assert.deepEqual(moved.supplies,carrier.supplies);assert.equal(slotSummary(moved,catalog).used,0);
+assert.equal(placedGear({...moved,supplies:[]},catalog).length,0);
+assert.throws(()=>placementChange(c,utility,'Regular','Torso',catalog),/not in/);
+assert.throws(()=>placementChange(ai,utility,'Regular','Torso',catalog),/Operator/);
+const armed={role:'crew',weapons:[{name:'Legacy'},{name:'Assigned',site:'Left arm'}]};
+assert.deepEqual(weaponsAt(armed,'Right arm').map(w=>w.name),['Legacy']);
+assert.deepEqual(weaponsAt(armed,'Left arm').map(w=>w.name),['Assigned']);
 console.log('PASS — owned installation, removal, legacy mapping, two body slots, three core slots and requirements.');

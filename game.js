@@ -9793,6 +9793,17 @@ var bodyAreas = ["Head", "Torso", "Left arm", "Right arm", "Left leg", "Right le
 var systemAreas = ["Cognitive core", "Optical systems", "Actuators", "Defense systems", "Program slots", "Operator link"];
 var softwareItem = (item) => /^AI$|AI software upgrades|Software/i.test(item?.system?.department || "");
 var implantItem = (item) => /^(Cybernetics|Implants)$/.test(item?.system?.department || "");
+var carriedItem = (item) => item?.type === "gear" && !implantItem(item) && !softwareItem(item) && !item.system?.tags?.startsWith("Ship module,");
+function placedGear(c, catalog) {
+  return (c.loadout?.placements || []).filter((r) => bodyAreas.includes(r.site) && catalog.some((i) => i.name === r.name && carriedItem(i)) && (c.supplies || []).some((s) => s.name === r.name && s.quality === r.quality && s.qty > 0));
+}
+function placementChange(c, item, quality, site, catalog) {
+  if (c.role === "ai" || !bodyAreas.includes(site) || !carriedItem(item) || !catalog.includes(item)) throw Error("Choose carried equipment and an Operator body region.");
+  if (!(c.supplies || []).some((r) => r.name === item.name && r.quality === quality && r.qty > 0)) throw Error("This item is not in the selected character's inventory.");
+  const rows = placedGear(c, catalog).filter((r) => !(r.name === item.name && r.quality === quality));
+  return { loadout: { ...c.loadout, placements: [...rows, { name: item.name, quality, site }] } };
+}
+var weaponsAt = (c, site) => (c.weapons || []).filter((w) => w.site ? w.site === site : site === (c.role === "ai" ? "Actuators" : "Right arm"));
 function installations(c, catalog) {
   const byName = new Map(catalog.map((i) => [i.name, i]));
   const rows = Array.isArray(c.loadout?.installations) ? c.loadout.installations : Object.entries(c.augmentationSites || {}).flatMap(([name, site]) => {
@@ -9844,25 +9855,26 @@ function areaItems(c, site, catalog) {
 var views = /* @__PURE__ */ new Map();
 var regionArt = (site) => /arm|Actuators/.test(site) ? 2 : /leg/.test(site) ? 3 : site === "Spine" ? 4 : /core|Optical|Head/.test(site) ? 0 : /Program|link/.test(site) ? 5 : 1;
 var componentArt = (index) => `<span class="equipment-component-art" data-component="${index}" aria-hidden="true"></span>`;
+var itemArt = (item) => `<span class="body-item-icon" data-kind="${escapeHTML(item?.type || "gear")}" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">${item?.type === "weapon" ? '<path d="M7 17H36V24H25L20 34H13L16 24H7ZM36 19H42M10 14H29M29 24V29H23"/>' : item?.type === "armor" ? '<path d="M17 8L24 12 31 8 40 16 34 22V39H14V22L8 16ZM18 20H30M18 26H30M20 32H28"/>' : implantItem(item) || softwareItem(item) ? '<path d="M14 14H34V34H14ZM19 19H29V29H19M9 18H14M9 24H14M9 30H14M34 18H39M34 24H39M34 30H39M18 9V14M24 9V14M30 9V14M18 34V39M24 34V39M30 34V39"/>' : '<path d="M10 15H38V38H10ZM17 15V9H31V15M10 23H38M21 20H27V27H21Z"/>'}</svg></span>`;
 function bodyEquipmentMarkup(c) {
   return `<section class="body-equipment" data-character="${escapeHTML(c.id)}" data-system="${c.role === "ai" ? "ai" : "operator"}" aria-label="${c.role === "ai" ? "AI systems" : "Body equipment"} interface"><p role="status">Loading equipment interface...</p></section>`;
 }
 function mountBodyEquipment(root, api) {
   const initial = api.character(), view = views.get(initial.id) || { site: initial.role === "ai" ? "Cognitive core" : "Torso" };
   views.set(initial.id, view);
-  let disposed = false, page = 0, selected = "", catalogue = false, status = "", error = false;
+  let disposed = false, page = 0, selected = "", catalogue = true, status = "", error = false;
   const areas = initial.role === "ai" ? systemAreas : bodyAreas;
   if (!areas.includes(view.site)) view.site = areas[0];
   const ai = initial.role === "ai";
   const points = ai ? [[50, 50], [50, 18], [20, 50], [80, 50], [35, 78], [65, 78]] : [[50, 9], [50, 32], [75, 38], [25, 38], [62, 74], [38, 74], [50, 48]];
   root.innerHTML = `<header class="body-system-heading"><div><small>ASTARI / ${initial.role === "ai" ? "CORE ARCHITECTURE" : "AUGMENTATION SYSTEMS"}</small><h3>${initial.role === "ai" ? "AI system loadout" : "Cybernetic loadout"}</h3></div><span data-body-capacity></span></header>
-    <div class="body-system-grid"><div class="body-diagram" data-body-diagram>
+    <section class="body-loadout-summary" aria-label="Equipped loadout"><header><h4>Equipped loadout</h4><p>Choose a region, select an owned item, then equip or place it.</p></header><div data-body-loadout></div></section><div class="body-system-grid"><div class="body-diagram" data-body-diagram>
       <div class="body-diagram-heading"><span>${ai ? "HOLOGRAPHIC CORE / SUBSYSTEM MAP" : "ANATOMICAL OVERVIEW"}</span><span>${ai ? "LOGICAL ARCHITECTURE / AI" : "FRONT / OPERATOR"}</span></div>
-      <div class="body-figure"><img src="assets/images/${ai ? "equipment-ai-orb" : "equipment-anatomy"}.png" alt="${ai ? "Luminous holographic AI orb with concentric light rings, radial circuits and a bright central core" : "Translucent synthetic anatomy showing the rib cage, spine and mechanical limbs"}" draggable="false" data-body-artwork><p class="body-artwork-fallback" hidden>${ai ? "Core" : "Body"} illustration unavailable. Select a ${ai ? "system" : "region"} card to manage equipment.</p>${areas.map((a, i) => `<button type="button" class="body-region-point" data-body-region="${escapeHTML(a)}" style="left:${points[i][0]}%;top:${points[i][1]}%" aria-label="Select ${escapeHTML(a)}" title="${escapeHTML(a)}"><span></span></button>`).join("")}</div>
+      <div class="body-figure"><img src="assets/images/${ai ? "equipment-ai-orb" : "equipment-anatomy"}.svg" alt="${ai ? "Luminous holographic AI orb with concentric light rings, radial circuits and a bright central core" : "Translucent synthetic anatomy showing the rib cage, spine and mechanical limbs"}" draggable="false" data-body-artwork><p class="body-artwork-fallback" hidden>${ai ? "Core" : "Body"} illustration unavailable. Select a ${ai ? "system" : "region"} card to manage equipment.</p>${areas.map((a, i) => `<button type="button" class="body-region-point" data-body-region="${escapeHTML(a)}" style="left:${points[i][0]}%;top:${points[i][1]}%" aria-label="Select ${escapeHTML(a)}" title="${escapeHTML(a)}"><span></span></button>`).join("")}</div>
       <nav class="body-area-nav" aria-label="${initial.role === "ai" ? "System areas" : "Body regions"}">${areas.map((a, i) => `<button type="button" data-select-area="${escapeHTML(a)}" data-side="${i % 2 ? "right" : "left"}" style="--region-row:${Math.floor(i / 2) + 1}"></button>`).join("")}</nav>
       <p class="body-diagram-caption">${ai ? "Select a subsystem to manage software, programs and host connections" : "Select a region to inspect and manage its equipment"}</p>
     </div>
-    <section class="body-area-panel" aria-label="Selected area equipment"><div class="body-installed-column"><header><small>${ai ? "SELECTED SYSTEM" : "SELECTED REGION"}</small><h4 data-area-title tabindex="-1"></h4></header><div data-area-installed></div><details class="body-sheet-stats"><summary>Sheet statistics & active effects</summary><div data-body-stats></div></details></div><div class="body-catalog-column"><div class="body-available-heading"><h4>${ai ? "Compatible software & hardware" : "Compatible equipment"}</h4><label><input type="checkbox" data-show-catalogue>Include unowned catalogue items</label><label>Find an item<input type="search" data-body-find placeholder="Name, effects or requirements"></label></div><div data-available-items></div><div class="body-item-pages"><button type="button" data-body-page="prev">Previous</button><span data-body-page-label></span><button type="button" data-body-page="next">Next</button></div><div data-body-item-detail></div><p class="body-action-status" data-body-status role="status" aria-live="polite"></p></div></section></div><p class="body-system-note">${ai ? "Software upgrades share three slots across all systems." : "Implants share two slots across all regions."} Region assignment records location; apply listed effects through the game rules. Component illustrations indicate equipment categories.</p>`;
+    <section class="body-area-panel" aria-label="Selected area equipment"><div class="body-installed-column"><header><small>${ai ? "SELECTED SYSTEM" : "SELECTED REGION"}</small><h4 data-area-title tabindex="-1"></h4></header><div data-area-installed></div><details class="body-sheet-stats"><summary>Sheet statistics & active effects</summary><div data-body-stats></div></details></div><div class="body-catalog-column"><div class="body-available-heading"><h4>${ai ? "Compatible software & hardware" : "Compatible equipment"}</h4><label><input type="checkbox" data-show-catalogue checked>Include unowned compendium items</label><label>Find an item<input type="search" data-body-find placeholder="Name, effects or requirements"></label></div><div data-available-items></div><div class="body-item-pages"><button type="button" data-body-page="prev">Previous</button><span data-body-page-label></span><button type="button" data-body-page="next">Next</button></div><div data-body-item-detail></div><p class="body-action-status" data-body-status role="status" aria-live="polite"></p></div></section></div><p class="body-system-note">${ai ? "Software upgrades share three slots across all systems." : "Implants share two slots across all regions."} Region assignment records location; apply listed effects through the game rules. Component illustrations indicate equipment categories.</p>`;
   const artwork = root.querySelector("[data-body-artwork]");
   const artworkFailed = () => {
     artwork.hidden = true;
@@ -9883,7 +9895,7 @@ function mountBodyEquipment(root, api) {
     if (softwareItem(item)) return ai2;
     if (item.type === "armor") return !ai2 && view.site === "Torso";
     if (item.type === "weapon") return view.site.endsWith("arm") || view.site === "Actuators";
-    return false;
+    return !ai2 && carriedItem(item);
   }
   function list() {
     const c = current(), q = $("[data-body-find]").value.toLowerCase().trim(), stock = api.catalog.filter(compatibleType).filter((item) => !q || [item.name, item.system.description, item.system.requirement].join(" ").toLowerCase().includes(q));
@@ -9892,11 +9904,12 @@ function mountBodyEquipment(root, api) {
       const bag = [...new Map((c.supplies || []).filter((r) => r.name === item.name && r.qty > 0).map((r) => [r.quality, r])).values()];
       return bag.length ? bag.map((r) => ({ item, quality: r.quality, owned: true })) : catalogue ? [{ item, quality: item.system.stockGrade || "Regular", owned: false }] : [];
     });
+    rows.sort((a, b) => Number(b.owned) - Number(a.owned));
     const pages = Math.max(1, Math.ceil(rows.length / 12));
     page = Math.max(0, Math.min(page, pages - 1));
     $("[data-available-items]").innerHTML = rows.slice(page * 12, page * 12 + 12).map(({ item, quality, owned }) => {
       const access = itemAccess(c, item, view.site, api.catalog);
-      return `<button type="button" data-body-item="${api.catalog.indexOf(item)}" data-quality="${escapeHTML(quality)}" aria-pressed="${selected === api.catalog.indexOf(item) + "|" + quality}"><strong>${escapeHTML(item.name)}</strong><span>${escapeHTML(item.type === "program" ? "Program / Level " + item.system.level : quality)} \xB7 ${owned ? "Owned" : "Catalogue reference"}</span><small>${access.allowed ? "Requirements checked" : "Requirements not met"}</small></button>`;
+      return `<button type="button" data-body-item="${api.catalog.indexOf(item)}" data-quality="${escapeHTML(quality)}" aria-pressed="${selected === api.catalog.indexOf(item) + "|" + quality}">${itemArt(item)}<strong>${escapeHTML(item.name)}</strong><span>${escapeHTML(item.type === "program" ? "Program / Level " + item.system.level : quality)} \xB7 ${owned ? "Owned" : "Catalogue reference"}</span><small>${access.allowed ? "Requirements checked" : "Requirements not met"}</small></button>`;
     }).join("") || '<p class="body-empty">No matching owned equipment. Include catalogue items to inspect upgrades; browsing does not grant ownership.</p>';
     $("[data-body-page-label]").textContent = rows.length + " items / " + (page + 1) + " of " + pages;
     $("[data-body-page=prev]").disabled = page === 0;
@@ -9914,7 +9927,8 @@ function mountBodyEquipment(root, api) {
     else if (!owned && quality === "Archeo-tech") action = "<p>Recovered or awarded equipment. This item is not sold in the shop.</p>";
     else if (!owned) action = '<button type="button" data-body-action="shop">Find in equipment shop</button>';
     else if (isArmor) action = `<button type="button" data-body-action="equip" ${access.allowed ? "" : "disabled"}>Equip owned armor</button>`;
-    else if (weapon) action = `<button type="button" data-body-action="ready" ${access.allowed ? "" : "disabled"}>Ready owned weapon</button>`;
+    else if (weapon) action = `<button type="button" data-body-action="ready" ${access.allowed ? "" : "disabled"}>${c.weapons.some((w) => w.name === item.name && w.quality === quality) ? "Move weapon here" : "Ready owned weapon"}</button>`;
+    else if (carriedItem(item)) action = '<button type="button" data-body-action="place">Place owned equipment here</button>';
     else action = `<button type="button" data-body-action="install" ${access.allowed ? "" : "disabled"}>${installed ? "Move installation here" : "Install owned item"}</button>`;
     const entry = { category: item.type === "program" ? "program" : "equipment", source: item };
     $("[data-body-item-detail]").innerHTML = `<article class="body-item-detail"><h4>${escapeHTML(item.name)}</h4><p>${escapeHTML(item.system.description)}</p><dl>${statRows(entry, api.market, quality).map(([k, v]) => `<dt>${escapeHTML(k)}</dt><dd>${escapeHTML(v)}</dd>`).join("")}</dl>${access.reasons.length ? '<p class="body-requirement-error">' + escapeHTML(access.reasons.join(" ")) + "</p>" : ""}${access.context.length ? "<p>" + escapeHTML(access.context.join(" ")) + "</p>" : ""}${installed ? "<p>Installed at " + escapeHTML(installed.site) + "</p>" : ""}${action}</article>`;
@@ -9922,22 +9936,30 @@ function mountBodyEquipment(root, api) {
   function update() {
     if (disposed) return;
     const c = current(), slots = slotSummary(c, api.catalog), installed = areaItems(c, view.site, api.catalog);
+    const gear = placedGear(c, api.catalog), entries = [...installations(c, api.catalog), ...gear, ...(c.weapons || []).map((w) => ({ ...w, site: w.site || (ai ? "Actuators" : "Right arm") })), ...c.loadout?.armor ? [{ ...c.loadout.armor, site: "Torso" }] : [], ...(c.powers || []).filter((p) => p.type === "program").map((p) => ({ ...p, site: "Program slots" }))];
+    $("[data-body-loadout]").innerHTML = entries.length ? entries.map((r) => `<button type="button" class="body-loadout-item" data-loadout-site="${escapeHTML(r.site)}">${itemArt(api.catalog.find((i) => i.name === r.name))}<span><strong>${escapeHTML(r.name)}</strong><small>${escapeHTML(r.site)}${r.quality ? " / " + escapeHTML(r.quality) : ""}</small></span></button>`).join("") : '<p class="body-empty">No equipment assigned yet. Select a region below to build your loadout.</p>';
     $("[data-body-capacity]").textContent = slots.label + ": " + slots.used + " / " + slots.limit + " \xB7 " + Math.max(0, slots.limit - slots.used) + " available across " + (c.role === "ai" ? "the core" : "the body");
     $("[data-area-title]").textContent = view.site;
     for (const b of root.querySelectorAll("[data-select-area]")) {
       const site = b.dataset.selectArea, items = areaItems(c, site, api.catalog).map((r) => r.name);
       if (site === "Torso" && c.loadout?.armor) items.push(c.loadout.armor.name);
       if (site === "Program slots") items.push(...(c.powers || []).filter((p) => p.type === "program").map((p) => p.name));
-      if (site.endsWith("arm") || site === "Actuators") items.push(...(c.weapons || []).map((w) => w.name));
+      items.push(...weaponsAt(c, site).map((w) => w.name), ...gear.filter((r) => r.site === site).map((r) => r.name));
       b.setAttribute("aria-pressed", String(site === view.site));
       const linked = site === "Operator link" && Boolean(c.host), count = items.length ? String(items.length) : linked ? "\u2197" : "+";
-      b.innerHTML = `<span class="body-region-label">${escapeHTML(site)}<i aria-hidden="true"></i></span><span class="body-region-slots">${componentArt(ai ? systemAreas.indexOf(site) : regionArt(site))}<span class="body-region-count"><b>${count}</b><small>${linked ? "LINKED" : items.length ? ai ? "LOADED" : "EQUIPPED" : "EMPTY"}</small></span></span><span class="body-region-summary">${escapeHTML(items.join(", ") || (site === "Operator link" ? c.host || "No host assigned" : ai ? "No module assigned" : "No equipment assigned"))}</span>`;
+      b.innerHTML = `<span class="body-region-label">${escapeHTML(site)}<i aria-hidden="true"></i></span><span class="body-region-slots">${items.length ? itemArt(api.catalog.find((i) => i.name === items[0])) : componentArt(ai ? systemAreas.indexOf(site) : regionArt(site))}<span class="body-region-count"><b>${count}</b><small>${linked ? "LINKED" : items.length ? ai ? "LOADED" : "EQUIPPED" : "EMPTY"}</small></span></span><span class="body-region-summary">${escapeHTML(items.join(", ") || (site === "Operator link" ? c.host || "No host assigned" : ai ? "No module assigned" : "No equipment assigned"))}</span>`;
     }
-    for (const point of root.querySelectorAll("[data-body-region]")) point.setAttribute("aria-pressed", String(point.dataset.bodyRegion === view.site));
+    for (const point of root.querySelectorAll("[data-body-region]")) {
+      const names = entries.filter((r) => r.site === point.dataset.bodyRegion).map((r) => r.name);
+      point.setAttribute("aria-pressed", String(point.dataset.bodyRegion === view.site));
+      point.dataset.equipped = String(names.length > 0);
+      point.title = point.dataset.bodyRegion + (names.length ? ": " + names.join(", ") : "");
+    }
     const rows = installed.map((r) => `<li><strong>${escapeHTML(r.name)}</strong><small>${escapeHTML(r.quality)} \xB7 ${escapeHTML(r.site)}</small><button type="button" data-uninstall="${escapeHTML(r.name)}">Remove installation</button></li>`);
+    for (const r of gear.filter((r2) => r2.site === view.site)) rows.push(`<li>${itemArt(api.catalog.find((i) => i.name === r.name))}<strong>${escapeHTML(r.name)}</strong><small>${escapeHTML(r.quality)} / Carried at ${escapeHTML(r.site)}</small><button type="button" data-unplace="${escapeHTML(r.name)}" data-quality="${escapeHTML(r.quality)}">Remove from loadout</button></li>`);
     if (view.site === "Operator link") rows.push("<li><strong>Operator connection</strong><small>" + escapeHTML(c.host || "No assigned host recorded") + " / " + escapeHTML(c.mode) + "</small></li>");
-    if (c.loadout?.armor) rows.push(`<li><strong>${escapeHTML(c.loadout.armor.name)}</strong><small>Worn suit \xB7 ${escapeHTML(c.loadout.armor.quality)} \xB7 Armor ${c.wornRating} \xB7 sheet-wide protection</small><button type="button" data-remove-armor>Unequip armor</button></li>`);
-    if (view.site.endsWith("arm") || view.site === "Actuators") for (const w of c.weapons || []) rows.push(`<li><strong>${escapeHTML(w.name)}</strong><small>Readied \xB7 ${escapeHTML(w.damageDice)} ${escapeHTML(w.damageType)} \xB7 handedness not recorded</small>${(c.supplies || []).some((r) => r.name === w.name && r.quality === w.quality) ? `<button type="button" data-unready="${escapeHTML(w.id)}">Unready weapon</button>` : "<small>Custom sheet weapon: manage in Loadout.</small>"}</li>`);
+    if (view.site === "Torso" && c.loadout?.armor) rows.push(`<li><strong>${escapeHTML(c.loadout.armor.name)}</strong><small>Worn suit \xB7 ${escapeHTML(c.loadout.armor.quality)} \xB7 Armor ${c.wornRating} \xB7 sheet-wide protection</small><button type="button" data-remove-armor>Unequip armor</button></li>`);
+    if (view.site.endsWith("arm") || view.site === "Actuators") for (const w of weaponsAt(c, view.site)) rows.push(`<li><strong>${escapeHTML(w.name)}</strong><small>Readied \xB7 ${escapeHTML(w.damageDice)} ${escapeHTML(w.damageType)} \xB7 ${escapeHTML(w.site || view.site)}</small>${(c.supplies || []).some((r) => r.name === w.name && r.quality === w.quality) ? `<button type="button" data-unready="${escapeHTML(w.id)}">Unready weapon</button>` : "<small>Custom sheet weapon: manage in Loadout.</small>"}</li>`);
     if (view.site === "Program slots") for (const p of c.powers || []) rows.push(`<li><strong>${escapeHTML(p.name)}</strong><small>${escapeHTML(p.system.cost)} Bandwidth \xB7 ${escapeHTML(p.system.timing)}</small><button type="button" data-forget="${escapeHTML(p.name)}">Uninstall program</button></li>`);
     $("[data-area-installed]").innerHTML = "<h5>Installed & applied</h5>" + (rows.length ? '<ul class="body-installed">' + rows.join("") + "</ul>" : '<p class="body-empty">No installed items in this region.</p>') + '<p class="body-slot-note">Shared capacity: ' + slots.used + " / " + slots.limit + ". Regional slots are not separately limited by the game rules.</p>";
     const context = api.context(c);
@@ -9972,6 +9994,10 @@ function mountBodyEquipment(root, api) {
     const b = e.target.closest("button");
     if (!b) return;
     try {
+      if (b.dataset.loadoutSite) {
+        select(b.dataset.loadoutSite, true);
+        return;
+      }
       if (b.dataset.selectArea) {
         select(b.dataset.selectArea);
         return;
@@ -9991,7 +10017,8 @@ function mountBodyEquipment(root, api) {
         details();
         return;
       }
-      let action = b.dataset.bodyAction, name = b.dataset.uninstall || b.dataset.forget || "", quality = "", weaponId = b.dataset.unready;
+      let action = b.dataset.bodyAction, name = b.dataset.uninstall || b.dataset.forget || b.dataset.unplace || "", quality = b.dataset.quality || "", weaponId = b.dataset.unready;
+      if (b.dataset.unplace) action = "unplace";
       if (b.hasAttribute("data-remove-armor")) action = "unarmor";
       else if (b.dataset.uninstall) action = "uninstall";
       else if (b.dataset.unready) action = "unready";
@@ -9999,7 +10026,7 @@ function mountBodyEquipment(root, api) {
       if (!action) return;
       const c = current();
       let item;
-      if (selected) {
+      if (selected && !name) {
         const [index, q] = selected.split("|");
         item = api.catalog[Number(index)];
         quality = q;
@@ -10020,7 +10047,14 @@ function mountBodyEquipment(root, api) {
     }
   });
   update();
-  return { update, dispose() {
+  return { update, openItem(item, quality) {
+    const site = item.type === "weapon" ? ai ? "Actuators" : "Right arm" : item.type === "armor" ? "Torso" : item.type === "program" ? "Program slots" : view.site;
+    select(site);
+    selected = api.catalog.indexOf(item) + "|" + quality;
+    list();
+    details();
+    $("[data-body-item-detail]").scrollIntoView({ block: "center" });
+  }, dispose() {
     disposed = true;
   } };
 }
@@ -12787,6 +12821,7 @@ function initializeGame() {
           ...Object.fromEntries(Object.entries({ mag: 100, ammo: 100, reloads: 100, targetCap: 100 }).filter(([k]) => raw[k] != null).map(([k, m]) => [k, base.clamp(base.integer(raw[k]), k === "targetCap" ? 1 : 0, m)])),
           ...Object.fromEntries(["manual", "neural", "disabled"].filter((k) => typeof raw[k] === "boolean").map((k) => [k, raw[k]])),
           id: validId(raw.id) ? raw.id : newId(),
+          ...["Left arm", "Right arm", "Actuators"].includes(raw.site) ? { site: raw.site } : {},
           ...Object.fromEntries(Object.entries({ description: 4e3, requirement: 4e3, tags: 300, department: 4e3 }).filter(([key]) => typeof raw[key] === "string").map(([key, limit]) => [key, shortText(raw[key], limit)])),
           ...raw.quantity != null ? { quantity: base.clamp(base.integer(raw.quantity, 1), 0, 999) } : {},
           ...base.qualities.includes(raw.stockGrade) ? { stockGrade: raw.stockGrade } : {},
@@ -12838,7 +12873,7 @@ function initializeGame() {
           pins: Tactical.pins(raw.pins),
           shellBay: Tactical.bay(role === "ai" ? raw.shellBay : null),
           wornRating: role === "crew" && raw.wornRating != null ? base.clamp(base.integer(raw.wornRating), 0, 20) : null,
-          loadout: { ...Array.isArray(raw.loadout?.installations) ? { installations: raw.loadout.installations.filter((r) => r && typeof r.name === "string" && ["Archeo-tech", ...base.qualities].includes(r.quality) && [...bodyAreas, ...systemAreas, "Arms", "Legs"].includes(r.site)).slice(0, 100).map((r) => ({ name: shortText(r.name, 90), quality: r.quality, site: r.site })) } : {}, armor: raw.loadout?.armor && typeof raw.loadout.armor.name === "string" ? { name: shortText(raw.loadout.armor.name, 90), quality: ["Archeo-tech", ...base.qualities].includes(raw.loadout.armor.quality) ? raw.loadout.armor.quality : "Regular" } : null },
+          loadout: { placements: (Array.isArray(raw.loadout?.placements) ? raw.loadout.placements : []).filter((r) => r && typeof r.name === "string" && ["Archeo-tech", ...base.qualities].includes(r.quality) && bodyAreas.includes(r.site)).slice(0, 100).map((r) => ({ name: shortText(r.name, 90), quality: r.quality, site: r.site })), ...Array.isArray(raw.loadout?.installations) ? { installations: raw.loadout.installations.filter((r) => r && typeof r.name === "string" && ["Archeo-tech", ...base.qualities].includes(r.quality) && [...bodyAreas, ...systemAreas, "Arms", "Legs"].includes(r.site)).slice(0, 100).map((r) => ({ name: shortText(r.name, 90), quality: r.quality, site: r.site })) } : {}, armor: raw.loadout?.armor && typeof raw.loadout.armor.name === "string" ? { name: shortText(raw.loadout.armor.name, 90), quality: ["Archeo-tech", ...base.qualities].includes(raw.loadout.armor.quality) ? raw.loadout.armor.quality : "Regular" } : null },
           augmentationSites: Object.fromEntries(Object.entries(raw.augmentationSites || {}).filter(([name, site]) => name.length <= 90 && ["Unassigned", "Arms", "Legs", ...bodyAreas, ...systemAreas].includes(site))),
           mode: modes.includes(raw.mode) ? raw.mode : "Overwatch",
           weapons: []
@@ -13982,11 +14017,13 @@ function initializeGame() {
       function ownedRow(r, editable, role) {
         const item = stock.get(r.name), s = item?.system;
         const use = editable && AstariField.canUse(r.name, role) ? `<button type="button" data-ag="field-use" data-id="${r.index}" data-stack="${text(JSON.stringify([r.name, r.quality, r.unit]))}">Use</button>` : "";
-        const remove = editable ? `<button type="button" data-archive-name="${text(r.name)}">Inspect in archive</button>${item && ["armor", "weapon"].includes(item.type) ? '<button type="button" data-command-equip="' + r.index + '">' + (item.type === "armor" ? "Equip armor" : "Ready weapon") + "</button>" : ""}<button type="button" data-ag="inventory-remove" data-id="${r.index}" data-stack="${text(JSON.stringify([r.name, r.quality, r.unit]))}" aria-label="Remove one ${text(r.name)}">Remove one</button>` : "";
+        const remove = editable ? `<button type="button" data-archive-name="${text(r.name)}">Inspect in archive</button>${item ? `<button type="button" data-body-item-open="${r.index}">Place in body loadout</button>` : ""}${item && ["armor", "weapon"].includes(item.type) ? '<button type="button" data-command-equip="' + r.index + '">' + (item.type === "armor" ? "Equip armor" : "Ready weapon") + "</button>" : ""}<button type="button" data-ag="inventory-remove" data-id="${r.index}" data-stack="${text(JSON.stringify([r.name, r.quality, r.unit]))}" aria-label="Remove one ${text(r.name)}">Remove one</button>` : "";
         return `<li data-bag-key="${text([r.name, r.quality, s?.department].filter(Boolean).join(" ").toLowerCase())}"><div class="owned-line">${stockIllustration(s?.department, item?.type)}<div><strong>${text(r.name)}</strong><small>${text(r.quality)} \xB7 Qty ${r.qty} \xB7 ${r.unit ? "Purchased" : "Issued / recovered"}</small></div></div>${s ? `<p class="ag-kit-facts">${text(AstariMarket.detail(item, r.quality))}</p><details><summary>Effect and requirements</summary>${effectMarkup(s.description)}${guideMarkup(equipmentGuide(item, AstariMarket.detail(item, r.quality)))}</details>` : ""}${use}${remove}</li>`;
       }
       function draw(role, overseer2, bag, editable, readied = [], character = {}) {
         const view = sections(role, overseer2, bag), count = bag.reduce((n, r) => n + r.qty, 0);
+        const assigned = [...placedGear(character, catalog), ...installations(character, catalog), ...(character.weapons || []).map((w) => ({ ...w, site: w.site || (role === "ai" ? "Actuators" : "Right arm") })), ...character.loadout?.armor ? [{ ...character.loadout.armor, site: "Torso" }] : []];
+        const assignedMarkup = assigned.length ? `<section class="inv-assigned"><h4>Equipped & placed items</h4><ul>${assigned.map((r) => `<li><strong>${text(r.name)}</strong> / ${text(r.site)} / ${text(r.quality || "")} ${editable ? `<button type="button" data-body-manage>Manage placement</button>` : ""}</li>`).join("")}</ul></section>` : "";
         const names = [.../* @__PURE__ */ new Set([...view.plan.keys, ...sorted.map((i) => group(i))])], choices2 = stockChoices(names);
         const first = names.map((k) => sorted.find((i) => group(i) === k)).find(Boolean);
         const list = view.groups.filter((g) => g.rows.length).map((g) => `<section class="inv-compartment" data-inv-group="${g.key}"><h4>${g.label}</h4>${g.rows.length ? "<ul>" + g.rows.map((r) => ownedRow(r, editable, role)).join("") + "</ul>" : "<p>Empty</p>"}</section>`).join("");
@@ -13996,7 +14033,7 @@ function initializeGame() {
         const categories = view.groups.filter((g) => g.rows.length);
         const categoryFilter = bag.length ? `<div class="inv-filterbar"><label>Collection<select data-bag-category><option value="">All carried items</option>${categories.map((g) => '<option value="' + g.key + '">' + g.label + " (" + g.rows.reduce((n, row) => n + row.qty, 0) + ")</option>").join("")}</select></label><label>Find carried items<input type="search" data-bag-filter placeholder="Name, grade or department"></label></div>` : "";
         const allowance = `<details class="ag-load-guide"><summary>Mission carry guide${capacity}</summary>${AstariField.rules}</details>`;
-        return `<section class="sheet-section ag-card role-inventory" tabindex="-1" data-sheet-stop="Inventory" aria-label="${view.plan.title}"><header><h3>${view.plan.title}</h3><span>${count} ${count === 1 ? "item" : "items"}</span></header><p>${view.plan.note}</p>${boost}${allowance}${categoryFilter}<small role="status" data-bag-result>${bag.length ? bag.length + " carried stacks" : "No items in storage. Issued gear and purchases appear here."}</small><div class="inv-grid">${list}</div>${readied.length ? `<details><summary>${role === "ai" ? "Installed programs and readied equipment" : "Readied equipment"} (${readied.length})</summary><ul>${readied.map((v) => "<li>" + text(v) + "</li>").join("")}</ul></details>` : ""}${editable ? `<details class="reward-editor" data-order="${names.join(",")}"><summary>Add equipment \xB7 issued or recovered gear</summary><p>Use this for starting gear and mission rewards. Purchases appear here automatically.</p><div class="inv-filterbar"><label>Collection<select data-inv-category><option value="">All equipment</option>${names.map((key) => '<option value="' + key + '">' + groups3[key] + "</option>").join("")}</select></label><label>Find equipment<input type="search" data-inv-find placeholder="Item, department or stock grade"></label></div><div class="inv-controls"><label>Item<select data-inv-item>${choices2}</select></label><label>Grade<select data-inv-grade>${gradeOptions(first, first.system.stockGrade)}</select></label><label>Quantity<input type="number" min="1" max="999" step="1" value="1" data-inv-qty></label><button type="button" data-ag="inventory-add">Add to inventory</button></div><div data-inv-preview>${preview(first, first.system.stockGrade)}</div></details>` : ""}</section>`;
+        return `<section class="sheet-section ag-card role-inventory" tabindex="-1" data-sheet-stop="Inventory" aria-label="${view.plan.title}"><header><h3>${view.plan.title}</h3><span>${count} ${count === 1 ? "item" : "items"}</span></header><p>${view.plan.note}</p>${boost}${allowance}${assignedMarkup}${categoryFilter}<small role="status" data-bag-result>${bag.length ? bag.length + " carried stacks" : "No items in storage. Issued gear and purchases appear here."}</small><div class="inv-grid">${list}</div>${readied.length ? `<details><summary>${role === "ai" ? "Installed programs and readied equipment" : "Readied equipment"} (${readied.length})</summary><ul>${readied.map((v) => "<li>" + text(v) + "</li>").join("")}</ul></details>` : ""}${editable ? `<details class="reward-editor" data-order="${names.join(",")}"><summary>Add equipment \xB7 issued or recovered gear</summary><p>Use this for starting gear and mission rewards. Purchases appear here automatically.</p><div class="inv-filterbar"><label>Collection<select data-inv-category><option value="">All equipment</option>${names.map((key) => '<option value="' + key + '">' + groups3[key] + "</option>").join("")}</select></label><label>Find equipment<input type="search" data-inv-find placeholder="Item, department or stock grade"></label></div><div class="inv-controls"><label>Item<select data-inv-item>${choices2}</select></label><label>Grade<select data-inv-grade>${gradeOptions(first, first.system.stockGrade)}</select></label><label>Quantity<input type="number" min="1" max="999" step="1" value="1" data-inv-qty></label><button type="button" data-ag="inventory-add">Add to inventory</button></div><div data-inv-preview>${preview(first, first.system.stockGrade)}</div></details>` : ""}</section>`;
       }
       function gradeOptions(item, grade) {
         const allowed = AstariMarket.allowed(item);
@@ -14218,6 +14255,14 @@ function initializeGame() {
         financeCommit(c, uninstallChange(c, name, model.catalog));
         return;
       }
+      if (action === "place") {
+        financeCommit(c, placementChange(c, item, quality, site, model.catalog));
+        return;
+      }
+      if (action === "unplace") {
+        financeCommit(c, { loadout: { ...c.loadout, placements: placedGear(c, model.catalog).filter((r) => !(r.name === name && r.quality === quality)) } });
+        return;
+      }
       if (action === "unarmor") {
         financeCommit(c, { wornRating: 0, loadout: { ...c.loadout, armor: null } });
         return;
@@ -14244,9 +14289,10 @@ function initializeGame() {
       const stats = AstariMarket.stats(item, quality);
       if (action === "equip" && item.type === "armor" && c.role === "crew") financeCommit(c, { wornRating: stats.rating, loadout: { ...c.loadout, armor: { name: row.name, quality } } });
       else if (action === "ready" && item.type === "weapon") {
-        if (c.weapons.some((w) => w.name === item.name && w.quality === quality)) throw Error("This weapon is already readied.");
-        if (c.weapons.length >= 2) throw Error("The two readied weapon positions are full.");
-        financeCommit(c, { weapons: [...c.weapons, normalizeWeapon({ ...item.system, ...stats, name: item.name, quality, damageDice: AstariDamage.formula(stats.base) }, c.role)] });
+        if (!(c.role === "ai" ? ["Actuators"] : ["Left arm", "Right arm"]).includes(site)) throw Error("Choose a weapon position.");
+        const existing = c.weapons.find((w) => w.name === item.name && w.quality === quality);
+        if (!existing && c.weapons.length >= 2) throw Error("The two readied weapon positions are full.");
+        financeCommit(c, { weapons: existing ? c.weapons.map((w) => w === existing ? { ...w, site } : w) : [...c.weapons, normalizeWeapon({ ...item.system, ...stats, name: item.name, quality, site, damageDice: AstariDamage.formula(stats.base) }, c.role)] });
       } else throw Error("This equipment action is unavailable.");
     }
     const commandTabs = /* @__PURE__ */ new Map();
@@ -14482,7 +14528,15 @@ function initializeGame() {
         archiveEngine.open(button.dataset.archiveName, button.dataset.archiveCategory);
         return;
       }
-      if (button.hasAttribute("data-body-focus")) {
+      if (button.dataset.bodyItemOpen != null) {
+        const row = c.supplies[Number(button.dataset.bodyItemOpen)], item = row && commandCatalog.get(row.name);
+        if (!item) return;
+        byId("sheet-content")._activateCommandTab("Overview");
+        refreshBodyEquipment();
+        bodyEquipmentController?.openItem(item, row.quality);
+        return;
+      }
+      if (button.hasAttribute("data-body-focus") || button.hasAttribute("data-body-manage")) {
         byId("sheet-content")._activateCommandTab("Overview");
         const body = byId("sheet-content").querySelector(".body-equipment");
         body?.scrollIntoView({ block: "start" });
@@ -14501,6 +14555,7 @@ function initializeGame() {
       if (button.dataset.commandTab) {
         byId("sheet-content")._activateCommandTab(button.dataset.commandTab);
         commandTabs.set(c.id, button.dataset.commandTab);
+        if (button.dataset.commandTab === "Loadout") renderSheet();
         return;
       }
       if (button.hasAttribute("data-command-unequip")) {

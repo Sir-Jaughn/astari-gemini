@@ -1,6 +1,6 @@
 import {initializeCharacterMenus} from './character-layout.js';
 import {mountBodyEquipment} from './body-equipment.js';
-import {bodyAreas,systemAreas,installations,installChange,uninstallChange,itemAccess} from './body-equipment-data.js';
+import {bodyAreas,systemAreas,installations,installChange,uninstallChange,itemAccess,placementChange,placedGear} from './body-equipment-data.js';
 import { refreshItemDescriptions } from './item-descriptions.js';
 import catalogue from './catalogue.js';
 import {transitionView} from '../shared/transitions';
@@ -664,6 +664,7 @@ var AstariCampaign = (() => {
         ...Object.fromEntries(Object.entries({mag:100,ammo:100,reloads:100,targetCap:100}).filter(([k])=>raw[k]!=null).map(([k,m])=>[k,base.clamp(base.integer(raw[k]),k==='targetCap'?1:0,m)])),
         ...Object.fromEntries(['manual','neural','disabled'].filter(k=>typeof raw[k]==='boolean').map(k=>[k,raw[k]])),
         id:validId(raw.id) ? raw.id : newId(),
+        ...(['Left arm','Right arm','Actuators'].includes(raw.site)?{site:raw.site}:{}),
         ...Object.fromEntries(Object.entries({description:4000,requirement:4000,tags:300,department:4000}).filter(([key])=>typeof raw[key]==='string').map(([key,limit])=>[key,shortText(raw[key],limit)])),
         ...(raw.quantity!=null?{quantity:base.clamp(base.integer(raw.quantity,1),0,999)}:{}),
         ...(base.qualities.includes(raw.stockGrade)?{stockGrade:raw.stockGrade}:{}),
@@ -701,7 +702,7 @@ var AstariCampaign = (() => {
         resources:{}, temporaryHP:normalizeBuffer(raw.temporaryHP), resourceOverrides:base.resourceOverrides(raw.resourceOverrides),
         pins:Tactical.pins(raw.pins),shellBay:Tactical.bay(role==='ai'?raw.shellBay:null),
         wornRating:role==='crew'&&raw.wornRating!=null?base.clamp(base.integer(raw.wornRating),0,20):null,
-        loadout:{...(Array.isArray(raw.loadout?.installations)?{installations:raw.loadout.installations.filter(r=>r&&typeof r.name==='string'&&['Archeo-tech',...base.qualities].includes(r.quality)&&[...bodyAreas,...systemAreas,'Arms','Legs'].includes(r.site)).slice(0,100).map(r=>({name:shortText(r.name,90),quality:r.quality,site:r.site}))}:{}),armor:raw.loadout?.armor&&typeof raw.loadout.armor.name==='string'?{name:shortText(raw.loadout.armor.name,90),quality:['Archeo-tech',...base.qualities].includes(raw.loadout.armor.quality)?raw.loadout.armor.quality:'Regular'}:null},
+        loadout:{placements:(Array.isArray(raw.loadout?.placements)?raw.loadout.placements:[]).filter(r=>r&&typeof r.name==='string'&&['Archeo-tech',...base.qualities].includes(r.quality)&&bodyAreas.includes(r.site)).slice(0,100).map(r=>({name:shortText(r.name,90),quality:r.quality,site:r.site})),...(Array.isArray(raw.loadout?.installations)?{installations:raw.loadout.installations.filter(r=>r&&typeof r.name==='string'&&['Archeo-tech',...base.qualities].includes(r.quality)&&[...bodyAreas,...systemAreas,'Arms','Legs'].includes(r.site)).slice(0,100).map(r=>({name:shortText(r.name,90),quality:r.quality,site:r.site}))}:{}),armor:raw.loadout?.armor&&typeof raw.loadout.armor.name==='string'?{name:shortText(raw.loadout.armor.name,90),quality:['Archeo-tech',...base.qualities].includes(raw.loadout.armor.quality)?raw.loadout.armor.quality:'Regular'}:null},
         augmentationSites:Object.fromEntries(Object.entries(raw.augmentationSites||{}).filter(([name,site])=>name.length<=90&&['Unassigned','Arms','Legs',...bodyAreas,...systemAreas].includes(site))),
         mode:modes.includes(raw.mode) ? raw.mode : 'Overwatch', weapons:[]
       };
@@ -1541,11 +1542,13 @@ function makeRoleInventory(catalog) {
     const item=stock.get(r.name),s=item?.system;
     const use = editable && AstariField.canUse(r.name,role)
       ? `<button type="button" data-ag="field-use" data-id="${r.index}" data-stack="${text(JSON.stringify([r.name,r.quality,r.unit]))}">Use</button>` : '';
-    const remove=editable?`<button type="button" data-archive-name="${text(r.name)}">Inspect in archive</button>${item&&['armor','weapon'].includes(item.type)?'<button type="button" data-command-equip="'+r.index+'">'+(item.type==='armor'?'Equip armor':'Ready weapon')+'</button>':''}<button type="button" data-ag="inventory-remove" data-id="${r.index}" data-stack="${text(JSON.stringify([r.name,r.quality,r.unit]))}" aria-label="Remove one ${text(r.name)}">Remove one</button>`:'';
+    const remove=editable?`<button type="button" data-archive-name="${text(r.name)}">Inspect in archive</button>${item?`<button type="button" data-body-item-open="${r.index}">Place in body loadout</button>`:''}${item&&['armor','weapon'].includes(item.type)?'<button type="button" data-command-equip="'+r.index+'">'+(item.type==='armor'?'Equip armor':'Ready weapon')+'</button>':''}<button type="button" data-ag="inventory-remove" data-id="${r.index}" data-stack="${text(JSON.stringify([r.name,r.quality,r.unit]))}" aria-label="Remove one ${text(r.name)}">Remove one</button>`:'';
     return `<li data-bag-key="${text([r.name,r.quality,s?.department].filter(Boolean).join(' ').toLowerCase())}"><div class="owned-line">${stockIllustration(s?.department,item?.type)}<div><strong>${text(r.name)}</strong><small>${text(r.quality)} · Qty ${r.qty} · ${r.unit?'Purchased':'Issued / recovered'}</small></div></div>${s?`<p class="ag-kit-facts">${text(AstariMarket.detail(item,r.quality))}</p><details><summary>Effect and requirements</summary>${effectMarkup(s.description)}${guideMarkup(equipmentGuide(item,AstariMarket.detail(item,r.quality)))}</details>`:''}${use}${remove}</li>`;
   }
   function draw(role,overseer,bag,editable,readied=[],character={}) {
     const view=sections(role,overseer,bag),count=bag.reduce((n,r)=>n+r.qty,0);
+    const assigned=[...placedGear(character,catalog),...installations(character,catalog),...(character.weapons||[]).map(w=>({...w,site:w.site||(role==='ai'?'Actuators':'Right arm')})),...(character.loadout?.armor?[{...character.loadout.armor,site:'Torso'}]:[])];
+    const assignedMarkup=assigned.length?`<section class="inv-assigned"><h4>Equipped & placed items</h4><ul>${assigned.map(r=>`<li><strong>${text(r.name)}</strong> / ${text(r.site)} / ${text(r.quality||'')} ${editable?`<button type="button" data-body-manage>Manage placement</button>`:''}</li>`).join('')}</ul></section>`:'';
     const names=[...new Set([...view.plan.keys,...sorted.map(i=>group(i))])],choices=stockChoices(names);
     const first=names.map(k=>sorted.find(i=>group(i)===k)).find(Boolean);
     const list=view.groups.filter(g=>g.rows.length).map(g=>`<section class="inv-compartment" data-inv-group="${g.key}"><h4>${g.label}</h4>${g.rows.length?'<ul>'+g.rows.map(r=>ownedRow(r,editable,role)).join('')+'</ul>':'<p>Empty</p>'}</section>`).join('');
@@ -1555,7 +1558,7 @@ function makeRoleInventory(catalog) {
     const categories=view.groups.filter(g=>g.rows.length);
     const categoryFilter=bag.length?`<div class="inv-filterbar"><label>Collection<select data-bag-category><option value="">All carried items</option>${categories.map(g=>'<option value="'+g.key+'">'+g.label+' ('+g.rows.reduce((n,row)=>n+row.qty,0)+')</option>').join('')}</select></label><label>Find carried items<input type="search" data-bag-filter placeholder="Name, grade or department"></label></div>`:'';
     const allowance=`<details class="ag-load-guide"><summary>Mission carry guide${capacity}</summary>${AstariField.rules}</details>`;
-    return `<section class="sheet-section ag-card role-inventory" tabindex="-1" data-sheet-stop="Inventory" aria-label="${view.plan.title}"><header><h3>${view.plan.title}</h3><span>${count} ${count===1?'item':'items'}</span></header><p>${view.plan.note}</p>${boost}${allowance}${categoryFilter}<small role="status" data-bag-result>${bag.length?bag.length+' carried stacks':'No items in storage. Issued gear and purchases appear here.'}</small><div class="inv-grid">${list}</div>${readied.length?`<details><summary>${role==='ai'?'Installed programs and readied equipment':'Readied equipment'} (${readied.length})</summary><ul>${readied.map(v=>'<li>'+text(v)+'</li>').join('')}</ul></details>`:''}${editable?`<details class="reward-editor" data-order="${names.join(',')}"><summary>Add equipment · issued or recovered gear</summary><p>Use this for starting gear and mission rewards. Purchases appear here automatically.</p><div class="inv-filterbar"><label>Collection<select data-inv-category><option value="">All equipment</option>${names.map(key=>'<option value="'+key+'">'+groups[key]+'</option>').join('')}</select></label><label>Find equipment<input type="search" data-inv-find placeholder="Item, department or stock grade"></label></div><div class="inv-controls"><label>Item<select data-inv-item>${choices}</select></label><label>Grade<select data-inv-grade>${gradeOptions(first,first.system.stockGrade)}</select></label><label>Quantity<input type="number" min="1" max="999" step="1" value="1" data-inv-qty></label><button type="button" data-ag="inventory-add">Add to inventory</button></div><div data-inv-preview>${preview(first,first.system.stockGrade)}</div></details>`:''}</section>`;
+    return `<section class="sheet-section ag-card role-inventory" tabindex="-1" data-sheet-stop="Inventory" aria-label="${view.plan.title}"><header><h3>${view.plan.title}</h3><span>${count} ${count===1?'item':'items'}</span></header><p>${view.plan.note}</p>${boost}${allowance}${assignedMarkup}${categoryFilter}<small role="status" data-bag-result>${bag.length?bag.length+' carried stacks':'No items in storage. Issued gear and purchases appear here.'}</small><div class="inv-grid">${list}</div>${readied.length?`<details><summary>${role==='ai'?'Installed programs and readied equipment':'Readied equipment'} (${readied.length})</summary><ul>${readied.map(v=>'<li>'+text(v)+'</li>').join('')}</ul></details>`:''}${editable?`<details class="reward-editor" data-order="${names.join(',')}"><summary>Add equipment · issued or recovered gear</summary><p>Use this for starting gear and mission rewards. Purchases appear here automatically.</p><div class="inv-filterbar"><label>Collection<select data-inv-category><option value="">All equipment</option>${names.map(key=>'<option value="'+key+'">'+groups[key]+'</option>').join('')}</select></label><label>Find equipment<input type="search" data-inv-find placeholder="Item, department or stock grade"></label></div><div class="inv-controls"><label>Item<select data-inv-item>${choices}</select></label><label>Grade<select data-inv-grade>${gradeOptions(first,first.system.stockGrade)}</select></label><label>Quantity<input type="number" min="1" max="999" step="1" value="1" data-inv-qty></label><button type="button" data-ag="inventory-add">Add to inventory</button></div><div data-inv-preview>${preview(first,first.system.stockGrade)}</div></details>`:''}</section>`;
   }
   function gradeOptions(item,grade) {
     const allowed=AstariMarket.allowed(item);
@@ -1697,6 +1700,8 @@ function makeRoleInventory(catalog) {
     if(action==='shop'){byId('store-dept').value='';byId('store-grade').value='';byId('store-search').value=item.name;storeShelf='';storePage=0;location.hash='shop';setRoute();renderShop();return;}
     if(action==='install'){financeCommit(c,installChange(c,item,quality,site,model.catalog));return;}
     if(action==='uninstall'){financeCommit(c,uninstallChange(c,name,model.catalog));return;}
+    if(action==='place'){financeCommit(c,placementChange(c,item,quality,site,model.catalog));return;}
+    if(action==='unplace'){financeCommit(c,{loadout:{...c.loadout,placements:placedGear(c,model.catalog).filter(r=>!(r.name===name&&r.quality===quality))}});return;}
     if(action==='unarmor'){financeCommit(c,{wornRating:0,loadout:{...c.loadout,armor:null}});return;}
     if(action==='forget'){financeCommit(c,{powers:(c.powers||[]).filter(p=>!(p.type==='program'&&p.name===name))});return;}
     if(action==='learn'){if(item.type!=='program'||c.role!=='ai'||!itemAccess(c,item,site,model.catalog).allowed)throw Error('This program does not meet the selected AI requirements.');changeLearned(c,model.catalog.indexOf(item));return;}
@@ -1704,7 +1709,12 @@ function makeRoleInventory(catalog) {
     const row=c.supplies.find(r=>r.name===item?.name&&r.quality===quality&&r.qty>0);if(!row)throw Error('You do not own this item at the selected grade.');
     const access=itemAccess(c,item,site,model.catalog);if(!access.allowed)throw Error(access.reasons.join(' '));const stats=AstariMarket.stats(item,quality);
     if(action==='equip'&&item.type==='armor'&&c.role==='crew')financeCommit(c,{wornRating:stats.rating,loadout:{...c.loadout,armor:{name:row.name,quality}}});
-    else if(action==='ready'&&item.type==='weapon'){if(c.weapons.some(w=>w.name===item.name&&w.quality===quality))throw Error('This weapon is already readied.');if(c.weapons.length>=2)throw Error('The two readied weapon positions are full.');financeCommit(c,{weapons:[...c.weapons,normalizeWeapon({...item.system,...stats,name:item.name,quality,damageDice:AstariDamage.formula(stats.base)},c.role)]});}
+    else if(action==='ready'&&item.type==='weapon'){
+      if(!(c.role==='ai'?['Actuators']:['Left arm','Right arm']).includes(site))throw Error('Choose a weapon position.');
+      const existing=c.weapons.find(w=>w.name===item.name&&w.quality===quality);
+      if(!existing&&c.weapons.length>=2)throw Error('The two readied weapon positions are full.');
+      financeCommit(c,{weapons:existing?c.weapons.map(w=>w===existing?{...w,site}:w):[...c.weapons,normalizeWeapon({...item.system,...stats,name:item.name,quality,site,damageDice:AstariDamage.formula(stats.base)},c.role)]});
+    }
     else throw Error('This equipment action is unavailable.');
   }
   const commandTabs=new Map();
@@ -1904,11 +1914,15 @@ function renderSheet() {
     const button = event.target.closest('button');
     if (!button || !c) return;
     if(button.dataset.archiveName){location.hash='compendium';setRoute();archiveEngine.open(button.dataset.archiveName,button.dataset.archiveCategory);return;}
-    if(button.hasAttribute('data-body-focus')){byId('sheet-content')._activateCommandTab('Overview');const body=byId('sheet-content').querySelector('.body-equipment');body?.scrollIntoView({block:'start'});body?.querySelector('[data-select-area][aria-pressed=true]')?.focus({preventScroll:true});return;}
+    if(button.dataset.bodyItemOpen!=null){
+      const row=c.supplies[Number(button.dataset.bodyItemOpen)],item=row&&commandCatalog.get(row.name);if(!item)return;
+      byId('sheet-content')._activateCommandTab('Overview');refreshBodyEquipment();bodyEquipmentController?.openItem(item,row.quality);return;
+    }
+    if(button.hasAttribute('data-body-focus')||button.hasAttribute('data-body-manage')){byId('sheet-content')._activateCommandTab('Overview');const body=byId('sheet-content').querySelector('.body-equipment');body?.scrollIntoView({block:'start'});body?.querySelector('[data-select-area][aria-pressed=true]')?.focus({preventScroll:true});return;}
     if(button.hasAttribute('data-appearance-open')){if(!overseer(c))return;
       openAppearanceEditor({character:c,returnFocus:button,onApply:(appearance,appearancePresets)=>{financeCommit(c,{appearance,appearancePresets});renderProfiles();showStatus('Character appearance saved.');}});return;
     }
-    if(button.dataset.commandTab){byId('sheet-content')._activateCommandTab(button.dataset.commandTab);commandTabs.set(c.id,button.dataset.commandTab);return;}
+    if(button.dataset.commandTab){byId('sheet-content')._activateCommandTab(button.dataset.commandTab);commandTabs.set(c.id,button.dataset.commandTab);if(button.dataset.commandTab==='Loadout')renderSheet();return;}
     if(button.hasAttribute('data-command-unequip')){
       try{financeCommit(c,{wornRating:0,loadout:{...c.loadout,armor:null}});renderSheet();showStatus('Armor unequipped. The item remains in inventory.');}catch(error){showStatus(error.message,true)}return;
     }
