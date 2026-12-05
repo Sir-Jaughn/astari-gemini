@@ -3,6 +3,17 @@ export const bodyAreas=['Head','Torso','Left arm','Right arm','Left leg','Right 
 export const systemAreas=['Cognitive core','Optical systems','Actuators','Defense systems','Program slots','Operator link'];
 export const softwareItem=item=>/^AI$|AI software upgrades|Software/i.test(item?.system?.department||'');
 export const implantItem=item=>/^(Cybernetics|Implants)$/.test(item?.system?.department||'');
+export const carriedItem=item=>item?.type==='gear'&&!implantItem(item)&&!softwareItem(item)&&!item.system?.tags?.startsWith('Ship module,');
+export function placedGear(c,catalog){
+  return (c.loadout?.placements||[]).filter(r=>bodyAreas.includes(r.site)&&catalog.some(i=>i.name===r.name&&carriedItem(i))&&(c.supplies||[]).some(s=>s.name===r.name&&s.quality===r.quality&&s.qty>0));
+}
+export function placementChange(c,item,quality,site,catalog){
+  if(c.role==='ai'||!bodyAreas.includes(site)||!carriedItem(item)||!catalog.includes(item))throw Error('Choose carried equipment and an Operator body region.');
+  if(!(c.supplies||[]).some(r=>r.name===item.name&&r.quality===quality&&r.qty>0))throw Error('This item is not in the selected character\'s inventory.');
+  const rows=placedGear(c,catalog).filter(r=>!(r.name===item.name&&r.quality===quality));
+  return {loadout:{...c.loadout,placements:[...rows,{name:item.name,quality,site}]}};
+}
+export const weaponsAt=(c,site)=>(c.weapons||[]).filter(w=>w.site?w.site===site:site===(c.role==='ai'?'Actuators':'Right arm'));
 export function installations(c,catalog){
   const byName=new Map(catalog.map(i=>[i.name,i]));
   const rows=Array.isArray(c.loadout?.installations)?c.loadout.installations:Object.entries(c.augmentationSites||{}).flatMap(([name,site])=>{const row=(c.supplies||[]).find(r=>r.name===name&&r.qty>0),item=byName.get(name);return row&&site!=='Unassigned'&&(implantItem(item)||softwareItem(item))?[{name,quality:row.quality,site}]:[];});

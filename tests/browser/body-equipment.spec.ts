@@ -9,6 +9,28 @@ async function create(page:Page,role='crew'){
 }
 async function choose(page:Page,name:string){await page.locator('[data-body-find]').fill(name);await page.locator('[data-available-items]>button').filter({has:page.getByText(name,{exact:true})}).click();}
 
+test('compendium weapons and carried gear can be placed, moved, saved and removed',async({page})=>{
+  await create(page);
+  await page.evaluate(key=>{const s=JSON.parse(localStorage.getItem(key)!);const c=s.characters[0];c.skills.Melee=15;c.weapons=[];c.supplies=['Knife','Spare Hand Clamp'].map(name=>({name,quality:'Regular',qty:1,unit:0}));localStorage.setItem(key,JSON.stringify(s));},key);
+  await page.reload();const before=await saved(page);
+  await page.locator('[data-select-area="Left arm"]').click();await choose(page,'Knife');await page.locator('[data-body-action=ready]').click();
+  await expect(page.locator('[data-select-area="Left arm"]')).toContainText('Knife');await expect(page.locator('[data-select-area="Right arm"]')).not.toContainText('Knife');
+  await page.locator('[data-select-area="Right arm"]').click();await choose(page,'Knife');await page.getByRole('button',{name:'Move weapon here',exact:true}).click();
+  expect((await saved(page)).weapons).toHaveLength(1);
+  await page.locator('[data-select-area="Left leg"]').click();await choose(page,'Spare Hand Clamp');await page.locator('[data-body-action=place]').click();
+  await expect(page.locator('[data-body-loadout]')).toContainText('Spare Hand Clamp');
+  await expect(page.locator('[data-body-capacity]')).toContainText('0 / 2');
+  await page.reload();await page.locator('[data-body-focus]').click();
+  await expect(page.locator('[data-select-area="Left leg"]')).toContainText('Spare Hand Clamp');
+  await expect(page.locator('[data-select-area="Right arm"]')).toContainText('Knife');
+  await page.getByRole('button',{name:'Loadout',exact:true}).click();await expect(page.locator('.inv-assigned')).toContainText('Spare Hand Clamp');await expect(page.locator('.inv-assigned')).toContainText('Right arm');
+  await page.locator('[data-body-item-open]').first().click();await expect(page.locator('[data-body-item-detail]')).toContainText('Knife');
+  await page.locator('[data-select-area="Left leg"]').click();await choose(page,'Spare Hand Clamp');await page.locator('[data-unplace]').click();
+  await expect(page.locator('[data-select-area="Left leg"]')).not.toContainText('Spare Hand Clamp');
+  expect((await saved(page)).supplies).toEqual(before.supplies);expect((await saved(page)).scores).toEqual(before.scores);
+  await page.locator('[data-select-area="Right arm"]').click();await page.locator('[data-unready]').click();expect((await saved(page)).weapons).toHaveLength(0);
+});
+
 test('static anatomy selection works; owned installations, shared slots and armor persist',async({page})=>{
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await create(page);
   await page.evaluate(key=>{const s=JSON.parse(localStorage.getItem(key)!);const c=s.characters[0];c.skills.Notice=15;c.appearance.form='android';c.supplies=['Clamber hand','Vector ankle','Tactile reader','Tactical Vest'].map(name=>({name,quality:'Regular',qty:1,unit:0}));localStorage.setItem(key,JSON.stringify(s));},key);await page.reload();
@@ -34,8 +56,8 @@ test('static anatomy selection works; owned installations, shared slots and armo
 
 test('AI software uses three shared slots and programs retain class rules',async({page})=>{
   await create(page,'ai');await page.evaluate(key=>{const s=JSON.parse(localStorage.getItem(key)!);const c=s.characters[0];c.skills.Firewall=15;c.supplies=['Vestige sentinel','Doorwatch process','Bluebell ward','Needle custodian'].map(name=>({name,quality:'Regular',qty:1,unit:0}));localStorage.setItem(key,JSON.stringify(s));},key);await page.reload();
-  await expect(page.locator('.body-equipment')).toHaveAttribute('data-system','ai');await expect(page.locator('[data-body-artwork]')).toHaveAttribute('src','assets/images/equipment-ai-orb.png');
-  await expect(page.locator('[data-select-area]')).toHaveCount(6);await expect(page.locator('[data-select-area="Optical systems"] .equipment-component-art')).toHaveCSS('background-image',/equipment-ai-components\.png/);
+  await expect(page.locator('.body-equipment')).toHaveAttribute('data-system','ai');await expect(page.locator('[data-body-artwork]')).toHaveAttribute('src','assets/images/equipment-ai-orb.svg');
+  await expect(page.locator('[data-select-area]')).toHaveCount(6);await expect(page.locator('[data-select-area="Optical systems"] .equipment-component-art')).toHaveCSS('background-image',/equipment-ai-components\.svg/);
   await page.getByRole('button',{name:'Select Optical systems',exact:true}).click();await expect(page.locator('[data-area-title]')).toHaveText('Optical systems');await page.locator('[data-select-area="Cognitive core"]').click();
   for(const name of ['Vestige sentinel','Doorwatch process','Bluebell ward']){await choose(page,name);await page.locator('[data-body-action=install]').click();}
   await expect(page.locator('[data-body-capacity]')).toContainText('3 / 3');await choose(page,'Needle custodian');await expect(page.locator('[data-body-action=install]')).toBeDisabled();
@@ -67,7 +89,7 @@ test('equipment remains manageable when WebGL is unavailable',async({page})=>{
 });
 
 test('missing body artwork preserves region selection and equipment controls',async({page})=>{
-  await page.route('**/equipment-anatomy.png',route=>route.abort());await create(page);
+  await page.route('**/equipment-anatomy.svg',route=>route.abort());await create(page);
   await expect(page.locator('.body-artwork-fallback')).toBeVisible();await expect(page.locator('[data-body-artwork]')).toBeHidden();
   await page.locator('[data-select-area=Spine]').click();await expect(page.locator('[data-area-title]')).toHaveText('Spine');await page.locator('[data-show-catalogue]').check();await expect(page.locator('[data-available-items]>button').first()).toBeVisible();
 });

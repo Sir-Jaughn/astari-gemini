@@ -132,6 +132,10 @@ Music supports mute, seeking and retry after a failed download. The preview serv
 
 ### Holographic diagnostic visualizations
 
+The body equipment workspace uses original code-drawn SVG schematics for the central anatomy, AI core and component cards. Run `node scripts/draw-equipment.mjs` to regenerate these assets. Region selection and equipment actions remain independent of the illustrations.
+
+Body loadout uses the same item records as the Compendium. Select a region, choose owned equipment and equip armor, ready or move a weapon, install an augmentation, or place carried gear. Unowned records link to the equipment shop. Equipped items appear in the region cards and loadout summary; the Loadout inventory also lists placements and opens items in the body picker. Weapon locations and carried gear placements persist with the character. Older weapons without locations display on the right arm (AI armaments use Actuators). Placement records a carrying location; item effects, ownership and shared implant/software limits retain their existing rules.
+
 Character visualizations share the faceless diagnostic anatomy in `source/game/anatomical-template.js`. `body-diagnostics.js` creates read-only regional reports from owned augmentation mappings, equipped armor, readied weapons, resources, programs and existing notes. Body regions support pointer and keyboard inspection; thumbnails stay noninteractive. Wounds remain global because existing saves have no structured injury location. No regional injury penalties, installation bonuses or new gameplay rules are inferred. Legacy skin, hair and eye settings remain in saved appearance records, while humanoid diagnostic templates render synthetic surfaces. All ten body forms and ten AI forms retain their IDs and presets. Ship blueprints use the same restrained palette and show actual component condition on section markers.
 
 ### Galactic Information Archive
